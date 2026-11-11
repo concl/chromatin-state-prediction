@@ -180,9 +180,17 @@ nvidia-smi || true
 # -----------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# If SGE executed a copied job script in /work/..., fallback to absolute path
-if [[ "${SCRIPT_DIR}" == /work/* ]]; then
-    SCRIPT_DIR="/u/home/a/aparikh/enformer/automated_pipeline"
+# If Slurm or SGE executed a spooled copy of the job script (e.g. in /var/spool/slurmd/... or /work/...)
+if [[ "${SCRIPT_DIR}" == /var/spool/slurmd/* || "${SCRIPT_DIR}" == /work/* ]]; then
+    if [[ -n "${SLURM_SUBMIT_DIR:-}" && -d "${SLURM_SUBMIT_DIR}/automated_pipeline" ]]; then
+        SCRIPT_DIR="$(cd "${SLURM_SUBMIT_DIR}/automated_pipeline" && pwd)"
+    elif [[ -n "${SLURM_SUBMIT_DIR:-}" && -f "${SLURM_SUBMIT_DIR}/generate_shards.py" ]]; then
+        SCRIPT_DIR="$(cd "${SLURM_SUBMIT_DIR}" && pwd)"
+    elif [[ -d "/u/home/a/aparikh/enformer/automated_pipeline" ]]; then
+        SCRIPT_DIR="/u/home/a/aparikh/enformer/automated_pipeline"
+    elif [[ -d "${HOME}/enformer/automated_pipeline" ]]; then
+        SCRIPT_DIR="${HOME}/enformer/automated_pipeline"
+    fi
 fi
 
 ENFORMER_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"

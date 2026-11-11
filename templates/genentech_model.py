@@ -140,6 +140,7 @@ class GenentechEnformerForSequenceClassification(nn.Module):
         crop_len: int = 320,
         map_location: str | torch.device = "cpu",
         verbose: bool = True,
+        num_classes: int | None = None,
     ) -> Tuple[GenentechEnformerForSequenceClassification, Dict[str, Any]]:
         """Download (if needed) and load pretrained weights from Genentech checkpoint.
 
@@ -152,18 +153,30 @@ class GenentechEnformerForSequenceClassification(nn.Module):
             crop_len: Output cropping length in bins (default 320).
             map_location: Device to load checkpoint weights onto.
             verbose: If True, log detailed weight transfer report.
+            num_classes: Optional alias for num_labels.
 
         Returns:
             Tuple of (model, weight_transfer_report_dict).
         """
+        if num_classes is not None:
+            num_labels = num_classes
         if ckpt_path is None:
-            from huggingface_hub import hf_hub_download
-            if verbose:
-                print("Downloading Genentech checkpoint from Hugging Face: Genentech/human-chromhmm-fullstack-model...")
-            ckpt_path = hf_hub_download(
-                repo_id="Genentech/human-chromhmm-fullstack-model",
-                filename="model.ckpt",
-            )
+            # Check local huggingface cache first to avoid network dependency on offline compute nodes
+            import glob
+            cache_pattern = Path.home() / ".cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model/snapshots/*/model.ckpt"
+            local_matches = glob.glob(str(cache_pattern))
+            if local_matches and Path(local_matches[0]).exists():
+                ckpt_path = Path(local_matches[0])
+                if verbose:
+                    print(f"Found cached Genentech checkpoint: {ckpt_path}")
+            else:
+                from huggingface_hub import hf_hub_download
+                if verbose:
+                    print("Downloading Genentech checkpoint from Hugging Face: Genentech/human-chromhmm-fullstack-model...")
+                ckpt_path = hf_hub_download(
+                    repo_id="Genentech/human-chromhmm-fullstack-model",
+                    filename="model.ckpt",
+                )
         ckpt_path = Path(ckpt_path).resolve()
         if not ckpt_path.exists():
             raise FileNotFoundError(f"Genentech checkpoint not found at {ckpt_path}")

@@ -79,6 +79,7 @@ echo "==========================================================================
 # -----------------------------------------------------------------------------
 TAG="${TAG:-IHECRE00000001}"
 FROM_STAGE="${FROM_STAGE:-1}"
+ONLY_STAGE="${ONLY_STAGE:-}"
 SMOKE_ONLY=0
 
 EPOCHS="${EPOCHS:-3}"
@@ -97,12 +98,17 @@ while [[ $# -gt 0 ]]; do
             TAG="$2"
             shift 2
             ;;
+        --stage|--only-stage)
+            ONLY_STAGE="$2"
+            shift 2
+            ;;
         --from-stage)
             FROM_STAGE="$2"
             shift 2
             ;;
         --smoke-only)
             SMOKE_ONLY=1
+            ONLY_STAGE=1
             shift
             ;;
         --mixed-precision)
@@ -128,10 +134,33 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENFORMER_DIR="${SCRIPT_DIR}"
+# -----------------------------------------------------------------------------
+# Resolve repository root directory
+# -----------------------------------------------------------------------------
+# In Slurm batch jobs, ${BASH_SOURCE[0]} points to the spool copy in
+# /var/spool/slurmd/job<ID>/slurm_script, NOT the repository directory.
+# We must prioritize SLURM_SUBMIT_DIR or explicit repository paths.
+if [[ -n "${ENFORMER_DIR:-}" && -d "${ENFORMER_DIR}" && -f "${ENFORMER_DIR}/templates/genentech_model.py" ]]; then
+    ENFORMER_DIR="$(cd "${ENFORMER_DIR}" && pwd)"
+elif [[ -n "${SLURM_SUBMIT_DIR:-}" && -d "${SLURM_SUBMIT_DIR}" && -f "${SLURM_SUBMIT_DIR}/templates/genentech_model.py" ]]; then
+    ENFORMER_DIR="$(cd "${SLURM_SUBMIT_DIR}" && pwd)"
+elif [[ -n "${SLURM_SUBMIT_DIR:-}" && -d "${SLURM_SUBMIT_DIR}/.." && -f "${SLURM_SUBMIT_DIR}/../templates/genentech_model.py" ]]; then
+    ENFORMER_DIR="$(cd "${SLURM_SUBMIT_DIR}/.." && pwd)"
+elif [[ -d "/u/home/a/aparikh/enformer" && -f "/u/home/a/aparikh/enformer/templates/genentech_model.py" ]]; then
+    ENFORMER_DIR="/u/home/a/aparikh/enformer"
+elif [[ -d "${HOME}/enformer" && -f "${HOME}/enformer/templates/genentech_model.py" ]]; then
+    ENFORMER_DIR="${HOME}/enformer"
+else
+    ENFORMER_DIR="$(pwd)"
+fi
+
+cd "${ENFORMER_DIR}"
+echo "Working directory  : $(pwd) (ENFORMER_DIR=${ENFORMER_DIR})"
+
+SCRIPT_DIR="${ENFORMER_DIR}"
 PLAYGROUND_DIR="${ENFORMER_DIR}/playground"
 SAMPLE_DIR="${ENFORMER_DIR}/sample"
+PYTHON_BIN="${ENV_PREFIX}/bin/python"
 
 # Data paths for the chosen cell type
 DATASET_DIR="${SAMPLE_DIR}/binned_dataframe_${TAG}"
@@ -141,13 +170,32 @@ VALID_SHARDS="${DATASET_DIR}/valid_shards"
 TEST_SHARDS="${DATASET_DIR}/test_shards"
 GENOME_DIR="${SAMPLE_DIR}/human_genome"
 
+# Check dataset existence
+if [[ ! -d "${DATASET_DIR}" ]]; then
+    echo "ERROR: Dataset directory not found: ${DATASET_DIR}" >&2
+    exit 1
+fi
+
 # If stratified shards exist, train on them (matching custom model training)
 if [[ -d "${STRAT_SHARDS}" ]]; then
     TRAIN_INPUT="${STRAT_SHARDS}"
     TRAIN_MODE="stratified"
-else
+elif [[ -d "${TRAIN_SHARDS}" ]]; then
     TRAIN_INPUT="${TRAIN_SHARDS}"
     TRAIN_MODE="raw"
+else
+    echo "ERROR: No train shards found in ${DATASET_DIR}" >&2
+    exit 1
+fi
+
+# Locate cached Genentech checkpoint if present to avoid network calls on offline nodes
+GENENTECH_LOCAL_CKPT="$(find "${HOME}/.cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model" -name "model.ckpt" 2>/dev/null | head -1 || true)"
+SMOKE_CKPT_FLAG=()
+TRAIN_CKPT_FLAG=()
+if [[ -n "${GENENTECH_LOCAL_CKPT}" && -f "${GENENTECH_LOCAL_CKPT}" ]]; then
+    echo "Pretrained checkpoint: ${GENENTECH_LOCAL_CKPT}"
+    SMOKE_CKPT_FLAG=(--ckpt_path "${GENENTECH_LOCAL_CKPT}")
+    TRAIN_CKPT_FLAG=(--genentech_ckpt_path "${GENENTECH_LOCAL_CKPT}")
 fi
 
 # Isolated Genentech output directories (NEVER overwrite custom model outputs)
@@ -196,7 +244,11 @@ stage_order() {
 }
 CURRENT_STAGE_NUM=$(stage_order "${FROM_STAGE}")
 run_stage() {
-    [[ $(stage_order "$1") -ge "${CURRENT_STAGE_NUM}" ]]
+    if [[ -n "${ONLY_STAGE}" ]]; then
+        [[ "$1" == "${ONLY_STAGE}" ]]
+    else
+        [[ $(stage_order "$1") -ge "${CURRENT_STAGE_NUM}" ]]
+    fi
 }
 
 # -----------------------------------------------------------------------------
@@ -208,6 +260,7 @@ if run_stage 1; then
     python "${PLAYGROUND_DIR}/smoke_test_genentech.py" \
         --data_dir "${TRAIN_INPUT}" \
         --val_data_dir "${VALID_SHARDS}" \
+        ${SMOKE_CKPT_FLAG[@]+"${SMOKE_CKPT_FLAG[@]}"} \
         --device cuda 2>&1 | tee "${LOGS_DIR}/smoke_test.log"
 
     if [[ "${PIPESTATUS[0]}" -ne 0 ]]; then
@@ -251,6 +304,7 @@ if run_stage 2; then
         --num_workers 4
         --prefetch_factor 4
         --shuffle_buffer_size 2000
+        ${TRAIN_CKPT_FLAG[@]+"${TRAIN_CKPT_FLAG[@]}"}
     )
 
     echo "${TRAIN_CMD[@]}" | tee "${TRAIN_LOG}"
@@ -348,8 +402,13 @@ fi
 if run_stage 5; then
     echo ""
     echo "### Stage 5/5: Head-to-Head Comparison against Custom Enformer ###"
-    # Find custom model results for this cell type if available
-    CUSTOM_RESULTS_DIR="${ENFORMER_DIR}/experiments"
+    if [[ -d "${ENFORMER_DIR}/experiments/enformer_${TAG}" ]]; then
+        CUSTOM_RESULTS_DIR="${ENFORMER_DIR}/experiments/enformer_${TAG}"
+    elif [[ -d "${ENFORMER_DIR}/experiments" ]]; then
+        CUSTOM_RESULTS_DIR="${ENFORMER_DIR}/experiments"
+    else
+        CUSTOM_RESULTS_DIR="${PLAYGROUND_DIR}"
+    fi
 
     COMPARE_CMD=(python "${PLAYGROUND_DIR}/compare_models.py"
         --custom_results "${CUSTOM_RESULTS_DIR}"

@@ -78,8 +78,16 @@ python --version
 nvidia-smi || true
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ "${SCRIPT_DIR}" == /work/* ]]; then
-    SCRIPT_DIR="/u/home/a/aparikh/enformer/automated_pipeline"
+if [[ "${SCRIPT_DIR}" == /var/spool/slurmd/* || "${SCRIPT_DIR}" == /work/* ]]; then
+    if [[ -n "${SLURM_SUBMIT_DIR:-}" && -d "${SLURM_SUBMIT_DIR}/automated_pipeline" ]]; then
+        SCRIPT_DIR="$(cd "${SLURM_SUBMIT_DIR}/automated_pipeline" && pwd)"
+    elif [[ -n "${SLURM_SUBMIT_DIR:-}" && -f "${SLURM_SUBMIT_DIR}/run_multitask_pilot.sh" ]]; then
+        SCRIPT_DIR="$(cd "${SLURM_SUBMIT_DIR}" && pwd)"
+    elif [[ -d "/u/home/a/aparikh/enformer/automated_pipeline" ]]; then
+        SCRIPT_DIR="/u/home/a/aparikh/enformer/automated_pipeline"
+    elif [[ -d "${HOME}/enformer/automated_pipeline" ]]; then
+        SCRIPT_DIR="${HOME}/enformer/automated_pipeline"
+    fi
 fi
 ENFORMER_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SAMPLE_DIR="${ENFORMER_DIR}/sample"

@@ -192,6 +192,11 @@ sbatch run_pipeline_genentech.slurm --tag IHECRE00000010
 sbatch run_pipeline_genentech.slurm --tag IHECRE00000001 --smoke-only
 ```
 
+### Run a Single Stage (e.g., Smoke Test Stage 1):
+```bash
+sbatch run_pipeline_genentech.slurm --tag IHECRE00000001 --stage 1
+```
+
 ### Resume from a Specific Stage (e.g., Evaluation & Inference after training):
 ```bash
 # Resume from Stage 3b (Evaluation) onward on existing checkpoint:

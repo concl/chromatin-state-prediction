@@ -152,8 +152,10 @@ def run_smoke_test(
     # Check 11: Save and reload checkpoint
     # -------------------------------------------------------------------------
     print("\n[Check 11] Testing checkpoint save and reload...")
-    with tempfile.NamedTemporaryFile(suffix=".pt") as tmp:
-        save_path = Path(tmp.name)
+    tmp = tempfile.NamedTemporaryFile(suffix=".pt", delete=False)
+    save_path = Path(tmp.name)
+    tmp.close()
+    try:
         torch.save(model.state_dict(), save_path)
         assert save_path.exists() and save_path.stat().st_size > 0, "Saved checkpoint is empty!"
 
@@ -167,6 +169,9 @@ def run_smoke_test(
             reloaded_logits = reloaded_model(inputs)
             diff = (logits.detach() - reloaded_logits).abs().max().item()
             assert diff < 1e-5, f"Reloaded model outputs differ: max abs diff = {diff}"
+    finally:
+        if save_path.exists():
+            save_path.unlink()
 
     print("✓ Check 11 PASSED: Model saved, reloaded, and verified for exact numerical reproduction.")
 
@@ -186,7 +191,7 @@ def run_smoke_test(
         for val_inputs, val_labels in val_dataloader:
             val_inputs = val_inputs.to(device)
             val_preds = model(val_inputs).argmax(dim=-1).cpu().numpy().ravel()
-            update_confusion(confusion, val_labels.numpy().ravel(), val_preds)
+            update_confusion(confusion, val_labels.cpu().numpy().ravel(), val_preds)
             val_count += 1
             if val_count >= 3:
                 break
