@@ -1,0 +1,274 @@
+{
+  "tag": "IHECRE00000001",
+  "train_shards_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards",
+  "output_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified",
+  "seed": 42,
+  "config": {
+    "target_window_budget": 10000,
+    "rarity_metric": "window_frac",
+    "rarity_quantile": 0.25,
+    "rarity_max_frac": null,
+    "rarity_presence_ceiling": 0.5,
+    "rare_coverage_floor": 0.95,
+    "common_ratio": 0.0
+  },
+  "rare_classes": [
+    "3_TssFlnkU",
+    "8_EnhG2",
+    "14_TssBiv",
+    "15_EnhBiv"
+  ],
+  "binding_constraint": "target_window_budget",
+  "budget_exceeded": false,
+  "windows_before": 34012,
+  "windows_after": 10000,
+  "rare_coverage_achieved": {
+    "3_TssFlnkU": 0.9600825877494839,
+    "8_EnhG2": 0.9579579579579579,
+    "14_TssBiv": 0.9598136284216657,
+    "15_EnhBiv": 0.9603080568720379
+  },
+  "class_stats_before": {
+    "1_TssA": {
+      "windows": 8452,
+      "window_frac": 0.24850052922497942,
+      "bins": 83443,
+      "bin_frac": 0.0027381026759463046
+    },
+    "2_TssFlnk": {
+      "windows": 11917,
+      "window_frac": 0.3503763377631424,
+      "bins": 172324,
+      "bin_frac": 0.005654648149392651
+    },
+    "3_TssFlnkU": {
+      "windows": 1453,
+      "window_frac": 0.042720216394213806,
+      "bins": 4222,
+      "bin_frac": 0.00013854091413114698
+    },
+    "4_TssFlnkD": {
+      "windows": 8493,
+      "window_frac": 0.249705986122545,
+      "bins": 50508,
+      "bin_frac": 0.0016573719779573596
+    },
+    "5_Tx": {
+      "windows": 11991,
+      "window_frac": 0.35255204045630956,
+      "bins": 1968211,
+      "bin_frac": 0.06458497184817123
+    },
+    "6_TxWk": {
+      "windows": 22047,
+      "window_frac": 0.6482123956250735,
+      "bins": 4100772,
+      "bin_frac": 0.13456293262041968
+    },
+    "7_EnhG1": {
+      "windows": 7965,
+      "window_frac": 0.23418205339292014,
+      "bins": 205757,
+      "bin_frac": 0.006751720243695502
+    },
+    "8_EnhG2": {
+      "windows": 666,
+      "window_frac": 0.019581324238504057,
+      "bins": 4718,
+      "bin_frac": 0.0001548166823474068
+    },
+    "9_EnhA1": {
+      "windows": 4550,
+      "window_frac": 0.13377631424203223,
+      "bins": 36927,
+      "bin_frac": 0.001211724380890778
+    },
+    "10_EnhA2": {
+      "windows": 5129,
+      "window_frac": 0.15079971774667764,
+      "bins": 27689,
+      "bin_frac": 0.0009085881978629391
+    },
+    "11_EnhWk": {
+      "windows": 26911,
+      "window_frac": 0.7912207456191932,
+      "bins": 1279610,
+      "bin_frac": 0.041989185014532686
+    },
+    "12_ZNF/Rpts": {
+      "windows": 14866,
+      "window_frac": 0.4370810302246266,
+      "bins": 367735,
+      "bin_frac": 0.012066874243964316
+    },
+    "13_Het": {
+      "windows": 15444,
+      "window_frac": 0.4540750323415265,
+      "bins": 864109,
+      "bin_frac": 0.028354914914483963
+    },
+    "14_TssBiv": {
+      "windows": 1717,
+      "window_frac": 0.050482182759026224,
+      "bins": 9415,
+      "bin_frac": 0.0003089442696695284
+    },
+    "15_EnhBiv": {
+      "windows": 1688,
+      "window_frac": 0.04962954251440668,
+      "bins": 6248,
+      "bin_frac": 0.0002050221770467566
+    },
+    "16_ReprPC": {
+      "windows": 13857,
+      "window_frac": 0.4074150299894155,
+      "bins": 639151,
+      "bin_frac": 0.020973132119336033
+    },
+    "17_ReprPCWk": {
+      "windows": 21734,
+      "window_frac": 0.6390097612607315,
+      "bins": 7029638,
+      "bin_frac": 0.23067088454075033
+    },
+    "18_Quies": {
+      "windows": 29877,
+      "window_frac": 0.8784252616723509,
+      "bins": 13624275,
+      "bin_frac": 0.4470676250294014
+    }
+  },
+  "class_stats_after": {
+    "1_TssA": {
+      "windows": 3289,
+      "window_frac": 0.3289,
+      "bins": 36904,
+      "bin_frac": 0.00411875
+    },
+    "2_TssFlnk": {
+      "windows": 4622,
+      "window_frac": 0.4622,
+      "bins": 75151,
+      "bin_frac": 0.008387388392857143
+    },
+    "3_TssFlnkU": {
+      "windows": 1395,
+      "window_frac": 0.1395,
+      "bins": 4164,
+      "bin_frac": 0.00046473214285714287
+    },
+    "4_TssFlnkD": {
+      "windows": 3478,
+      "window_frac": 0.3478,
+      "bins": 25845,
+      "bin_frac": 0.002884486607142857
+    },
+    "5_Tx": {
+      "windows": 4159,
+      "window_frac": 0.4159,
+      "bins": 692211,
+      "bin_frac": 0.07725569196428571
+    },
+    "6_TxWk": {
+      "windows": 7011,
+      "window_frac": 0.7011,
+      "bins": 1205776,
+      "bin_frac": 0.13457321428571428
+    },
+    "7_EnhG1": {
+      "windows": 3056,
+      "window_frac": 0.3056,
+      "bins": 104513,
+      "bin_frac": 0.011664397321428571
+    },
+    "8_EnhG2": {
+      "windows": 638,
+      "window_frac": 0.0638,
+      "bins": 4690,
+      "bin_frac": 0.0005234375
+    },
+    "9_EnhA1": {
+      "windows": 1943,
+      "window_frac": 0.1943,
+      "bins": 18417,
+      "bin_frac": 0.00205546875
+    },
+    "10_EnhA2": {
+      "windows": 1951,
+      "window_frac": 0.1951,
+      "bins": 12661,
+      "bin_frac": 0.0014130580357142857
+    },
+    "11_EnhWk": {
+      "windows": 8358,
+      "window_frac": 0.8358,
+      "bins": 435460,
+      "bin_frac": 0.04860044642857143
+    },
+    "12_ZNF/Rpts": {
+      "windows": 4070,
+      "window_frac": 0.407,
+      "bins": 89579,
+      "bin_frac": 0.00999765625
+    },
+    "13_Het": {
+      "windows": 3923,
+      "window_frac": 0.3923,
+      "bins": 202157,
+      "bin_frac": 0.022562165178571427
+    },
+    "14_TssBiv": {
+      "windows": 1648,
+      "window_frac": 0.1648,
+      "bins": 9346,
+      "bin_frac": 0.0010430803571428572
+    },
+    "15_EnhBiv": {
+      "windows": 1621,
+      "window_frac": 0.1621,
+      "bins": 6181,
+      "bin_frac": 0.00068984375
+    },
+    "16_ReprPC": {
+      "windows": 5051,
+      "window_frac": 0.5051,
+      "bins": 300183,
+      "bin_frac": 0.03350256696428571
+    },
+    "17_ReprPCWk": {
+      "windows": 7133,
+      "window_frac": 0.7133,
+      "bins": 2447034,
+      "bin_frac": 0.2731064732142857
+    },
+    "18_Quies": {
+      "windows": 8409,
+      "window_frac": 0.8409,
+      "bins": 3289728,
+      "bin_frac": 0.36715714285714285
+    }
+  },
+  "shards_written": {
+    "train_chr1.parquet": 1268,
+    "train_chr10.parquet": 540,
+    "train_chr11.parquet": 458,
+    "train_chr12.parquet": 531,
+    "train_chr13.parquet": 272,
+    "train_chr15.parquet": 331,
+    "train_chr16.parquet": 359,
+    "train_chr17.parquet": 413,
+    "train_chr18.parquet": 243,
+    "train_chr19.parquet": 140,
+    "train_chr2.parquet": 738,
+    "train_chr20.parquet": 105,
+    "train_chr21.parquet": 132,
+    "train_chr22.parquet": 160,
+    "train_chr3.parquet": 663,
+    "train_chr4.parquet": 657,
+    "train_chr5.parquet": 769,
+    "train_chr6.parquet": 584,
+    "train_chr7.parquet": 536,
+    "train_chr8.parquet": 615,
+    "train_chr9.parquet": 486
+  }
+}

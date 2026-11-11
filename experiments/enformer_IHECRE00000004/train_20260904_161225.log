@@ -1,0 +1,6 @@
+python playground/finetune_enformer.py --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards --val_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/valid_shards --batch_size 1 --epochs 1 --lr 5e-5 --mixed_precision bf16 --output_dir /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000004_raw_final.pt --checkpoint_dir /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000004 --max_steps_per_epoch 3000 --shuffle_shards
+[RANK 0] Detected kernel version 3.10.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+Starting distributed training using '/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards'...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Computing class weights from dataset...

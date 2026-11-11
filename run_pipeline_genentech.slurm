@@ -1,0 +1,375 @@
+#!/bin/bash
+#SBATCH --job-name=genentech-enformer
+#SBATCH --account=pi_ernst
+#SBATCH --qos=highp
+#SBATCH --time=25:00:00
+#SBATCH --mem=32G
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --gres=gpu:1
+#SBATCH --constraint=GTX1080Ti
+#SBATCH --output=joblog_genentech.%j.out
+
+# =============================================================================
+# run_pipeline_genentech.slurm
+#
+# Standalone, reproducible Slurm pipeline for fine-tuning Genentech's pretrained
+# Enformer architecture on our 18-class cell-specific chromatin-state task,
+# evaluating on untouched test shards, running genome-wide inference, and
+# producing a direct quantitative comparison against our custom Enformer model.
+#
+# Usage:
+#   sbatch run_pipeline_genentech.slurm [options]
+#
+# Options:
+#   --tag TAG             Cell type tag to process (default: IHECRE00000001)
+#   --from-stage STAGE    Resume from stage: 1 (smoke), 2 (train), 3 (ckpt),
+#                         3b (eval), 4 (infer), 5 (compare)
+#   --smoke-only          Run only the smoke test and exit
+#   --mixed-precision MP  Mixed precision: bf16 (default), fp16, or no
+#   --epochs N            Number of training epochs (default: 3)
+#   --lr RATE             Learning rate (default: 5e-5)
+#   --help                Display usage instructions
+#
+# Environment Variable Overrides:
+#   TAG=IHECRE00000001
+#   EPOCHS=3
+#   LEARNING_RATE=5e-5
+#   BATCH_SIZE=1
+#   GRAD_ACCUM=10
+#   SEED=42
+#   WEIGHT_SOURCE=raw
+#   SELECT_BY=balanced_acc
+#   MIXED_PRECISION=bf16
+# =============================================================================
+
+set -uo pipefail
+
+# -----------------------------------------------------------------------------
+# 0. Slurm and Environment Preflight
+# -----------------------------------------------------------------------------
+echo "=============================================================================="
+echo "Genentech Enformer Fine-Tuning Pipeline"
+echo "Job ID   : ${SLURM_JOB_ID:-local}"
+echo "Hostname : $(hostname -s)"
+echo "Start    : $(date)"
+echo "=============================================================================="
+
+# Load CUDA toolkit
+module purge
+module load cuda/11.8 2>/dev/null || true
+
+# Activate conda environment directly via PATH
+ENV_PREFIX="${HOME}/.conda/envs/luke"
+if [[ ! -x "${ENV_PREFIX}/bin/python" ]]; then
+    echo "ERROR: Expected Python environment not found at ${ENV_PREFIX}/bin/python" >&2
+    exit 1
+fi
+export CONDA_PREFIX="${ENV_PREFIX}"
+export CONDA_DEFAULT_ENV="luke"
+export PATH="${ENV_PREFIX}/bin:${PATH}"
+
+echo "Python: $(which python) ($(python --version 2>&1))"
+echo "GPU status:"
+nvidia-smi || true
+echo "=============================================================================="
+
+# -----------------------------------------------------------------------------
+# 1. Pipeline Options and Hyperparameters
+# -----------------------------------------------------------------------------
+TAG="${TAG:-IHECRE00000001}"
+FROM_STAGE="${FROM_STAGE:-1}"
+SMOKE_ONLY=0
+
+EPOCHS="${EPOCHS:-3}"
+LEARNING_RATE="${LEARNING_RATE:-5e-5}"
+BATCH_SIZE="${BATCH_SIZE:-1}"
+GRAD_ACCUM="${GRAD_ACCUM:-10}"
+SEED="${SEED:-42}"
+WEIGHT_SOURCE="${WEIGHT_SOURCE:-raw}"
+SELECT_BY="${SELECT_BY:-balanced_acc}"
+MIXED_PRECISION="${MIXED_PRECISION:-bf16}"
+
+# Parse command line flags
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --tag)
+            TAG="$2"
+            shift 2
+            ;;
+        --from-stage)
+            FROM_STAGE="$2"
+            shift 2
+            ;;
+        --smoke-only)
+            SMOKE_ONLY=1
+            shift
+            ;;
+        --mixed-precision)
+            MIXED_PRECISION="$2"
+            shift 2
+            ;;
+        --epochs)
+            EPOCHS="$2"
+            shift 2
+            ;;
+        --lr)
+            LEARNING_RATE="$2"
+            shift 2
+            ;;
+        --help)
+            sed -n '15,35p' "$0"
+            exit 0
+            ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            exit 1
+            ;;
+    esac
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENFORMER_DIR="${SCRIPT_DIR}"
+PLAYGROUND_DIR="${ENFORMER_DIR}/playground"
+SAMPLE_DIR="${ENFORMER_DIR}/sample"
+
+# Data paths for the chosen cell type
+DATASET_DIR="${SAMPLE_DIR}/binned_dataframe_${TAG}"
+TRAIN_SHARDS="${DATASET_DIR}/train_shards"
+STRAT_SHARDS="${DATASET_DIR}/train_shards_stratified"
+VALID_SHARDS="${DATASET_DIR}/valid_shards"
+TEST_SHARDS="${DATASET_DIR}/test_shards"
+GENOME_DIR="${SAMPLE_DIR}/human_genome"
+
+# If stratified shards exist, train on them (matching custom model training)
+if [[ -d "${STRAT_SHARDS}" ]]; then
+    TRAIN_INPUT="${STRAT_SHARDS}"
+    TRAIN_MODE="stratified"
+else
+    TRAIN_INPUT="${TRAIN_SHARDS}"
+    TRAIN_MODE="raw"
+fi
+
+# Isolated Genentech output directories (NEVER overwrite custom model outputs)
+GENENTECH_DIR="${PLAYGROUND_DIR}/genentech"
+CKPT_DIR="${GENENTECH_DIR}/checkpoints_${TAG}"
+LOGS_DIR="${GENENTECH_DIR}/logs_${TAG}"
+RESULTS_DIR="${GENENTECH_DIR}/results_${TAG}"
+PRED_DIR="${GENENTECH_DIR}/predictions"
+META_DIR="${GENENTECH_DIR}/metadata_${TAG}"
+COMPARE_DIR="${GENENTECH_DIR}/comparison_${TAG}"
+
+mkdir -p "${CKPT_DIR}" "${LOGS_DIR}" "${RESULTS_DIR}" "${PRED_DIR}" "${META_DIR}" "${COMPARE_DIR}"
+
+RAW_FINAL_MODEL="${CKPT_DIR}/genentech_${TAG}_raw_final.pt"
+BEST_MODEL="${CKPT_DIR}/genentech_${TAG}_best.pt"
+FINAL_MODEL="${CKPT_DIR}/genentech_${TAG}_final.pt"
+PREDICTIONS_BED="${PRED_DIR}/genentech_predictions_${TAG}_all_chromosomes.bed.gz"
+
+TRAIN_LOG="${LOGS_DIR}/train.log"
+TRAIN_DIRECT_LOG="${LOGS_DIR}/train.direct.log"
+EVAL_LOG="${LOGS_DIR}/evaluate.log"
+INFER_LOG="${LOGS_DIR}/inference.log"
+COMPARE_LOG="${LOGS_DIR}/compare.log"
+
+echo "Cell Tag           : ${TAG}"
+echo "Training dataset   : ${TRAIN_INPUT} (${TRAIN_MODE})"
+echo "Validation dataset : ${VALID_SHARDS}"
+echo "Test dataset       : ${TEST_SHARDS}"
+echo "Checkpoints dir    : ${CKPT_DIR}"
+echo "Results dir        : ${RESULTS_DIR}"
+echo "Predictions file   : ${PREDICTIONS_BED}"
+echo "Hyperparameters    : Epochs=${EPOCHS}, LR=${LEARNING_RATE}, Batch=${BATCH_SIZE}, GradAccum=${GRAD_ACCUM}, Precision=${MIXED_PRECISION}"
+echo "=============================================================================="
+
+# Stage runner helper
+stage_order() {
+    case "$1" in
+        1)  echo 1 ;;
+        2)  echo 2 ;;
+        3)  echo 3 ;;
+        3b) echo 4 ;;
+        4)  echo 5 ;;
+        5)  echo 6 ;;
+        *)  echo 99 ;;
+    esac
+}
+CURRENT_STAGE_NUM=$(stage_order "${FROM_STAGE}")
+run_stage() {
+    [[ $(stage_order "$1") -ge "${CURRENT_STAGE_NUM}" ]]
+}
+
+# -----------------------------------------------------------------------------
+# Stage 1: Smoke Test & Architecture / Pretrained Weight Verification
+# -----------------------------------------------------------------------------
+if run_stage 1; then
+    echo ""
+    echo "### Stage 1/5: Smoke Test & Pretrained Weight Verification ###"
+    python "${PLAYGROUND_DIR}/smoke_test_genentech.py" \
+        --data_dir "${TRAIN_INPUT}" \
+        --val_data_dir "${VALID_SHARDS}" \
+        --device cuda 2>&1 | tee "${LOGS_DIR}/smoke_test.log"
+
+    if [[ "${PIPESTATUS[0]}" -ne 0 ]]; then
+        echo "ERROR: Smoke test failed. See ${LOGS_DIR}/smoke_test.log" >&2
+        exit 1
+    fi
+
+    if [[ "${SMOKE_ONLY}" -eq 1 ]]; then
+        echo "Smoke test passed (--smoke-only requested). Exiting cleanly."
+        exit 0
+    fi
+else
+    echo "### Stage 1/5: SKIPPED (--from-stage ${FROM_STAGE}) ###"
+fi
+
+# -----------------------------------------------------------------------------
+# Stage 2: Fine-Tuning Genentech Enformer
+# -----------------------------------------------------------------------------
+if run_stage 2; then
+    echo ""
+    echo "### Stage 2/5: Fine-Tuning Genentech Enformer (${TAG}) ###"
+
+    TRAIN_CMD=(python "${PLAYGROUND_DIR}/finetune_genentech.py"
+        --data_dir "${TRAIN_INPUT}"
+        --val_data_dir "${VALID_SHARDS}"
+        --raw_data_dir "${TRAIN_SHARDS}"
+        --weight_source "${WEIGHT_SOURCE}"
+        --epochs "${EPOCHS}"
+        --batch_size "${BATCH_SIZE}"
+        --lr "${LEARNING_RATE}"
+        --gradient_accumulation_steps "${GRAD_ACCUM}"
+        --mixed_precision "${MIXED_PRECISION}"
+        --seed "${SEED}"
+        --select_by "${SELECT_BY}"
+        --output_dir "${RAW_FINAL_MODEL}"
+        --best_model_path "${BEST_MODEL}"
+        --checkpoint_dir "${CKPT_DIR}"
+        --metadata_dir "${META_DIR}"
+        --log_file "${TRAIN_DIRECT_LOG}"
+        --shuffle_shards
+        --num_workers 4
+        --prefetch_factor 4
+        --shuffle_buffer_size 2000
+    )
+
+    echo "${TRAIN_CMD[@]}" | tee "${TRAIN_LOG}"
+    local_start=$(date +%s)
+    "${TRAIN_CMD[@]}" 2>&1 | tee -a "${TRAIN_LOG}"
+    train_status="${PIPESTATUS[0]}"
+
+    if [[ "${train_status}" -ne 0 ]]; then
+        if [[ -s "${BEST_MODEL}" ]] && [[ $(stat -c '%Y' "${BEST_MODEL}" 2>/dev/null || echo 0) -ge "${local_start}" ]]; then
+            echo "WARNING: Training exited with code ${train_status}, but a fresh best checkpoint was saved. Continuing." | tee -a "${TRAIN_LOG}"
+        else
+            echo "ERROR: Fine-tuning failed for ${TAG}. Diagnostics: ${TRAIN_DIRECT_LOG}" >&2
+            exit 1
+        fi
+    fi
+else
+    echo "### Stage 2/5: SKIPPED (--from-stage ${FROM_STAGE}) ###"
+fi
+
+# -----------------------------------------------------------------------------
+# Stage 3: Checkpoint Selection
+# -----------------------------------------------------------------------------
+if run_stage 3; then
+    echo ""
+    echo "### Stage 3/5: Checkpoint Management (${TAG}) ###"
+    if [[ -s "${BEST_MODEL}" ]]; then
+        SELECTED_CKPT="${BEST_MODEL}"
+        echo "Selected best validation checkpoint: ${BEST_MODEL}"
+    elif [[ -s "${RAW_FINAL_MODEL}" ]]; then
+        SELECTED_CKPT="${RAW_FINAL_MODEL}"
+        echo "Selected final epoch checkpoint: ${RAW_FINAL_MODEL}"
+    else
+        echo "ERROR: No checkpoint found in ${CKPT_DIR}" >&2
+        exit 1
+    fi
+    cp "${SELECTED_CKPT}" "${FINAL_MODEL}"
+    echo "Copied selected checkpoint to: ${FINAL_MODEL}"
+else
+    echo "### Stage 3/5: SKIPPED (--from-stage ${FROM_STAGE}) ###"
+fi
+
+# -----------------------------------------------------------------------------
+# Stage 3b: Test Evaluation on Held-Out Shards
+# -----------------------------------------------------------------------------
+if run_stage 3b; then
+    echo ""
+    echo "### Stage 3b/5: Standalone Test Evaluation (${TAG}) ###"
+    EVAL_CMD=(python "${PLAYGROUND_DIR}/evaluate_genentech.py"
+        --model_path "${FINAL_MODEL}"
+        --data_dir "${TEST_SHARDS}"
+        --batch_size 1
+        --print_every 50
+        --device cuda
+        --mixed_precision "${MIXED_PRECISION}"
+        --output_dir "${RESULTS_DIR}"
+    )
+
+    echo "${EVAL_CMD[@]}" | tee "${EVAL_LOG}"
+    "${EVAL_CMD[@]}" 2>&1 | tee -a "${EVAL_LOG}"
+    if [[ "${PIPESTATUS[0]}" -ne 0 ]]; then
+        echo "ERROR: Evaluation failed for ${TAG}" >&2
+        exit 1
+    fi
+else
+    echo "### Stage 3b/5: SKIPPED (--from-stage ${FROM_STAGE}) ###"
+fi
+
+# -----------------------------------------------------------------------------
+# Stage 4: Genome-Wide Inference
+# -----------------------------------------------------------------------------
+if run_stage 4; then
+    echo ""
+    echo "### Stage 4/5: Full-Genome Inference (${TAG}) ###"
+    INFER_CMD=(python "${PLAYGROUND_DIR}/genentech_inference.py"
+        --model_path "${FINAL_MODEL}"
+        --genome_dir "${GENOME_DIR}"
+        --output_file "${PREDICTIONS_BED}"
+        --device cuda
+    )
+
+    echo "${INFER_CMD[@]}" | tee "${INFER_LOG}"
+    "${INFER_CMD[@]}" 2>&1 | tee -a "${INFER_LOG}"
+    if [[ "${PIPESTATUS[0]}" -ne 0 ]]; then
+        echo "ERROR: Genome inference failed for ${TAG}" >&2
+        exit 1
+    fi
+    echo "Inference finished: ${PREDICTIONS_BED}"
+else
+    echo "### Stage 4/5: SKIPPED (--from-stage ${FROM_STAGE}) ###"
+fi
+
+# -----------------------------------------------------------------------------
+# Stage 5: Head-to-Head Comparison Against Custom Enformer
+# -----------------------------------------------------------------------------
+if run_stage 5; then
+    echo ""
+    echo "### Stage 5/5: Head-to-Head Comparison against Custom Enformer ###"
+    # Find custom model results for this cell type if available
+    CUSTOM_RESULTS_DIR="${ENFORMER_DIR}/experiments"
+
+    COMPARE_CMD=(python "${PLAYGROUND_DIR}/compare_models.py"
+        --custom_results "${CUSTOM_RESULTS_DIR}"
+        --genentech_results "${RESULTS_DIR}"
+        --output_dir "${COMPARE_DIR}"
+    )
+
+    echo "${COMPARE_CMD[@]}" | tee "${COMPARE_LOG}"
+    "${COMPARE_CMD[@]}" 2>&1 | tee -a "${COMPARE_LOG}" || true
+    echo "Comparison outputs generated in: ${COMPARE_DIR}"
+else
+    echo "### Stage 5/5: SKIPPED (--from-stage ${FROM_STAGE}) ###"
+fi
+
+echo ""
+echo "=============================================================================="
+echo "Genentech Enformer Pipeline Finished at $(date)"
+echo "Artifacts summary:"
+echo "  Checkpoint : ${FINAL_MODEL}"
+echo "  Results    : ${RESULTS_DIR}"
+echo "  Predictions: ${PREDICTIONS_BED}"
+echo "  Comparison : ${COMPARE_DIR}"
+echo "=============================================================================="

@@ -1,0 +1,964 @@
+python playground/evaluate_enformer.py --model_path /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000010/enformer_IHECRE00000010.pt --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000010/test_shards --batch_size 1 --print_every 50
+==============================================================================
+evaluate_enformer.py configuration
+==============================================================================
+  checkpoint source   : single-file
+  model_path          : /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000010/enformer_IHECRE00000010.pt
+  trunk_path          : (n/a)
+  cell_type_tag       : (n/a)
+  head_path           : (n/a)
+  data_dir            : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000010/test_shards
+  batch_size          : 1
+  print_every         : 50
+  device              : cuda
+==============================================================================
+
+Using device: cuda
+Loading model from /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000010/enformer_IHECRE00000010.pt...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Model loaded successfully.
+Loading validation data from /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000010/test_shards...
+Found 19 parquet file(s) in validation directory.
+
+=== Starting evaluation ===
+
+--- Step 50 (44,800 bins processed) ---
+  Overall Accuracy:  0.5829
+  Balanced Accuracy: 0.4046
+  Per-class accuracy:
+            1_TssA: 0.7230  (n=213)
+         2_TssFlnk: 0.3182  (n=22)
+        3_TssFlnkU: 0.5000  (n=10)
+        4_TssFlnkD: 0.2500  (n=8)
+              5_Tx: 0.7005  (n=1,566)
+            6_TxWk: 0.4265  (n=2,373)
+           7_EnhG1: 0.0131  (n=306)
+           8_EnhG2: 0.0000  (n=3)
+           9_EnhA1: 0.1065  (n=169)
+          10_EnhA2: 0.1636  (n=880)
+          11_EnhWk: 0.3630  (n=135)
+       12_ZNF/Rpts: 0.9535  (n=43)
+            13_Het: 0.0993  (n=2,748)
+         14_TssBiv: 0.5000  (n=12)
+         15_EnhBiv: 0.3750  (n=8)
+         16_ReprPC: 0.5190  (n=210)
+       17_ReprPCWk: 0.6279  (n=3,811)
+          18_Quies: 0.6442  (n=32,283)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step50_confusion.png
+
+--- Step 100 (89,600 bins processed) ---
+  Overall Accuracy:  0.5788
+  Balanced Accuracy: 0.4091
+  Per-class accuracy:
+            1_TssA: 0.6798  (n=356)
+         2_TssFlnk: 0.2453  (n=53)
+        3_TssFlnkU: 0.3684  (n=19)
+        4_TssFlnkD: 0.1667  (n=12)
+              5_Tx: 0.7525  (n=2,602)
+            6_TxWk: 0.4934  (n=5,405)
+           7_EnhG1: 0.0149  (n=336)
+           8_EnhG2: 0.0000  (n=3)
+           9_EnhA1: 0.2667  (n=330)
+          10_EnhA2: 0.1779  (n=1,276)
+          11_EnhWk: 0.2805  (n=246)
+       12_ZNF/Rpts: 0.8814  (n=59)
+            13_Het: 0.0940  (n=5,319)
+         14_TssBiv: 0.7143  (n=35)
+         15_EnhBiv: 0.3333  (n=21)
+         16_ReprPC: 0.6131  (n=716)
+       17_ReprPCWk: 0.6620  (n=10,356)
+          18_Quies: 0.6197  (n=62,456)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step100_confusion.png
+
+--- Step 150 (134,400 bins processed) ---
+  Overall Accuracy:  0.5875
+  Balanced Accuracy: 0.4001
+  Per-class accuracy:
+            1_TssA: 0.6539  (n=523)
+         2_TssFlnk: 0.2410  (n=83)
+        3_TssFlnkU: 0.3548  (n=31)
+        4_TssFlnkD: 0.1250  (n=16)
+              5_Tx: 0.7776  (n=3,844)
+            6_TxWk: 0.4886  (n=8,523)
+           7_EnhG1: 0.0175  (n=400)
+           8_EnhG2: 0.0000  (n=3)
+           9_EnhA1: 0.2488  (n=406)
+          10_EnhA2: 0.1787  (n=1,673)
+          11_EnhWk: 0.3246  (n=382)
+       12_ZNF/Rpts: 0.8846  (n=78)
+            13_Het: 0.1022  (n=7,640)
+         14_TssBiv: 0.6923  (n=39)
+         15_EnhBiv: 0.1774  (n=62)
+         16_ReprPC: 0.6376  (n=1,457)
+       17_ReprPCWk: 0.6715  (n=16,515)
+          18_Quies: 0.6254  (n=92,725)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step150_confusion.png
+
+--- Step 200 (179,200 bins processed) ---
+  Overall Accuracy:  0.5895
+  Balanced Accuracy: 0.4197
+  Per-class accuracy:
+            1_TssA: 0.6515  (n=683)
+         2_TssFlnk: 0.2371  (n=97)
+        3_TssFlnkU: 0.2353  (n=51)
+        4_TssFlnkD: 0.1364  (n=22)
+              5_Tx: 0.8032  (n=5,818)
+            6_TxWk: 0.4916  (n=10,800)
+           7_EnhG1: 0.1062  (n=1,092)
+           8_EnhG2: 0.4100  (n=100)
+           9_EnhA1: 0.3490  (n=785)
+          10_EnhA2: 0.1932  (n=2,671)
+          11_EnhWk: 0.3333  (n=450)
+       12_ZNF/Rpts: 0.8214  (n=84)
+            13_Het: 0.0933  (n=9,435)
+         14_TssBiv: 0.6444  (n=45)
+         15_EnhBiv: 0.1494  (n=87)
+         16_ReprPC: 0.5976  (n=1,799)
+       17_ReprPCWk: 0.6748  (n=23,207)
+          18_Quies: 0.6260  (n=121,974)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step200_confusion.png
+
+--- Step 250 (224,000 bins processed) ---
+  Overall Accuracy:  0.5881
+  Balanced Accuracy: 0.4357
+  Per-class accuracy:
+            1_TssA: 0.6719  (n=960)
+         2_TssFlnk: 0.2143  (n=126)
+        3_TssFlnkU: 0.2812  (n=64)
+        4_TssFlnkD: 0.1786  (n=28)
+              5_Tx: 0.7751  (n=8,193)
+            6_TxWk: 0.4905  (n=13,888)
+           7_EnhG1: 0.1818  (n=1,403)
+           8_EnhG2: 0.4182  (n=110)
+           9_EnhA1: 0.3978  (n=1,111)
+          10_EnhA2: 0.1892  (n=3,467)
+          11_EnhWk: 0.3228  (n=601)
+       12_ZNF/Rpts: 0.9474  (n=494)
+            13_Het: 0.0927  (n=12,556)
+         14_TssBiv: 0.5789  (n=57)
+         15_EnhBiv: 0.2294  (n=109)
+         16_ReprPC: 0.5829  (n=2,129)
+       17_ReprPCWk: 0.6593  (n=26,057)
+          18_Quies: 0.6300  (n=152,647)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step250_confusion.png
+
+--- Step 300 (268,800 bins processed) ---
+  Overall Accuracy:  0.5812
+  Balanced Accuracy: 0.4248
+  Per-class accuracy:
+            1_TssA: 0.6516  (n=1,346)
+         2_TssFlnk: 0.2308  (n=156)
+        3_TssFlnkU: 0.2338  (n=77)
+        4_TssFlnkD: 0.1667  (n=30)
+              5_Tx: 0.7776  (n=10,968)
+            6_TxWk: 0.4999  (n=19,307)
+           7_EnhG1: 0.1727  (n=1,934)
+           8_EnhG2: 0.4777  (n=157)
+           9_EnhA1: 0.3709  (n=1,604)
+          10_EnhA2: 0.1859  (n=5,131)
+          11_EnhWk: 0.3157  (n=776)
+       12_ZNF/Rpts: 0.9202  (n=539)
+            13_Het: 0.0892  (n=13,467)
+         14_TssBiv: 0.4930  (n=71)
+         15_EnhBiv: 0.2167  (n=120)
+         16_ReprPC: 0.5558  (n=2,382)
+       17_ReprPCWk: 0.6702  (n=32,901)
+          18_Quies: 0.6173  (n=177,834)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step300_confusion.png
+
+--- Step 350 (313,600 bins processed) ---
+  Overall Accuracy:  0.5712
+  Balanced Accuracy: 0.4174
+  Per-class accuracy:
+            1_TssA: 0.6575  (n=1,600)
+         2_TssFlnk: 0.2324  (n=185)
+        3_TssFlnkU: 0.2039  (n=103)
+        4_TssFlnkD: 0.1667  (n=30)
+              5_Tx: 0.7883  (n=12,382)
+            6_TxWk: 0.4953  (n=21,772)
+           7_EnhG1: 0.1656  (n=2,247)
+           8_EnhG2: 0.4206  (n=214)
+           9_EnhA1: 0.3676  (n=2,152)
+          10_EnhA2: 0.1896  (n=6,314)
+          11_EnhWk: 0.3192  (n=849)
+       12_ZNF/Rpts: 0.9171  (n=555)
+            13_Het: 0.0923  (n=14,821)
+         14_TssBiv: 0.4767  (n=86)
+         15_EnhBiv: 0.2485  (n=165)
+         16_ReprPC: 0.5219  (n=2,918)
+       17_ReprPCWk: 0.6434  (n=39,098)
+          18_Quies: 0.6059  (n=208,109)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step350_confusion.png
+
+--- Step 400 (358,400 bins processed) ---
+  Overall Accuracy:  0.5701
+  Balanced Accuracy: 0.4209
+  Per-class accuracy:
+            1_TssA: 0.6576  (n=1,843)
+         2_TssFlnk: 0.2475  (n=198)
+        3_TssFlnkU: 0.1832  (n=131)
+        4_TssFlnkD: 0.1562  (n=32)
+              5_Tx: 0.7841  (n=14,525)
+            6_TxWk: 0.5050  (n=25,968)
+           7_EnhG1: 0.1637  (n=2,505)
+           8_EnhG2: 0.4530  (n=234)
+           9_EnhA1: 0.3408  (n=2,491)
+          10_EnhA2: 0.1794  (n=7,554)
+          11_EnhWk: 0.3307  (n=1,031)
+       12_ZNF/Rpts: 0.8986  (n=572)
+            13_Het: 0.0958  (n=15,953)
+         14_TssBiv: 0.5094  (n=106)
+         15_EnhBiv: 0.2926  (n=188)
+         16_ReprPC: 0.5303  (n=3,432)
+       17_ReprPCWk: 0.6477  (n=47,138)
+          18_Quies: 0.6012  (n=234,499)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step400_confusion.png
+
+--- Step 450 (403,200 bins processed) ---
+  Overall Accuracy:  0.5722
+  Balanced Accuracy: 0.4148
+  Per-class accuracy:
+            1_TssA: 0.6560  (n=2,023)
+         2_TssFlnk: 0.2242  (n=223)
+        3_TssFlnkU: 0.1644  (n=146)
+        4_TssFlnkD: 0.1515  (n=33)
+              5_Tx: 0.7881  (n=15,606)
+            6_TxWk: 0.5086  (n=29,243)
+           7_EnhG1: 0.1466  (n=2,797)
+           8_EnhG2: 0.4435  (n=239)
+           9_EnhA1: 0.3281  (n=2,688)
+          10_EnhA2: 0.1750  (n=8,006)
+          11_EnhWk: 0.3471  (n=1,164)
+       12_ZNF/Rpts: 0.8790  (n=587)
+            13_Het: 0.0997  (n=18,008)
+         14_TssBiv: 0.5094  (n=106)
+         15_EnhBiv: 0.2843  (n=197)
+         16_ReprPC: 0.5136  (n=3,863)
+       17_ReprPCWk: 0.6424  (n=55,594)
+          18_Quies: 0.6046  (n=262,677)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step450_confusion.png
+
+--- Step 500 (448,000 bins processed) ---
+  Overall Accuracy:  0.5683
+  Balanced Accuracy: 0.4195
+  Per-class accuracy:
+            1_TssA: 0.6592  (n=2,239)
+         2_TssFlnk: 0.2336  (n=244)
+        3_TssFlnkU: 0.1628  (n=172)
+        4_TssFlnkD: 0.1892  (n=37)
+              5_Tx: 0.7942  (n=18,120)
+            6_TxWk: 0.5028  (n=34,559)
+           7_EnhG1: 0.1423  (n=2,980)
+           8_EnhG2: 0.4398  (n=241)
+           9_EnhA1: 0.3210  (n=2,854)
+          10_EnhA2: 0.1743  (n=8,691)
+          11_EnhWk: 0.3614  (n=1,389)
+       12_ZNF/Rpts: 0.8742  (n=628)
+            13_Het: 0.1030  (n=19,386)
+         14_TssBiv: 0.5600  (n=125)
+         15_EnhBiv: 0.2885  (n=208)
+         16_ReprPC: 0.5106  (n=4,367)
+       17_ReprPCWk: 0.6349  (n=62,412)
+          18_Quies: 0.5988  (n=289,348)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step500_confusion.png
+
+--- Step 550 (492,800 bins processed) ---
+  Overall Accuracy:  0.5653
+  Balanced Accuracy: 0.4197
+  Per-class accuracy:
+            1_TssA: 0.6565  (n=2,454)
+         2_TssFlnk: 0.2193  (n=269)
+        3_TssFlnkU: 0.1559  (n=186)
+        4_TssFlnkD: 0.2308  (n=39)
+              5_Tx: 0.7990  (n=19,465)
+            6_TxWk: 0.5017  (n=38,464)
+           7_EnhG1: 0.1384  (n=3,165)
+           8_EnhG2: 0.4422  (n=251)
+           9_EnhA1: 0.3149  (n=3,093)
+          10_EnhA2: 0.1773  (n=9,745)
+          11_EnhWk: 0.3564  (n=1,448)
+       12_ZNF/Rpts: 0.8697  (n=637)
+            13_Het: 0.1001  (n=21,241)
+         14_TssBiv: 0.5682  (n=132)
+         15_EnhBiv: 0.2884  (n=215)
+         16_ReprPC: 0.5064  (n=4,506)
+       17_ReprPCWk: 0.6337  (n=66,353)
+          18_Quies: 0.5952  (n=321,137)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step550_confusion.png
+
+--- Step 600 (537,600 bins processed) ---
+  Overall Accuracy:  0.5594
+  Balanced Accuracy: 0.4320
+  Per-class accuracy:
+            1_TssA: 0.6445  (n=2,875)
+         2_TssFlnk: 0.2458  (n=301)
+        3_TssFlnkU: 0.1727  (n=220)
+        4_TssFlnkD: 0.4231  (n=52)
+              5_Tx: 0.8005  (n=20,243)
+            6_TxWk: 0.4943  (n=42,582)
+           7_EnhG1: 0.1386  (n=3,233)
+           8_EnhG2: 0.4717  (n=265)
+           9_EnhA1: 0.3297  (n=3,443)
+          10_EnhA2: 0.1817  (n=11,197)
+          11_EnhWk: 0.3644  (n=1,600)
+       12_ZNF/Rpts: 0.8565  (n=655)
+            13_Het: 0.0982  (n=22,855)
+         14_TssBiv: 0.5667  (n=150)
+         15_EnhBiv: 0.2800  (n=225)
+         16_ReprPC: 0.4852  (n=5,056)
+       17_ReprPCWk: 0.6339  (n=73,514)
+          18_Quies: 0.5877  (n=349,134)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step600_confusion.png
+
+--- Step 650 (582,400 bins processed) ---
+  Overall Accuracy:  0.5558
+  Balanced Accuracy: 0.4101
+  Per-class accuracy:
+            1_TssA: 0.6112  (n=3,295)
+         2_TssFlnk: 0.2414  (n=319)
+        3_TssFlnkU: 0.1502  (n=253)
+        4_TssFlnkD: 0.4151  (n=53)
+              5_Tx: 0.7856  (n=22,677)
+            6_TxWk: 0.4899  (n=47,644)
+           7_EnhG1: 0.1337  (n=3,927)
+           8_EnhG2: 0.2556  (n=489)
+           9_EnhA1: 0.3113  (n=4,410)
+          10_EnhA2: 0.1607  (n=13,848)
+          11_EnhWk: 0.3597  (n=1,707)
+       12_ZNF/Rpts: 0.8360  (n=689)
+            13_Het: 0.0957  (n=24,542)
+         14_TssBiv: 0.5404  (n=161)
+         15_EnhBiv: 0.2692  (n=234)
+         16_ReprPC: 0.5015  (n=5,487)
+       17_ReprPCWk: 0.6372  (n=77,238)
+          18_Quies: 0.5872  (n=375,427)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step650_confusion.png
+
+--- Step 700 (627,200 bins processed) ---
+  Overall Accuracy:  0.5537
+  Balanced Accuracy: 0.4066
+  Per-class accuracy:
+            1_TssA: 0.6081  (n=3,560)
+         2_TssFlnk: 0.2330  (n=339)
+        3_TssFlnkU: 0.1434  (n=265)
+        4_TssFlnkD: 0.3929  (n=56)
+              5_Tx: 0.7829  (n=25,762)
+            6_TxWk: 0.4917  (n=52,691)
+           7_EnhG1: 0.1278  (n=4,404)
+           8_EnhG2: 0.2354  (n=531)
+           9_EnhA1: 0.3021  (n=4,617)
+          10_EnhA2: 0.1613  (n=15,208)
+          11_EnhWk: 0.3525  (n=1,929)
+       12_ZNF/Rpts: 0.8329  (n=712)
+            13_Het: 0.1031  (n=26,001)
+         14_TssBiv: 0.5738  (n=183)
+         15_EnhBiv: 0.2672  (n=247)
+         16_ReprPC: 0.4920  (n=5,776)
+       17_ReprPCWk: 0.6357  (n=83,268)
+          18_Quies: 0.5838  (n=401,651)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step700_confusion.png
+
+--- Step 750 (672,000 bins processed) ---
+  Overall Accuracy:  0.5540
+  Balanced Accuracy: 0.4080
+  Per-class accuracy:
+            1_TssA: 0.6112  (n=3,832)
+         2_TssFlnk: 0.2465  (n=357)
+        3_TssFlnkU: 0.1413  (n=276)
+        4_TssFlnkD: 0.3929  (n=56)
+              5_Tx: 0.7808  (n=27,838)
+            6_TxWk: 0.5034  (n=57,829)
+           7_EnhG1: 0.1324  (n=4,502)
+           8_EnhG2: 0.2397  (n=534)
+           9_EnhA1: 0.2995  (n=4,735)
+          10_EnhA2: 0.1623  (n=16,059)
+          11_EnhWk: 0.3559  (n=1,967)
+       12_ZNF/Rpts: 0.8229  (n=734)
+            13_Het: 0.0984  (n=28,393)
+         14_TssBiv: 0.5851  (n=188)
+         15_EnhBiv: 0.2638  (n=254)
+         16_ReprPC: 0.4842  (n=6,072)
+       17_ReprPCWk: 0.6415  (n=90,272)
+          18_Quies: 0.5819  (n=428,102)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step750_confusion.png
+
+--- Step 800 (716,800 bins processed) ---
+  Overall Accuracy:  0.5504
+  Balanced Accuracy: 0.4106
+  Per-class accuracy:
+            1_TssA: 0.6115  (n=4,098)
+         2_TssFlnk: 0.2598  (n=381)
+        3_TssFlnkU: 0.1480  (n=304)
+        4_TssFlnkD: 0.4333  (n=60)
+              5_Tx: 0.7786  (n=28,682)
+            6_TxWk: 0.5017  (n=61,457)
+           7_EnhG1: 0.1317  (n=4,943)
+           8_EnhG2: 0.2312  (n=571)
+           9_EnhA1: 0.2914  (n=5,068)
+          10_EnhA2: 0.1588  (n=17,590)
+          11_EnhWk: 0.3685  (n=2,103)
+       12_ZNF/Rpts: 0.8268  (n=768)
+            13_Het: 0.0953  (n=30,230)
+         14_TssBiv: 0.5885  (n=226)
+         15_EnhBiv: 0.2526  (n=289)
+         16_ReprPC: 0.4972  (n=6,896)
+       17_ReprPCWk: 0.6373  (n=96,439)
+          18_Quies: 0.5786  (n=456,695)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step800_confusion.png
+
+--- Step 850 (761,600 bins processed) ---
+  Overall Accuracy:  0.5485
+  Balanced Accuracy: 0.4151
+  Per-class accuracy:
+            1_TssA: 0.6163  (n=4,470)
+         2_TssFlnk: 0.2552  (n=435)
+        3_TssFlnkU: 0.1463  (n=328)
+        4_TssFlnkD: 0.4545  (n=66)
+              5_Tx: 0.7809  (n=29,863)
+            6_TxWk: 0.5057  (n=65,743)
+           7_EnhG1: 0.1347  (n=5,495)
+           8_EnhG2: 0.2710  (n=679)
+           9_EnhA1: 0.3021  (n=5,494)
+          10_EnhA2: 0.1660  (n=18,513)
+          11_EnhWk: 0.3667  (n=2,206)
+       12_ZNF/Rpts: 0.8151  (n=795)
+            13_Het: 0.0955  (n=32,269)
+         14_TssBiv: 0.6025  (n=244)
+         15_EnhBiv: 0.2579  (n=349)
+         16_ReprPC: 0.4912  (n=7,412)
+       17_ReprPCWk: 0.6342  (n=102,800)
+          18_Quies: 0.5759  (n=484,439)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step850_confusion.png
+
+--- Step 900 (806,400 bins processed) ---
+  Overall Accuracy:  0.5493
+  Balanced Accuracy: 0.4163
+  Per-class accuracy:
+            1_TssA: 0.6183  (n=4,692)
+         2_TssFlnk: 0.2632  (n=475)
+        3_TssFlnkU: 0.1507  (n=345)
+        4_TssFlnkD: 0.4474  (n=76)
+              5_Tx: 0.7825  (n=31,386)
+            6_TxWk: 0.5077  (n=70,716)
+           7_EnhG1: 0.1355  (n=5,548)
+           8_EnhG2: 0.2710  (n=679)
+           9_EnhA1: 0.3097  (n=5,654)
+          10_EnhA2: 0.1650  (n=19,069)
+          11_EnhWk: 0.3688  (n=2,343)
+       12_ZNF/Rpts: 0.8090  (n=801)
+            13_Het: 0.0903  (n=34,659)
+         14_TssBiv: 0.5984  (n=249)
+         15_EnhBiv: 0.2725  (n=367)
+         16_ReprPC: 0.4910  (n=7,676)
+       17_ReprPCWk: 0.6358  (n=108,339)
+          18_Quies: 0.5767  (n=513,326)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step900_confusion.png
+
+--- Step 950 (851,200 bins processed) ---
+  Overall Accuracy:  0.5484
+  Balanced Accuracy: 0.4164
+  Per-class accuracy:
+            1_TssA: 0.6110  (n=4,990)
+         2_TssFlnk: 0.2742  (n=507)
+        3_TssFlnkU: 0.1453  (n=358)
+        4_TssFlnkD: 0.4578  (n=83)
+              5_Tx: 0.7831  (n=33,381)
+            6_TxWk: 0.5105  (n=73,973)
+           7_EnhG1: 0.1364  (n=6,039)
+           8_EnhG2: 0.2797  (n=690)
+           9_EnhA1: 0.2999  (n=5,981)
+          10_EnhA2: 0.1662  (n=20,434)
+          11_EnhWk: 0.3733  (n=2,470)
+       12_ZNF/Rpts: 0.8152  (n=844)
+            13_Het: 0.0904  (n=36,753)
+         14_TssBiv: 0.5866  (n=254)
+         15_EnhBiv: 0.2679  (n=377)
+         16_ReprPC: 0.4846  (n=7,922)
+       17_ReprPCWk: 0.6388  (n=113,733)
+          18_Quies: 0.5747  (n=542,411)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step950_confusion.png
+
+--- Step 1000 (896,000 bins processed) ---
+  Overall Accuracy:  0.5512
+  Balanced Accuracy: 0.4186
+  Per-class accuracy:
+            1_TssA: 0.6143  (n=5,160)
+         2_TssFlnk: 0.2756  (n=537)
+        3_TssFlnkU: 0.1436  (n=362)
+        4_TssFlnkD: 0.4419  (n=86)
+              5_Tx: 0.7850  (n=35,144)
+            6_TxWk: 0.5078  (n=76,827)
+           7_EnhG1: 0.1501  (n=6,941)
+           8_EnhG2: 0.3066  (n=737)
+           9_EnhA1: 0.3081  (n=6,132)
+          10_EnhA2: 0.1676  (n=21,019)
+          11_EnhWk: 0.3694  (n=2,553)
+       12_ZNF/Rpts: 0.7991  (n=861)
+            13_Het: 0.0919  (n=39,401)
+         14_TssBiv: 0.5933  (n=268)
+         15_EnhBiv: 0.2741  (n=394)
+         16_ReprPC: 0.4875  (n=8,203)
+       17_ReprPCWk: 0.6392  (n=118,536)
+          18_Quies: 0.5794  (n=572,839)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1000_confusion.png
+
+--- Step 1050 (940,800 bins processed) ---
+  Overall Accuracy:  0.5501
+  Balanced Accuracy: 0.4167
+  Per-class accuracy:
+            1_TssA: 0.6142  (n=5,270)
+         2_TssFlnk: 0.2670  (n=558)
+        3_TssFlnkU: 0.1481  (n=378)
+        4_TssFlnkD: 0.4419  (n=86)
+              5_Tx: 0.7830  (n=36,268)
+            6_TxWk: 0.5002  (n=79,366)
+           7_EnhG1: 0.1495  (n=6,969)
+           8_EnhG2: 0.3066  (n=737)
+           9_EnhA1: 0.3074  (n=6,239)
+          10_EnhA2: 0.1695  (n=21,343)
+          11_EnhWk: 0.3674  (n=2,602)
+       12_ZNF/Rpts: 0.7940  (n=1,170)
+            13_Het: 0.0864  (n=43,216)
+         14_TssBiv: 0.5915  (n=284)
+         15_EnhBiv: 0.2670  (n=412)
+         16_ReprPC: 0.4869  (n=8,255)
+       17_ReprPCWk: 0.6396  (n=119,454)
+          18_Quies: 0.5802  (n=608,193)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1050_confusion.png
+
+--- Step 1100 (985,600 bins processed) ---
+  Overall Accuracy:  0.5448
+  Balanced Accuracy: 0.4164
+  Per-class accuracy:
+            1_TssA: 0.6162  (n=5,943)
+         2_TssFlnk: 0.2829  (n=615)
+        3_TssFlnkU: 0.1551  (n=419)
+        4_TssFlnkD: 0.4286  (n=91)
+              5_Tx: 0.7626  (n=39,818)
+            6_TxWk: 0.4937  (n=86,698)
+           7_EnhG1: 0.1571  (n=7,732)
+           8_EnhG2: 0.3256  (n=780)
+           9_EnhA1: 0.3265  (n=6,780)
+          10_EnhA2: 0.1803  (n=23,355)
+          11_EnhWk: 0.3613  (n=2,834)
+       12_ZNF/Rpts: 0.8021  (n=1,986)
+            13_Het: 0.0805  (n=46,978)
+         14_TssBiv: 0.5714  (n=294)
+         15_EnhBiv: 0.2667  (n=465)
+         16_ReprPC: 0.4722  (n=8,810)
+       17_ReprPCWk: 0.6359  (n=127,151)
+          18_Quies: 0.5766  (n=624,851)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1100_confusion.png
+
+--- Step 1150 (1,030,400 bins processed) ---
+  Overall Accuracy:  0.5404
+  Balanced Accuracy: 0.4226
+  Per-class accuracy:
+            1_TssA: 0.6236  (n=6,834)
+         2_TssFlnk: 0.3016  (n=693)
+        3_TssFlnkU: 0.1677  (n=477)
+        4_TssFlnkD: 0.4057  (n=106)
+              5_Tx: 0.7544  (n=42,388)
+            6_TxWk: 0.4906  (n=94,033)
+           7_EnhG1: 0.1658  (n=8,442)
+           8_EnhG2: 0.3793  (n=928)
+           9_EnhA1: 0.3229  (n=7,309)
+          10_EnhA2: 0.1819  (n=25,390)
+          11_EnhWk: 0.3569  (n=3,051)
+       12_ZNF/Rpts: 0.8390  (n=2,590)
+            13_Het: 0.0754  (n=50,503)
+         14_TssBiv: 0.5685  (n=336)
+         15_EnhBiv: 0.2821  (n=546)
+         16_ReprPC: 0.4793  (n=9,410)
+       17_ReprPCWk: 0.6406  (n=133,654)
+          18_Quies: 0.5715  (n=643,710)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1150_confusion.png
+
+--- Step 1200 (1,075,200 bins processed) ---
+  Overall Accuracy:  0.5359
+  Balanced Accuracy: 0.4198
+  Per-class accuracy:
+            1_TssA: 0.6184  (n=7,469)
+         2_TssFlnk: 0.3087  (n=771)
+        3_TssFlnkU: 0.2018  (n=545)
+        4_TssFlnkD: 0.3790  (n=124)
+              5_Tx: 0.7508  (n=45,585)
+            6_TxWk: 0.4837  (n=99,746)
+           7_EnhG1: 0.1610  (n=8,863)
+           8_EnhG2: 0.3733  (n=943)
+           9_EnhA1: 0.3169  (n=7,507)
+          10_EnhA2: 0.1831  (n=26,410)
+          11_EnhWk: 0.3419  (n=3,241)
+       12_ZNF/Rpts: 0.8404  (n=3,058)
+            13_Het: 0.0716  (n=53,611)
+         14_TssBiv: 0.5645  (n=349)
+         15_EnhBiv: 0.2869  (n=610)
+         16_ReprPC: 0.4696  (n=10,124)
+       17_ReprPCWk: 0.6379  (n=139,645)
+          18_Quies: 0.5671  (n=666,599)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1200_confusion.png
+
+--- Step 1250 (1,120,000 bins processed) ---
+  Overall Accuracy:  0.5323
+  Balanced Accuracy: 0.4191
+  Per-class accuracy:
+            1_TssA: 0.6183  (n=8,095)
+         2_TssFlnk: 0.3011  (n=847)
+        3_TssFlnkU: 0.2105  (n=608)
+        4_TssFlnkD: 0.3759  (n=133)
+              5_Tx: 0.7453  (n=48,756)
+            6_TxWk: 0.4802  (n=105,013)
+           7_EnhG1: 0.1672  (n=9,569)
+           8_EnhG2: 0.3599  (n=1,003)
+           9_EnhA1: 0.3152  (n=7,798)
+          10_EnhA2: 0.1849  (n=27,892)
+          11_EnhWk: 0.3440  (n=3,387)
+       12_ZNF/Rpts: 0.8540  (n=3,412)
+            13_Het: 0.0680  (n=56,954)
+         14_TssBiv: 0.5515  (n=379)
+         15_EnhBiv: 0.2908  (n=650)
+         16_ReprPC: 0.4749  (n=10,928)
+       17_ReprPCWk: 0.6399  (n=145,298)
+          18_Quies: 0.5627  (n=689,278)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1250_confusion.png
+
+--- Step 1300 (1,164,800 bins processed) ---
+  Overall Accuracy:  0.5273
+  Balanced Accuracy: 0.4189
+  Per-class accuracy:
+            1_TssA: 0.6199  (n=8,953)
+         2_TssFlnk: 0.3106  (n=911)
+        3_TssFlnkU: 0.2092  (n=693)
+        4_TssFlnkD: 0.3916  (n=143)
+              5_Tx: 0.7314  (n=51,949)
+            6_TxWk: 0.4751  (n=112,049)
+           7_EnhG1: 0.1670  (n=10,226)
+           8_EnhG2: 0.3570  (n=1,143)
+           9_EnhA1: 0.3125  (n=8,238)
+          10_EnhA2: 0.1863  (n=29,550)
+          11_EnhWk: 0.3409  (n=3,544)
+       12_ZNF/Rpts: 0.8748  (n=4,392)
+            13_Het: 0.0649  (n=61,197)
+         14_TssBiv: 0.5327  (n=398)
+         15_EnhBiv: 0.3014  (n=700)
+         16_ReprPC: 0.4666  (n=11,639)
+       17_ReprPCWk: 0.6393  (n=151,677)
+          18_Quies: 0.5582  (n=707,398)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1300_confusion.png
+
+--- Step 1350 (1,209,600 bins processed) ---
+  Overall Accuracy:  0.5306
+  Balanced Accuracy: 0.4203
+  Per-class accuracy:
+            1_TssA: 0.6209  (n=9,120)
+         2_TssFlnk: 0.3108  (n=946)
+        3_TssFlnkU: 0.2113  (n=710)
+        4_TssFlnkD: 0.4094  (n=149)
+              5_Tx: 0.7312  (n=52,988)
+            6_TxWk: 0.4763  (n=114,105)
+           7_EnhG1: 0.1652  (n=10,391)
+           8_EnhG2: 0.3551  (n=1,149)
+           9_EnhA1: 0.3111  (n=8,331)
+          10_EnhA2: 0.1847  (n=30,169)
+          11_EnhWk: 0.3418  (n=3,596)
+       12_ZNF/Rpts: 0.8743  (n=4,583)
+            13_Het: 0.0673  (n=64,959)
+         14_TssBiv: 0.5258  (n=407)
+         15_EnhBiv: 0.3088  (n=719)
+         16_ReprPC: 0.4673  (n=11,899)
+       17_ReprPCWk: 0.6404  (n=154,997)
+          18_Quies: 0.5638  (n=740,382)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1350_confusion.png
+
+--- Step 1400 (1,254,400 bins processed) ---
+  Overall Accuracy:  0.5314
+  Balanced Accuracy: 0.4204
+  Per-class accuracy:
+            1_TssA: 0.6180  (n=9,660)
+         2_TssFlnk: 0.3124  (n=970)
+        3_TssFlnkU: 0.2085  (n=753)
+        4_TssFlnkD: 0.4085  (n=164)
+              5_Tx: 0.7360  (n=55,773)
+            6_TxWk: 0.4808  (n=121,318)
+           7_EnhG1: 0.1623  (n=11,213)
+           8_EnhG2: 0.3569  (n=1,233)
+           9_EnhA1: 0.3082  (n=8,734)
+          10_EnhA2: 0.1806  (n=32,144)
+          11_EnhWk: 0.3442  (n=3,771)
+       12_ZNF/Rpts: 0.8741  (n=4,608)
+            13_Het: 0.0669  (n=65,571)
+         14_TssBiv: 0.5359  (n=418)
+         15_EnhBiv: 0.3056  (n=733)
+         16_ReprPC: 0.4628  (n=12,138)
+       17_ReprPCWk: 0.6409  (n=159,441)
+          18_Quies: 0.5641  (n=765,758)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1400_confusion.png
+
+--- Step 1450 (1,299,200 bins processed) ---
+  Overall Accuracy:  0.5332
+  Balanced Accuracy: 0.4199
+  Per-class accuracy:
+            1_TssA: 0.6173  (n=9,922)
+         2_TssFlnk: 0.3110  (n=1,016)
+        3_TssFlnkU: 0.2116  (n=761)
+        4_TssFlnkD: 0.4132  (n=167)
+              5_Tx: 0.7387  (n=57,730)
+            6_TxWk: 0.4794  (n=125,674)
+           7_EnhG1: 0.1615  (n=11,517)
+           8_EnhG2: 0.3603  (n=1,263)
+           9_EnhA1: 0.3058  (n=8,895)
+          10_EnhA2: 0.1782  (n=33,194)
+          11_EnhWk: 0.3434  (n=3,873)
+       12_ZNF/Rpts: 0.8714  (n=4,641)
+            13_Het: 0.0664  (n=66,677)
+         14_TssBiv: 0.5385  (n=455)
+         15_EnhBiv: 0.2895  (n=791)
+         16_ReprPC: 0.4643  (n=12,793)
+       17_ReprPCWk: 0.6406  (n=166,732)
+          18_Quies: 0.5664  (n=793,099)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1450_confusion.png
+
+--- Step 1500 (1,344,000 bins processed) ---
+  Overall Accuracy:  0.5346
+  Balanced Accuracy: 0.4188
+  Per-class accuracy:
+            1_TssA: 0.6178  (n=10,068)
+         2_TssFlnk: 0.3058  (n=1,043)
+        3_TssFlnkU: 0.2077  (n=780)
+        4_TssFlnkD: 0.4132  (n=167)
+              5_Tx: 0.7408  (n=59,738)
+            6_TxWk: 0.4782  (n=129,699)
+           7_EnhG1: 0.1591  (n=11,757)
+           8_EnhG2: 0.3580  (n=1,271)
+           9_EnhA1: 0.3042  (n=9,048)
+          10_EnhA2: 0.1792  (n=33,758)
+          11_EnhWk: 0.3400  (n=4,006)
+       12_ZNF/Rpts: 0.8707  (n=4,657)
+            13_Het: 0.0651  (n=68,161)
+         14_TssBiv: 0.5415  (n=458)
+         15_EnhBiv: 0.2868  (n=802)
+         16_ReprPC: 0.4638  (n=12,995)
+       17_ReprPCWk: 0.6373  (n=173,152)
+          18_Quies: 0.5686  (n=822,440)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1500_confusion.png
+
+--- Step 1550 (1,388,800 bins processed) ---
+  Overall Accuracy:  0.5359
+  Balanced Accuracy: 0.4170
+  Per-class accuracy:
+            1_TssA: 0.6163  (n=10,335)
+         2_TssFlnk: 0.3131  (n=1,089)
+        3_TssFlnkU: 0.2061  (n=786)
+        4_TssFlnkD: 0.3920  (n=176)
+              5_Tx: 0.7411  (n=60,711)
+            6_TxWk: 0.4754  (n=132,088)
+           7_EnhG1: 0.1593  (n=11,834)
+           8_EnhG2: 0.3589  (n=1,276)
+           9_EnhA1: 0.3035  (n=9,114)
+          10_EnhA2: 0.1795  (n=34,412)
+          11_EnhWk: 0.3349  (n=4,097)
+       12_ZNF/Rpts: 0.8703  (n=4,711)
+            13_Het: 0.0642  (n=71,469)
+         14_TssBiv: 0.5340  (n=470)
+         15_EnhBiv: 0.2838  (n=821)
+         16_ReprPC: 0.4664  (n=13,480)
+       17_ReprPCWk: 0.6360  (n=177,327)
+          18_Quies: 0.5717  (n=854,604)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1550_confusion.png
+
+--- Step 1600 (1,433,600 bins processed) ---
+  Overall Accuracy:  0.5346
+  Balanced Accuracy: 0.4170
+  Per-class accuracy:
+            1_TssA: 0.6178  (n=10,457)
+         2_TssFlnk: 0.3118  (n=1,113)
+        3_TssFlnkU: 0.2061  (n=786)
+        4_TssFlnkD: 0.3920  (n=176)
+              5_Tx: 0.7419  (n=61,049)
+            6_TxWk: 0.4724  (n=134,298)
+           7_EnhG1: 0.1590  (n=11,859)
+           8_EnhG2: 0.3589  (n=1,276)
+           9_EnhA1: 0.3035  (n=9,114)
+          10_EnhA2: 0.1787  (n=34,731)
+          11_EnhWk: 0.3406  (n=4,149)
+       12_ZNF/Rpts: 0.8704  (n=4,714)
+            13_Het: 0.0642  (n=71,526)
+         14_TssBiv: 0.5340  (n=470)
+         15_EnhBiv: 0.2838  (n=821)
+         16_ReprPC: 0.4664  (n=13,480)
+       17_ReprPCWk: 0.6357  (n=177,619)
+          18_Quies: 0.5686  (n=895,962)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1600_confusion.png
+
+--- Step 1650 (1,478,400 bins processed) ---
+  Overall Accuracy:  0.5351
+  Balanced Accuracy: 0.4172
+  Per-class accuracy:
+            1_TssA: 0.6208  (n=10,638)
+         2_TssFlnk: 0.3128  (n=1,122)
+        3_TssFlnkU: 0.2061  (n=786)
+        4_TssFlnkD: 0.3876  (n=178)
+              5_Tx: 0.7432  (n=61,676)
+            6_TxWk: 0.4718  (n=136,694)
+           7_EnhG1: 0.1599  (n=11,904)
+           8_EnhG2: 0.3589  (n=1,276)
+           9_EnhA1: 0.3042  (n=9,155)
+          10_EnhA2: 0.1788  (n=35,469)
+          11_EnhWk: 0.3436  (n=4,179)
+       12_ZNF/Rpts: 0.8704  (n=4,714)
+            13_Het: 0.0643  (n=71,557)
+         14_TssBiv: 0.5340  (n=470)
+         15_EnhBiv: 0.2831  (n=823)
+         16_ReprPC: 0.4666  (n=13,489)
+       17_ReprPCWk: 0.6360  (n=177,994)
+          18_Quies: 0.5681  (n=936,276)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1650_confusion.png
+
+--- Step 1700 (1,523,200 bins processed) ---
+  Overall Accuracy:  0.5333
+  Balanced Accuracy: 0.4171
+  Per-class accuracy:
+            1_TssA: 0.6221  (n=10,782)
+         2_TssFlnk: 0.3145  (n=1,151)
+        3_TssFlnkU: 0.2061  (n=786)
+        4_TssFlnkD: 0.3876  (n=178)
+              5_Tx: 0.7444  (n=62,049)
+            6_TxWk: 0.4691  (n=139,479)
+           7_EnhG1: 0.1601  (n=11,934)
+           8_EnhG2: 0.3589  (n=1,276)
+           9_EnhA1: 0.3057  (n=9,181)
+          10_EnhA2: 0.1801  (n=36,043)
+          11_EnhWk: 0.3430  (n=4,201)
+       12_ZNF/Rpts: 0.8704  (n=4,714)
+            13_Het: 0.0642  (n=71,608)
+         14_TssBiv: 0.5318  (n=472)
+         15_EnhBiv: 0.2831  (n=823)
+         16_ReprPC: 0.4668  (n=13,494)
+       17_ReprPCWk: 0.6355  (n=178,291)
+          18_Quies: 0.5647  (n=976,738)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1700_confusion.png
+
+--- Step 1750 (1,568,000 bins processed) ---
+  Overall Accuracy:  0.5299
+  Balanced Accuracy: 0.4170
+  Per-class accuracy:
+            1_TssA: 0.6215  (n=11,031)
+         2_TssFlnk: 0.3136  (n=1,199)
+        3_TssFlnkU: 0.2063  (n=790)
+        4_TssFlnkD: 0.3876  (n=178)
+              5_Tx: 0.7441  (n=62,500)
+            6_TxWk: 0.4642  (n=141,825)
+           7_EnhG1: 0.1651  (n=12,069)
+           8_EnhG2: 0.3656  (n=1,291)
+           9_EnhA1: 0.3065  (n=9,264)
+          10_EnhA2: 0.1791  (n=36,898)
+          11_EnhWk: 0.3419  (n=4,223)
+       12_ZNF/Rpts: 0.8704  (n=4,715)
+            13_Het: 0.0641  (n=71,717)
+         14_TssBiv: 0.5318  (n=472)
+         15_EnhBiv: 0.2831  (n=823)
+         16_ReprPC: 0.4669  (n=13,521)
+       17_ReprPCWk: 0.6345  (n=178,877)
+          18_Quies: 0.5594  (n=1,016,607)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1750_confusion.png
+
+--- Step 1800 (1,612,800 bins processed) ---
+  Overall Accuracy:  0.5287
+  Balanced Accuracy: 0.4167
+  Per-class accuracy:
+            1_TssA: 0.6220  (n=11,096)
+         2_TssFlnk: 0.3095  (n=1,218)
+        3_TssFlnkU: 0.2063  (n=790)
+        4_TssFlnkD: 0.3876  (n=178)
+              5_Tx: 0.7440  (n=62,696)
+            6_TxWk: 0.4643  (n=143,553)
+           7_EnhG1: 0.1649  (n=12,082)
+           8_EnhG2: 0.3656  (n=1,291)
+           9_EnhA1: 0.3065  (n=9,264)
+          10_EnhA2: 0.1785  (n=37,161)
+          11_EnhWk: 0.3414  (n=4,230)
+       12_ZNF/Rpts: 0.8704  (n=4,715)
+            13_Het: 0.0641  (n=71,731)
+         14_TssBiv: 0.5318  (n=472)
+         15_EnhBiv: 0.2842  (n=827)
+         16_ReprPC: 0.4680  (n=13,553)
+       17_ReprPCWk: 0.6342  (n=179,256)
+          18_Quies: 0.5567  (n=1,058,687)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1800_confusion.png
+
+--- Step 1850 (1,657,600 bins processed) ---
+  Overall Accuracy:  0.5255
+  Balanced Accuracy: 0.4158
+  Per-class accuracy:
+            1_TssA: 0.6230  (n=11,309)
+         2_TssFlnk: 0.2973  (n=1,278)
+        3_TssFlnkU: 0.2073  (n=791)
+        4_TssFlnkD: 0.3876  (n=178)
+              5_Tx: 0.7441  (n=63,608)
+            6_TxWk: 0.4603  (n=146,590)
+           7_EnhG1: 0.1652  (n=12,188)
+           8_EnhG2: 0.3671  (n=1,294)
+           9_EnhA1: 0.3088  (n=9,306)
+          10_EnhA2: 0.1795  (n=37,792)
+          11_EnhWk: 0.3403  (n=4,249)
+       12_ZNF/Rpts: 0.8704  (n=4,715)
+            13_Het: 0.0640  (n=71,811)
+         14_TssBiv: 0.5318  (n=472)
+         15_EnhBiv: 0.2842  (n=827)
+         16_ReprPC: 0.4694  (n=13,637)
+       17_ReprPCWk: 0.6329  (n=179,819)
+          18_Quies: 0.5517  (n=1,097,736)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1850_confusion.png
+
+--- Step 1900 (1,702,400 bins processed) ---
+  Overall Accuracy:  0.5234
+  Balanced Accuracy: 0.4151
+  Per-class accuracy:
+            1_TssA: 0.6223  (n=11,439)
+         2_TssFlnk: 0.2906  (n=1,325)
+        3_TssFlnkU: 0.2068  (n=793)
+        4_TssFlnkD: 0.3876  (n=178)
+              5_Tx: 0.7453  (n=64,298)
+            6_TxWk: 0.4592  (n=148,313)
+           7_EnhG1: 0.1643  (n=12,254)
+           8_EnhG2: 0.3671  (n=1,294)
+           9_EnhA1: 0.3086  (n=9,337)
+          10_EnhA2: 0.1798  (n=38,150)
+          11_EnhWk: 0.3393  (n=4,265)
+       12_ZNF/Rpts: 0.8704  (n=4,715)
+            13_Het: 0.0641  (n=71,906)
+         14_TssBiv: 0.5318  (n=472)
+         15_EnhBiv: 0.2842  (n=827)
+         16_ReprPC: 0.4697  (n=13,657)
+       17_ReprPCWk: 0.6325  (n=180,087)
+          18_Quies: 0.5479  (n=1,139,090)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_step1900_confusion.png
+
+============================================================
+FINAL EVALUATION RESULTS
+============================================================
+Total bins evaluated: 1,735,552
+Overall Accuracy:     0.5223
+Balanced Accuracy:    0.4149
+
+Per-class breakdown (sorted by accuracy):
+     12_ZNF/Rpts: 0.8704  (n=4,715)
+            5_Tx: 0.7457  (n=64,827)
+     17_ReprPCWk: 0.6312  (n=180,837)
+          1_TssA: 0.6230  (n=11,569)
+        18_Quies: 0.5463  (n=1,167,153)
+       14_TssBiv: 0.5318  (n=472)
+       16_ReprPC: 0.4708  (n=13,715)
+          6_TxWk: 0.4573  (n=150,917)
+      4_TssFlnkD: 0.3855  (n=179)
+         8_EnhG2: 0.3700  (n=1,300)
+        11_EnhWk: 0.3394  (n=4,287)
+         9_EnhA1: 0.3071  (n=9,391)
+       2_TssFlnk: 0.2900  (n=1,338)
+       15_EnhBiv: 0.2842  (n=827)
+      3_TssFlnkU: 0.2083  (n=797)
+        10_EnhA2: 0.1795  (n=39,030)
+         7_EnhG1: 0.1638  (n=12,292)
+          13_Het: 0.0641  (n=71,906)
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/temp/enformer_IHECRE00000010_final_confusion.png

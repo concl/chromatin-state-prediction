@@ -1,0 +1,40 @@
+Job 1276349 started on: g8
+Start time: Tue Nov 10 09:04:43 PST 2026
+Python location: /u/home/a/aparikh/.conda/envs/luke/bin/python
+Python 3.10.18
+Checking GPU
+Tue Nov 10 09:04:44 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla V100-PCIE-32GB           On  |   00000000:86:00.0 Off |                    0 |
+| N/A   52C    P0             30W /  250W |       0MiB /  32768MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+ Storage configuration
+==============================================================================
+  ENFORMER_DIR    : /var/spool/slurmd
+  PLAYGROUND_DIR  : /var/spool/slurmd/playground
+  SAMPLE_DIR      : /var/spool/slurmd/sample
+  EXPERIMENTS_DIR : /var/spool/slurmd/experiments
+  SCRATCH_ROOT    : /u/scratch/a/aparikh/enformer
+  scratch free    : 559T avail (39% used)
+  home quota      : 52641M used of 57221M
+  symlinked out   : 0 item(s) -> scratch
+==============================================================================
+
+touch: cannot touch '/var/spool/slurmd/job1276349/processed_cells.txt': Permission denied
+ERROR: cell list not found: /var/spool/slurmd/cell_lists.sh

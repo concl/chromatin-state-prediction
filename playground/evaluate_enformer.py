@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Evaluate a saved Enformer chromatin-state classifier on a validation dataset.
+
+Computes per-class accuracy and balanced accuracy (average of per-class
+accuracies, which gives equal weight to rare and common classes).
+Prints intermediate results every --print_every steps so you can monitor
+how performance evolves across different genomic regions.
+
+The metric arithmetic and report formatting live in ``templates.metrics`` so
+that the per-epoch validation inside the training loop reports identical
+numbers in an identical format (checkpoint selection depends on balanced
+accuracy computed exactly this way).
+
+Usage:
+    python playground/evaluate_enformer.py \
+        --model_path checkpoints/enformer_step_100.pt \
+        --data_dir ../sample/binned_dataframe_enformer/valid_shards \
+        --batch_size 1
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+# Must import the model and dataset classes from the training script
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+from finetune_enformer import EnformerForSequenceClassification, ShardedChromatinDataset
+from templates.enformer_multitask import load_split_checkpoint, resolve_head_path
+
+# Re-exported for backwards compatibility: these names used to be defined in
+# this module, and other scripts may still import them from here.
+from templates.metrics import (  # noqa: F401
+    STATE_NAMES,
+    compute_metrics,
+    format_final_report,
+    format_progress_report,
+    new_confusion,
+    plot_confusion_matrix,
+    update_confusion,
+)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Evaluate Enformer chromatin-state classifier")
+    parser.add_argument("--model_path", type=str, default=None,
+                        help="Path to a single-file .pt model checkpoint "
+                             "(single-cell-type runs). Required unless "
+                             "--trunk_path is given.")
+    parser.add_argument("--trunk_path", type=str, default=None,
+                        help="Multitask runs: shared trunk checkpoint (trunk.pt). "
+                             "Combine with --cell_type_tag (or --head_path).")
+    parser.add_argument("--cell_type_tag", type=str, default=None,
+                        help="Multitask runs: cell-type tag whose head to load; "
+                             "resolved as head_<TAG>.pt beside --trunk_path.")
+    parser.add_argument("--head_path", type=str, default=None,
+                        help="Multitask runs: explicit per-cell-type head path, "
+                             "overriding the --cell_type_tag convention.")
+    parser.add_argument("--data_dir", type=str, default="../sample/binned_dataframe_enformer/valid_shards",
+                        help="Directory containing validation parquet shards")
+    parser.add_argument("--batch_size", type=int, default=1,
+                        help="Batch size for evaluation")
+    parser.add_argument("--print_every", type=int, default=50,
+                        help="Print intermediate per-class accuracy every N steps")
+    parser.add_argument("--device", type=str, default="cuda",
+                        help="Device to run evaluation on (cuda or cpu)")
+    args = parser.parse_args()
+
+    if not args.model_path and not args.trunk_path:
+        parser.error("one of --model_path or --trunk_path is required")
+    if args.trunk_path and not (args.cell_type_tag or args.head_path):
+        parser.error("--trunk_path requires --cell_type_tag (or --head_path)")
+    if (args.cell_type_tag or args.head_path) and not args.trunk_path:
+        parser.error("--cell_type_tag/--head_path require --trunk_path")
+
+    device = torch.device(args.device if torch.cuda.is_available() else "cpu")
+
+    trunk_path = Path(args.trunk_path).resolve() if args.trunk_path else None
+    head_path = None
+    if trunk_path:
+        head_path = (
+            Path(args.head_path).resolve() if args.head_path
+            else resolve_head_path(trunk_path, args.cell_type_tag)
+        )
+
+    # ----- Unconditional full-configuration header -----
+    # Printed on every run, default flags or not, so two logs can be compared
+    # by reading their headers instead of diffing the runs line by line.
+    print("=" * 78)
+    print("evaluate_enformer.py configuration")
+    print("=" * 78)
+    for key, value in [
+        ("checkpoint source", "shared trunk + head" if trunk_path else "single-file"),
+        ("model_path", args.model_path or "(n/a)"),
+        ("trunk_path", trunk_path or "(n/a)"),
+        ("cell_type_tag", args.cell_type_tag or "(n/a)"),
+        ("head_path", head_path or "(n/a)"),
+        ("data_dir", args.data_dir),
+        ("batch_size", args.batch_size),
+        ("print_every", args.print_every),
+        ("device", str(device)),
+    ]:
+        print(f"  {key:<20s}: {value}")
+    print("=" * 78)
+    print()
+    print(f"Using device: {device}")
+
+    # --- Load model ---
+    if trunk_path:
+        for path, what in ((trunk_path, "trunk"), (head_path, "head")):
+            if not path.exists():
+                raise FileNotFoundError(f"Multitask {what} checkpoint not found: {path}")
+        print(f"Loading shared trunk from {trunk_path} and head from {head_path}...")
+        model = load_split_checkpoint(trunk_path, head_path, num_labels=18, map_location=device)
+        # Name the confusion-matrix PNGs after the cell type, not "trunk", so a
+        # multitask pilot's per-cell-type outputs stay distinguishable.
+        model_name = f"trunk_{args.cell_type_tag or head_path.stem}"
+    else:
+        model_path = Path(args.model_path)
+        if not model_path.exists():
+            raise FileNotFoundError(f"Model not found at {model_path}")
+        print(f"Loading model from {model_path}...")
+        model = EnformerForSequenceClassification(num_labels=18)
+        state_dict = torch.load(model_path, map_location=device, weights_only=True)
+        model.load_state_dict(state_dict)
+        model_name = model_path.stem
+
+    model.to(device)
+    model.eval()
+    print("Model loaded successfully.")
+
+    # --- Load validation dataset ---
+    data_dir_path = Path(__file__).resolve().parent / args.data_dir
+    print(f"Loading validation data from {data_dir_path.resolve()}...")
+    dataset = ShardedChromatinDataset(data_dir_path)
+    dataloader = DataLoader(dataset, batch_size=args.batch_size)
+    print(f"Found {len(dataset.files)} parquet file(s) in validation directory.")
+
+    # --- Accumulators ---
+    confusion = new_confusion()
+
+    step = 0
+    total_bins_processed = 0
+
+    # Output directory for confusion matrices (model_name set during loading)
+    temp_dir = Path(__file__).resolve().parent / "temp"
+    temp_dir.mkdir(exist_ok=True)
+
+    print("\n=== Starting evaluation ===\n")
+
+    with torch.no_grad():
+        for inputs, labels in dataloader:
+            inputs = inputs.to(device)       # [B, 196608]
+            labels = labels.to(device)       # [B, 896] - 0-indexed
+
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                logits = model(inputs)       # [B, 896, 18]
+
+            predictions = logits.argmax(dim=-1)  # [B, 896]
+
+            preds_flat = predictions.cpu().numpy().ravel()
+            labels_flat = labels.cpu().numpy().ravel()
+            update_confusion(confusion, labels_flat, preds_flat)
+
+            total_bins_processed += len(preds_flat)
+            step += 1
+
+            # --- Print intermediate results ---
+            if step % args.print_every == 0:
+                metrics = compute_metrics(confusion)
+                print(format_progress_report(metrics, step, total_bins_processed))
+
+                # Save intermediate confusion matrix
+                cm_path = temp_dir / f"{model_name}_step{step}_confusion.png"
+                plot_confusion_matrix(
+                    confusion,
+                    STATE_NAMES,
+                    f"Confusion Matrix — {model_name}  |  Step {step} ({total_bins_processed:,} bins)",
+                    cm_path,
+                )
+                print()
+
+    # --- Final results ---
+    metrics = compute_metrics(confusion)
+    print(format_final_report(metrics, total_bins_processed))
+
+    # Save final confusion matrix
+    cm_path = temp_dir / f"{model_name}_final_confusion.png"
+    plot_confusion_matrix(
+        confusion,
+        STATE_NAMES,
+        f"Confusion Matrix — {model_name}  |  Final ({total_bins_processed:,} bins)",
+        cm_path,
+    )
+
+
+if __name__ == "__main__":
+    main()

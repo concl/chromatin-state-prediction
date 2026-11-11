@@ -1,0 +1,181 @@
+# enformer/automated_pipeline
+
+`run_pipeline.sh` is a single, self-contained UGE/qsub job script (same header
+pattern as `enformer_jd.sh` / `finetune_jd.sh`) that orchestrates the full
+Enformer chromatin-state fine-tuning lifecycle for one or more EpiAtlas
+ChromHMM cell types:
+
+1. **Stage 1 — Sharding**: `generate_shards.py` → no-leakage train/valid/test
+   shards under `sample/binned_dataframe_<TAG>/`.
+2. **Stage 2 — Fine-tuning**: `playground/finetune_enformer.py` (direct
+   `python` for single-process runs, `accelerate launch` for multi-GPU).
+3. **Stage 3 — Checkpoint management**: identifies/copies the best available
+   checkpoint to `playground/checkpoints_<TAG>/enformer_<TAG>.pt`.
+4. **Stage 3b — Evaluation**: `playground/evaluate_enformer.py` on the held-out
+   test shards (per-class/balanced-accuracy metrics + confusion matrix).
+5. **Stage 4 — Inference**: `playground/enformer_inference.py` full-genome
+   predictions → `playground/predictions_<TAG>_all_chromosomes.bed.gz`.
+6. **Stage 5 — Logging**: writes `experiments/enformer_<TAG>/enformer_<TAG>.md`
+   with the exact commands run, metrics, confusion-matrix image, and any
+   warnings scraped from the stage logs.
+
+`generate_shards.py` is a thin CLI wrapper around the unmodified
+`templates.data.generate_shards_from_index`, added so Stage 1 can be driven
+by flags without touching ground-truth code.
+
+The script reads the full list of EpiAtlas ChromHMM BED paths from
+`../cell_lists.sh` (one absolute path per line) and, in its default batch
+mode, processes cell types in that order — skipping any already recorded in
+`processed_cells.txt` (state log, one TAG per line, lives alongside
+`run_pipeline.sh`) — until `N` new cell types have completed or the list is
+exhausted.
+
+**State tracking & resumption**: a cell type is appended to
+`processed_cells.txt` only after all 5 stages finish successfully. If a stage
+fails, or the job is killed/times out mid-run, the in-flight cell type is
+*not* marked done — everything completed earlier (this run and prior runs)
+stays recorded, so the next invocation automatically resumes with the next
+unprocessed cell type. No manual bookkeeping needed between runs.
+
+The script does **not** submit itself — submit it with `qsub run_pipeline.sh <N>`
+or run it interactively as `./run_pipeline.sh <N>`.
+
+---
+
+## CLI Usage & Flag Reference
+
+```
+./run_pipeline.sh <N> [sample|full] [--from-stage {1,2,3,3b,4,5}] [--skip-stage2] [--tag TAG]
+```
+
+Argument parsing is a hand-rolled `case`/`esac` loop (no `getopts`), so long
+flags (`--from-stage`, `--skip-stage2`, `--tag`) are matched literally and any
+unrecognized `-*` token is a hard error.
+
+### Positional arguments
+
+| Flag / Argument | Type | Default Value | Description |
+|---|---|---|---|
+| `N` | integer, required* | — (must be ≥ 1) | Number of not-yet-processed cell types to run this invocation. Required in batch mode. When `--tag` is given, `N` is optional and defaults to `1` — it's ignored but still accepted positionally so existing `qsub run_pipeline.sh <N> --tag ...` invocations don't need to change shape. |
+| `sample` \| `full` | string enum, case-insensitive | `sample` | Training mode forwarded to Stage 2. May appear anywhere among the positional arguments, order-independent relative to `N`. See [Training mode](#training-mode-sample-vs-full) below. |
+
+\* `bash -n`-validated: if `N` is missing, non-numeric, or `< 1`, the script prints usage and exits `1`.
+
+### Optional flags
+
+| Flag / Argument | Type | Default Value | Description |
+|---|---|---|---|
+| `--from-stage {1,2,3,3b,4,5}` | string enum | `1` | Start execution at the given stage instead of Stage 1. Every earlier, skipped stage's required on-disk artifact (shards, checkpoint) is verified up front; the script errors out with a specific message if anything is missing rather than failing deep inside a later stage. **⚠ Newly added** — introduced as a post-incident resume mechanism (see [Standalone / resume flags](#standalone--resume-flags)). |
+| `--skip-stage2` | boolean flag (no argument) | off | Shorthand for `--from-stage 3`: skip sharding and fine-tuning, and proceed straight to checkpoint management using an existing checkpoint on disk. **⚠ Newly added.** |
+| `--tag TAG` | string | unset (batch mode) | Restrict the run to exactly one cell type, matched by `TAG` prefix against `cell_lists.sh`, instead of looping over `N` unprocessed entries. Does **not** read or write `processed_cells.txt`. **⚠ Newly added.** |
+| `--` | separator | n/a | Ends flag parsing; every remaining token is treated as positional (`N`/mode), even if it starts with `-`. |
+
+No deprecated flags were found — this is the current, complete flag surface of `run_pipeline.sh`.
+
+### Environment variable overrides
+
+| Flag / Argument | Type | Default Value | Description |
+|---|---|---|---|
+| `NUM_PROCESSES` | integer (env var) | `1` | Number of `accelerate launch` processes for Stage 2. At `1`, the script bypasses `accelerate launch` entirely and invokes `finetune_enformer.py` directly with `python` (this sidesteps a known distributed-teardown hang on this cluster's pre-5.5 kernel — see [Standalone / resume flags](#standalone--resume-flags)); at `> 1`, `accelerate launch --num_processes "${NUM_PROCESSES}" --num_machines 1 --dynamo_backend no` is used. |
+| `MIXED_PRECISION` | string (env var) | `bf16` | Mixed-precision mode. Passed to `finetune_enformer.py --mixed_precision` always, and additionally to `accelerate launch --mixed_precision` when `NUM_PROCESSES > 1`. Matches `finetune_enformer.py`'s own `Accelerator(mixed_precision=...)` default. |
+| `CUDA_VISIBLE_DEVICES` | string (env var) | inherited from shell/scheduler | Not set by the script itself. Standard CUDA device-selection variable — export it before invoking `run_pipeline.sh` (or `qsub`) to pin specific GPU(s), especially alongside `NUM_PROCESSES > 1`. |
+| `PYTHONPATH` | string (env var) | inherited, with `${ENFORMER_DIR}` appended | Ensures the `enformer/` package tree is importable from every stage's Python subprocess. |
+
+`NUM_PROCESSES` and `MIXED_PRECISION` are the only two variables the script
+reads with a `${VAR:-default}` override pattern — they are the intended
+override surface for multi-GPU / precision tuning without editing the file.
+
+### Fixed environment exports (not overridable)
+
+These are exported unconditionally near the top of the script for
+determinism and log-flushing reliability. They are **not** read from the
+calling environment first, so setting them beforehand has no effect:
+
+| Variable | Value | Purpose |
+|---|---|---|
+| `CUDA_LAUNCH_BLOCKING` | `1` | Synchronous CUDA calls for deterministic error attribution. |
+| `CUDNN_DETERMINISTIC` | `1` | Deterministic cuDNN kernels. |
+| `PYTORCH_CUDA_ALLOC_CONF` | `expandable_segments:True` | Reduces CUDA allocator fragmentation. |
+| `TORCH_CUDNN_V8_API_ENABLED` | `0` | Disables the cuDNN v8 API path. |
+| `POLARS_SKIP_CPU_CHECK` | `1` | Avoids a Polars SIMD/CPU-feature check that can fail on this cluster. |
+| `PYTHONUNBUFFERED` | `1` | Forces unbuffered stdout/stderr in every Python subprocess (including ones spawned by `accelerate`/`torchrun`), so a killed process doesn't lose its last buffered log lines. |
+
+### Hardcoded hyperparameters (not CLI flags)
+
+Edit these directly at the top of `run_pipeline.sh` if you need different
+values — they are intentionally not exposed as flags:
+
+| Variable | Type | Default Value | Description |
+|---|---|---|---|
+| `EPOCHS` | integer | `1` | Number of fine-tuning epochs passed to `finetune_enformer.py --epochs`. |
+| `LEARNING_RATE` | float | `5e-5` | Fine-tuning learning rate, passed as `--lr`. |
+| `BATCH_SIZE` | integer | `1` | Fine-tuning (and evaluation) batch size, passed as `--batch_size`. |
+
+---
+
+## Training mode: `sample` vs `full`
+
+The `sample`/`full` positional token selects the Stage 2 fine-tuning pathway.
+Stage 3b (evaluation) and Stage 4 (inference) always run afterward regardless
+of mode — the mode only changes what Stage 2 does.
+
+| Mode | Flags forwarded to `finetune_enformer.py` | Behavior |
+|---|---|---|
+| `sample` (default) | `--max_steps_per_epoch 3000 --shuffle_shards` | Caps each epoch at 3000 optimizer steps and shuffles shard order — a fast, predictable run that still samples across chromosomes instead of training only on chr1/chr2. |
+| `full` | *(none)* | No step cap, no shard shuffling — every generated shard across every chromosome is processed in full. |
+
+## Standalone / resume flags
+
+`--from-stage`, `--skip-stage2`, and `--tag` were added after a postmortem on
+job `14611737`: Stage 2 finished and saved its model successfully, but
+`accelerate launch`'s distributed-teardown returned a non-zero exit code
+anyway on this cluster's pre-5.5 kernel — which, combined with `pipefail`,
+aborted the pipeline before Stages 3b–5 ran. These flags let you re-run just
+the missing tail end against a checkpoint that already exists, without
+repeating a multi-hour training pass.
+
+```bash
+# Re-run checkpoint selection, evaluation, inference, and the experiment log
+# for IHECRE00000001 using the checkpoint already on disk, without
+# re-sharding or re-training.
+./run_pipeline.sh 1 --tag IHECRE00000001 --from-stage 3
+
+# Process up to 5 unprocessed cell types, but skip fine-tuning for each one
+# and go straight to checkpoint management onward (only useful if every one
+# of those cell types already has a checkpoint on disk from a prior run).
+./run_pipeline.sh 5 --skip-stage2
+```
+
+---
+
+## Execution Examples
+
+**1. Quick test run — one cell type, sample mode (default), single GPU:**
+```bash
+./run_pipeline.sh 1 --tag IHECRE00000001
+```
+
+**2. Standard batch run — 5 unprocessed cell types, sample mode, submitted to the cluster:**
+```bash
+qsub run_pipeline.sh 5
+```
+
+**3. Full-genome production training — 10 cell types, multi-GPU, fp16 mixed precision:**
+```bash
+NUM_PROCESSES=4 MIXED_PRECISION=fp16 CUDA_VISIBLE_DEVICES=0,1,2,3 \
+    qsub run_pipeline.sh 10 full
+```
+
+**4. Resume after a mid-pipeline failure (e.g. the teardown-hang incident above), re-running only evaluation and inference:**
+```bash
+./run_pipeline.sh 1 --tag IHECRE00000001 --from-stage 4
+```
+
+---
+
+## Security note
+
+`enformer/.env.example` was found to contain what appear to be a live
+Hugging Face API token and an SSH password rather than placeholders. Neither
+value is read or used by `run_pipeline.sh`, but both should be rotated and
+the file scrubbed before it is committed or shared further.

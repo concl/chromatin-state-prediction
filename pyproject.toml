@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chromatin-state-prediction"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+dependencies = [
+    # core HPC-safe stack
+    "numpy>=1.26,<2.0",
+    "pandas>=2.0,<2.3",
+    "scikit-learn>=1.4,<2.0",
+    "pyarrow>=14.0",
+    "python-dotenv>=1.0",
+    "paramiko>=3.0,<4.0",
+    "tqdm>=4.66",
+    "h5py>=3.9",
+
+    # visualization
+    "matplotlib>=3.7",
+    "seaborn>=0.13",
+
+    # IMPORTANT: DO NOT PIN TORCH HERE ON HPC
+]
+
+[project.optional-dependencies]
+train = [
+    "torch==2.6.0",
+    "transformers>=4.40,<5.0",
+    "accelerate>=0.25",
+    "enformer-pytorch>=0.8",
+    "deepspeed; sys_platform == 'linux'",
+]
+
+[tool.setuptools.packages.find]
+include = ["templates*"]
+
+[project.scripts]
+hello = "templates.hello:main"
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+torchaudio = { index = "pytorch-cu128" }
