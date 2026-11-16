@@ -188,8 +188,13 @@ else
     exit 1
 fi
 
-# Locate cached Genentech checkpoint if present to avoid network calls on offline nodes
-GENENTECH_LOCAL_CKPT="$(find "${HOME}/.cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model" -name "model.ckpt" 2>/dev/null | head -1 || true)"
+# Locate cached Genentech checkpoint on scratch or local cache to avoid network calls on offline nodes
+GENENTECH_LOCAL_CKPT=""
+if [[ -f "/u/scratch/a/aparikh/enformer/models/model.ckpt" ]]; then
+    GENENTECH_LOCAL_CKPT="/u/scratch/a/aparikh/enformer/models/model.ckpt"
+else
+    GENENTECH_LOCAL_CKPT="$(find "${HOME}/.cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model" -name "model.ckpt" 2>/dev/null | head -1 || true)"
+fi
 SMOKE_CKPT_FLAG=()
 TRAIN_CKPT_FLAG=()
 if [[ -n "${GENENTECH_LOCAL_CKPT}" && -f "${GENENTECH_LOCAL_CKPT}" ]]; then
@@ -206,6 +211,29 @@ RESULTS_DIR="${GENENTECH_DIR}/results_${TAG}"
 PRED_DIR="${GENENTECH_DIR}/predictions"
 META_DIR="${GENENTECH_DIR}/metadata_${TAG}"
 COMPARE_DIR="${GENENTECH_DIR}/comparison_${TAG}"
+
+# -----------------------------------------------------------------------------
+# Storage preflight: Heavy Genentech checkpoint directories live on scratch
+# -----------------------------------------------------------------------------
+SCRATCH_ROOT="${SCRATCH_ROOT:-/u/scratch/a/aparikh/enformer}"
+SCRATCH_GENENTECH_CKPT="${SCRATCH_ROOT}/playground/genentech/checkpoints_${TAG}"
+
+mkdir -p "${SCRATCH_ROOT}/playground/genentech"
+if [[ -L "${CKPT_DIR}" ]]; then
+    mkdir -p "$(readlink -m "${CKPT_DIR}")"
+elif [[ -d "${CKPT_DIR}" ]]; then
+    mkdir -p "${SCRATCH_GENENTECH_CKPT}"
+    if [[ -n "$(ls -A "${CKPT_DIR}" 2>/dev/null)" ]]; then
+        cp -a "${CKPT_DIR}/." "${SCRATCH_GENENTECH_CKPT}/"
+    fi
+    rm -rf "${CKPT_DIR}"
+    ln -s "${SCRATCH_GENENTECH_CKPT}" "${CKPT_DIR}"
+    echo "Migrated existing ${CKPT_DIR} to scratch and symlinked back."
+else
+    mkdir -p "${SCRATCH_GENENTECH_CKPT}"
+    ln -s "${SCRATCH_GENENTECH_CKPT}" "${CKPT_DIR}"
+    echo "Created scratch directory and symlink: ${CKPT_DIR} -> ${SCRATCH_GENENTECH_CKPT}"
+fi
 
 mkdir -p "${CKPT_DIR}" "${LOGS_DIR}" "${RESULTS_DIR}" "${PRED_DIR}" "${META_DIR}" "${COMPARE_DIR}"
 
@@ -337,8 +365,14 @@ if run_stage 3; then
         SELECTED_CKPT="${RAW_FINAL_MODEL}"
         echo "Selected final epoch checkpoint: ${RAW_FINAL_MODEL}"
     else
-        echo "ERROR: No checkpoint found in ${CKPT_DIR}" >&2
-        exit 1
+        LATEST_STEP_CKPT_NAME="$(find "${CKPT_DIR}" -maxdepth 1 -name '*.pt' ! -name '*final*' ! -name '*best*' -printf '%f\n' 2>/dev/null | sort -V | tail -1 || true)"
+        if [[ -n "${LATEST_STEP_CKPT_NAME}" && -s "${CKPT_DIR}/${LATEST_STEP_CKPT_NAME}" ]]; then
+            SELECTED_CKPT="${CKPT_DIR}/${LATEST_STEP_CKPT_NAME}"
+            echo "Selected latest periodic checkpoint fallback: ${SELECTED_CKPT}"
+        else
+            echo "ERROR: No checkpoint found in ${CKPT_DIR}" >&2
+            exit 1
+        fi
     fi
     cp "${SELECTED_CKPT}" "${FINAL_MODEL}"
     echo "Copied selected checkpoint to: ${FINAL_MODEL}"
