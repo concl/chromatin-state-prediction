@@ -532,6 +532,51 @@ process_cell() {
     TRAIN_DIRECT_LOG="${RUN_LOG_DIR}/train_${RUN_TS}.direct.log"
     EVAL_LOG="${RUN_LOG_DIR}/evaluate_${RUN_TS}.log"
 
+    # --- Scratch directory creation & symlink setup before Stage 1 ---
+    # Automatically place heavy shard datasets and checkpoint directories directly
+    # on scratch to prevent $HOME quota overflows, while symlinking them back
+    # into sample/ and playground/ so all existing paths resolve seamlessly.
+    local SCRATCH_SAMPLE_DIR="${SCRATCH_ROOT}/sample"
+    local SCRATCH_PLAYGROUND_DIR="${SCRATCH_ROOT}/playground"
+    local SCRATCH_SHARD_DIR="${SCRATCH_SAMPLE_DIR}/binned_dataframe_${TAG}"
+    local SCRATCH_CHECKPOINT_DIR="${SCRATCH_PLAYGROUND_DIR}/checkpoints_${TAG}"
+
+    mkdir -p "${SCRATCH_SAMPLE_DIR}" "${SCRATCH_PLAYGROUND_DIR}"
+
+    # Ensure binned_dataframe_<TAG> lives on scratch and is symlinked back
+    if [[ -L "${SHARD_DIR}" ]]; then
+        mkdir -p "$(readlink -m "${SHARD_DIR}")"
+    elif [[ -d "${SHARD_DIR}" ]]; then
+        mkdir -p "${SCRATCH_SHARD_DIR}"
+        if [[ -n "$(ls -A "${SHARD_DIR}" 2>/dev/null)" ]]; then
+            cp -a "${SHARD_DIR}/." "${SCRATCH_SHARD_DIR}/"
+        fi
+        rm -rf "${SHARD_DIR}"
+        ln -s "${SCRATCH_SHARD_DIR}" "${SHARD_DIR}"
+        echo "Migrated existing ${SHARD_DIR} to scratch and symlinked back."
+    else
+        mkdir -p "${SCRATCH_SHARD_DIR}"
+        ln -s "${SCRATCH_SHARD_DIR}" "${SHARD_DIR}"
+        echo "Created scratch directory and symlink: ${SHARD_DIR} -> ${SCRATCH_SHARD_DIR}"
+    fi
+
+    # Ensure checkpoints_<TAG> lives on scratch and is symlinked back
+    if [[ -L "${CHECKPOINT_DIR}" ]]; then
+        mkdir -p "$(readlink -m "${CHECKPOINT_DIR}")"
+    elif [[ -d "${CHECKPOINT_DIR}" ]]; then
+        mkdir -p "${SCRATCH_CHECKPOINT_DIR}"
+        if [[ -n "$(ls -A "${CHECKPOINT_DIR}" 2>/dev/null)" ]]; then
+            cp -a "${CHECKPOINT_DIR}/." "${SCRATCH_CHECKPOINT_DIR}/"
+        fi
+        rm -rf "${CHECKPOINT_DIR}"
+        ln -s "${SCRATCH_CHECKPOINT_DIR}" "${CHECKPOINT_DIR}"
+        echo "Migrated existing ${CHECKPOINT_DIR} to scratch and symlinked back."
+    else
+        mkdir -p "${SCRATCH_CHECKPOINT_DIR}"
+        ln -s "${SCRATCH_CHECKPOINT_DIR}" "${CHECKPOINT_DIR}"
+        echo "Created scratch directory and symlink: ${CHECKPOINT_DIR} -> ${SCRATCH_CHECKPOINT_DIR}"
+    fi
+
     mkdir -p "${SHARD_DIR}" "${CHECKPOINT_DIR}" "${RUN_LOG_DIR}" "${ASSETS_DIR}"
 
     echo "=============================================================="
@@ -779,6 +824,9 @@ process_cell() {
         echo "${CHECKPOINT_NOTE}"
         cp "${CHECKPOINT_SOURCE}" "${FINAL_MODEL}" || { echo "ERROR: failed to copy checkpoint for ${TAG}" >&2; return 1; }
         echo "Copied to designated checkpoint location: ${FINAL_MODEL}"
+        # Remove redundant loose weight files from playground to protect /u/home quota,
+        # since FINAL_MODEL is now safely stored inside CHECKPOINT_DIR (on scratch).
+        rm -f "${RAW_FINAL_MODEL}" "${BEST_MODEL}"
     else
         echo ""
         echo "### Stage 3/5: SKIPPED (--from-stage ${FROM_STAGE}); using existing ${FINAL_MODEL} ###"
@@ -802,6 +850,8 @@ process_cell() {
         if [[ -n "${CONFUSION_PNG}" ]]; then
             cp "${CONFUSION_PNG}" "${ASSETS_DIR}/$(basename "${CONFUSION_PNG}")"
         fi
+        # Remove intermediate step confusion matrix PNGs to prevent disk bloat
+        rm -f "${PLAYGROUND_DIR}"/temp/*_step*_confusion.png
     else
         echo ""
         echo "### Stage 3b/5: SKIPPED (--from-stage ${FROM_STAGE}) ###"

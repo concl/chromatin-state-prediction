@@ -94,6 +94,23 @@ SAMPLE_DIR="${ENFORMER_DIR}/sample"
 PLAYGROUND_DIR="${ENFORMER_DIR}/playground"
 MULTITASK_DIR="${PLAYGROUND_DIR}/multitask_$(echo "${TAGS}" | tr ' ' '_')"
 
+SCRATCH_ROOT="${SCRATCH_ROOT:-/u/scratch/a/aparikh/enformer}"
+SCRATCH_MULTITASK_DIR="${SCRATCH_ROOT}/playground/multitask_$(echo "${TAGS}" | tr ' ' '_')"
+mkdir -p "${SCRATCH_ROOT}/playground"
+if [[ -L "${MULTITASK_DIR}" ]]; then
+    mkdir -p "$(readlink -m "${MULTITASK_DIR}")"
+elif [[ -d "${MULTITASK_DIR}" ]]; then
+    mkdir -p "${SCRATCH_MULTITASK_DIR}"
+    if [[ -n "$(ls -A "${MULTITASK_DIR}" 2>/dev/null)" ]]; then
+        cp -a "${MULTITASK_DIR}/." "${SCRATCH_MULTITASK_DIR}/"
+    fi
+    rm -rf "${MULTITASK_DIR}"
+    ln -s "${SCRATCH_MULTITASK_DIR}" "${MULTITASK_DIR}"
+else
+    mkdir -p "${SCRATCH_MULTITASK_DIR}"
+    ln -s "${SCRATCH_MULTITASK_DIR}" "${MULTITASK_DIR}"
+fi
+
 export PYTHONPATH="${PYTHONPATH:-}:${ENFORMER_DIR}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export POLARS_SKIP_CPU_CHECK=1
