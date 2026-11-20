@@ -2,7 +2,7 @@
 #SBATCH --job-name=enformer-pipeline-ernst
 #SBATCH --account=pi_ernst
 #SBATCH --qos=highp
-#SBATCH --time=25:00:00
+#SBATCH --time=40:00:00
 #SBATCH --mem=32G
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
