@@ -35,6 +35,8 @@ class GenentechEnformerForSequenceClassification(nn.Module):
         num_labels: Number of target chromatin state classes (default 18).
         crop_len: Number of 128 bp bins to crop from each flank (default 320,
             producing 1536 - 2*320 = 896 bins from 196,608 bp sequence).
+            EnformerTrunk operates with crop_len=0 (matching pretrained checkpoint),
+            and central bins are sliced post-trunk.
         n_transformers: Number of transformer blocks in trunk (Genentech full-stack
             model uses 1 transformer block).
         channels: Trunk convolution tower channels (default 1536).
@@ -64,6 +66,7 @@ class GenentechEnformerForSequenceClassification(nn.Module):
         self.channels = channels
 
         # Pretrained Enformer trunk (7 conv blocks downsampling 128x + transformer blocks)
+        # Instantiated with crop_len=0 to match the pretrained checkpoint architecture
         self.embedding = EnformerTrunk(
             n_conv=7,
             channels=channels,
@@ -73,7 +76,7 @@ class GenentechEnformerForSequenceClassification(nn.Module):
             attn_dropout=attn_dropout,
             pos_dropout=pos_dropout,
             ff_dropout=ff_dropout,
-            crop_len=crop_len,
+            crop_len=0,
         )
 
         # Output head: 1x1 conv mapping 2*channels (3072) to num_labels (18), no pooling
@@ -123,8 +126,12 @@ class GenentechEnformerForSequenceClassification(nn.Module):
         else:
             raise ValueError(f"Expected 2D or 3D input tensor, got shape {x.shape}")
 
-        # Trunk forward pass: [B, 4, 196608] -> [B, 3072, 896]
+        # Trunk forward pass: [B, 4, 196608] -> [B, 3072, 1536]
         emb = self.embedding(x)
+
+        # Crop central bins if crop_len > 0 (e.g. 320 bins from each flank -> 896 central bins)
+        if self.crop_len > 0:
+            emb = emb[:, :, self.crop_len : -self.crop_len]
 
         # Head forward pass: [B, 3072, 896] -> [B, num_labels, 896]
         logits = self.head(emb)
@@ -161,22 +168,28 @@ class GenentechEnformerForSequenceClassification(nn.Module):
         if num_classes is not None:
             num_labels = num_classes
         if ckpt_path is None:
-            # Check local huggingface cache first to avoid network dependency on offline compute nodes
-            import glob
-            cache_pattern = Path.home() / ".cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model/snapshots/*/model.ckpt"
-            local_matches = glob.glob(str(cache_pattern))
-            if local_matches and Path(local_matches[0]).exists():
-                ckpt_path = Path(local_matches[0])
+            # Check scratch first, then local huggingface cache to avoid network dependency on offline compute nodes
+            scratch_ckpt = Path("/u/scratch/a/aparikh/enformer/models/model.ckpt")
+            if scratch_ckpt.exists():
+                ckpt_path = scratch_ckpt
                 if verbose:
-                    print(f"Found cached Genentech checkpoint: {ckpt_path}")
+                    print(f"Found cached Genentech checkpoint on scratch: {ckpt_path}")
             else:
-                from huggingface_hub import hf_hub_download
-                if verbose:
-                    print("Downloading Genentech checkpoint from Hugging Face: Genentech/human-chromhmm-fullstack-model...")
-                ckpt_path = hf_hub_download(
-                    repo_id="Genentech/human-chromhmm-fullstack-model",
-                    filename="model.ckpt",
-                )
+                import glob
+                cache_pattern = Path.home() / ".cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model/snapshots/*/model.ckpt"
+                local_matches = glob.glob(str(cache_pattern))
+                if local_matches and Path(local_matches[0]).exists():
+                    ckpt_path = Path(local_matches[0])
+                    if verbose:
+                        print(f"Found cached Genentech checkpoint: {ckpt_path}")
+                else:
+                    from huggingface_hub import hf_hub_download
+                    if verbose:
+                        print("Downloading Genentech checkpoint from Hugging Face: Genentech/human-chromhmm-fullstack-model...")
+                    ckpt_path = hf_hub_download(
+                        repo_id="Genentech/human-chromhmm-fullstack-model",
+                        filename="model.ckpt",
+                    )
         ckpt_path = Path(ckpt_path).resolve()
         if not ckpt_path.exists():
             raise FileNotFoundError(f"Genentech checkpoint not found at {ckpt_path}")
@@ -243,7 +256,7 @@ class GenentechEnformerForSequenceClassification(nn.Module):
             "transferred_keys": transferred_keys,
             "newly_initialized_keys": newly_initialized_keys,
             "discarded_checkpoint_keys": [k for k, _ in discarded_keys],
-            "checkpoint_hyper_parameters": hp,
+            "checkpoint_hyper_parameters": _make_json_serializable(hp),
         }
 
         if verbose:
@@ -262,10 +275,52 @@ class GenentechEnformerForSequenceClassification(nn.Module):
         return model, report
 
 
+def _make_json_serializable(obj: Any) -> Any:
+    """Recursively convert numpy arrays, tensors, and non-primitive objects to JSON-serializable types."""
+    if obj is None or isinstance(obj, (bool, int, float, str)):
+        return obj
+    # Handle numpy / torch arrays and scalars
+    if hasattr(obj, "tolist") and callable(obj.tolist):
+        try:
+            return _make_json_serializable(obj.tolist())
+        except Exception:
+            pass
+    if hasattr(obj, "item") and callable(obj.item):
+        try:
+            return _make_json_serializable(obj.item())
+        except Exception:
+            pass
+    if isinstance(obj, dict):
+        return {str(k): _make_json_serializable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple, set)):
+        return [_make_json_serializable(item) for item in obj]
+    if isinstance(obj, Path):
+        return str(obj)
+    if hasattr(obj, "dtype"):
+        return str(obj)
+    try:
+        json.dumps(obj)
+        return obj
+    except (TypeError, OverflowError):
+        return str(obj)
+
+
+def _json_default(o: Any) -> Any:
+    """Fallback serializer for json.dump."""
+    if hasattr(o, "tolist") and callable(o.tolist):
+        return o.tolist()
+    if hasattr(o, "item") and callable(o.item):
+        return o.item()
+    if isinstance(o, (Path, set, tuple)):
+        return list(o) if isinstance(o, (set, tuple)) else str(o)
+    return str(o)
+
+
 def save_checkpoint_loading_report(report: Dict[str, Any], output_path: str | Path) -> None:
     """Save the weight transfer report as JSON."""
     out_file = Path(output_path).resolve()
     out_file.parent.mkdir(parents=True, exist_ok=True)
+    serializable_report = _make_json_serializable(report)
     with open(out_file, "w", encoding="utf-8") as f:
-        json.dump(report, f, indent=2)
+        json.dump(serializable_report, f, indent=2, default=_json_default)
     print(f"Weight transfer report saved to {out_file}")
