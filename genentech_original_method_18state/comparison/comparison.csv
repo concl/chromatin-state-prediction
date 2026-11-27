@@ -1,0 +1,6 @@
+metric,custom,genentech,difference
+overall_accuracy,0.4498,0.0030,-0.4468
+balanced_accuracy,0.4832,0.0556,-0.4276
+macro_f1,N/A,0.0003,N/A
+weighted_f1,N/A,0.0000,N/A
+total_test_bins,1735552.0000,1735552.0000,+0.0000
