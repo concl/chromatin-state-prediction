@@ -1,0 +1,39 @@
+==============================================================================
+STARTING 12-STEP MANDATORY SMOKE TEST HARNESS
+Custom Enformer on Genentech 16-State Full-Stack Chromatin Task
+==============================================================================
+Using test device: cpu
+
+[✓ PASS] Check 1: 16-State Mapping & Alphabetical Ordering
+        16 classes, exact Genentech order verified: Acet, BivProm, DNase, EnhA...
+[✓ PASS] Check 2: Genentech Dataset File Access
+        Found data.csv at /u/home/a/aparikh/.cache/huggingface/hub/datasets--Genentech--human-chromhmm-fullstack-data/snapshots/36b70713716ce5344dd76dafd10efa544b776faf/data.csv
+[✓ PASS] Check 2b: Raw Schema & Class Name Validation
+        Columns: ['chrom', 'start', 'end', 'state', 'interval_idx', 'enformer_split', 'split'], Sample states all valid.
+[✓ PASS] Check 3: Reference Genome FASTA & Boundary Padding
+        chr22 loaded (50,818,468 bp), window=196,608 bp, boundary N-padding verified.
+[✓ PASS] Check 4: Vectorized DNA Encoding (IDs & One-Hot)
+        A=0, C=1, G=2, T=3, N=4 mapped accurately.
+[✓ PASS] Check 5: Genomic Coordinate & Central Output Bin Alignment
+        Bins 444:452 align exactly to interval [999488, 1000512].
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/polars/meta/build.py:5: UserWarning: Polars binary is missing!
+  from polars._utils.polars_version import get_polars_version
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/custom_enformer_genentech_16state/scripts/smoke_test.py", line 285, in <module>
+  File "/u/home/a/aparikh/enformer/custom_enformer_genentech_16state/scripts/smoke_test.py", line 152, in main
+  File "/u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/model.py", line 44, in __init__
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/__init__.py", line 2, in <module>
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 13, in <module>
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/data.py", line 5, in <module>
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/polars/__init__.py", line 57, in <module>
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/polars/api.py", line 7, in <module>
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/polars/_reexport.py", line 3, in <module>
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/polars/dataframe/__init__.py", line 1, in <module>
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/polars/dataframe/frame.py", line 50, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 879, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 975, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1073, in get_data
+MemoryError

@@ -1,0 +1,141 @@
+{
+  "model_name": "genentech_enformer_16state",
+  "total_evaluated_samples": 5000,
+  "num_classes": 16,
+  "overall_metrics": {
+    "accuracy": 0.5756,
+    "balanced_accuracy": 0.5499188477086203,
+    "macro_f1": 0.08412055572412126,
+    "weighted_f1": 0.6949297140221176
+  },
+  "per_class_metrics": [
+    {
+      "state_idx": 0,
+      "state": "Acet",
+      "precision": 0.9754335260115607,
+      "recall": 0.3010704727921499,
+      "f1_score": 0.4601226993865031,
+      "support": 2242
+    },
+    {
+      "state_idx": 1,
+      "state": "BivProm",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 2,
+      "state": "DNase",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 3,
+      "state": "EnhA",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 4,
+      "state": "EnhWk",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 5,
+      "state": "GapArtf",
+      "precision": 0.9941335740072202,
+      "recall": 0.7987672226250907,
+      "f1_score": 0.8858061921994371,
+      "support": 2758
+    },
+    {
+      "state_idx": 6,
+      "state": "HET",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 7,
+      "state": "PromF",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 8,
+      "state": "Quies",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 9,
+      "state": "ReprPC",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 10,
+      "state": "TSS",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 11,
+      "state": "Tx",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 12,
+      "state": "TxEnh",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 13,
+      "state": "TxEx",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 14,
+      "state": "TxWk",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    },
+    {
+      "state_idx": 15,
+      "state": "znf",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 0
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-11-21 10:11:21",
+  "all_passed": true,
+  "device": "cpu",
+  "checks": {
+    "check_1_state_mapping": {
+      "passed": true,
+      "states": [
+        "Acet",
+        "BivProm",
+        "DNase",
+        "EnhA",
+        "EnhWk",
+        "GapArtf",
+        "HET",
+        "PromF",
+        "Quies",
+        "ReprPC",
+        "TSS",
+        "Tx",
+        "TxEnh",
+        "TxEx",
+        "TxWk",
+        "znf"
+      ]
+    },
+    "check_2_dataset_access": {
+      "passed": true
+    },
+    "check_3_genome_extraction": {
+      "passed": true
+    },
+    "check_4_sequence_encoding": {
+      "passed": true
+    },
+    "check_5_bin_alignment": {
+      "passed": true
+    },
+    "check_6_model_architecture": {
+      "passed": true,
+      "total_params": 251270460,
+      "head": "Linear(3072, 16)"
+    },
+    "check_7_genentech_loading": {
+      "passed": true
+    },
+    "check_8_forward_shapes": {
+      "passed": true
+    },
+    "check_9_gradients": {
+      "passed": true,
+      "loss": 2.947211742401123
+    },
+    "check_10_checkpoint_roundtrip": {
+      "passed": true
+    },
+    "check_11_metrics": {
+      "passed": true
+    },
+    "check_12_comparative_harness": {
+      "passed": true
+    }
+  }
+}
