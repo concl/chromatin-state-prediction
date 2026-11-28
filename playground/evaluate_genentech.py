@@ -160,6 +160,8 @@ def main():
     state_dict = torch.load(model_path, map_location=device, weights_only=False)
     if "state_dict" in state_dict:
         state_dict = state_dict["state_dict"]
+    if any(k.startswith("model.") for k in state_dict.keys()):
+        state_dict = {k[6:] if k.startswith("model.") else k: v for k, v in state_dict.items()}
     model.load_state_dict(state_dict)
     model.to(device)
     model.eval()
@@ -190,7 +192,8 @@ def main():
             inputs = inputs.to(device)       # [B, 196608]
             labels = labels.to(device)       # [B, 896] 0-indexed
 
-            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=amp_enabled):
+            device_type = "cuda" if device.type == "cuda" else "cpu"
+            with torch.amp.autocast(device_type=device_type, dtype=amp_dtype, enabled=amp_enabled):
                 logits = model(inputs)       # [B, 896, 18]
 
             predictions = logits.argmax(dim=-1)  # [B, 896]
@@ -217,7 +220,7 @@ def main():
     # Save metrics JSON
     metrics_json_path = output_dir / "metrics.json"
     with open(metrics_json_path, "w", encoding="utf-8") as f:
-        json.dump(full_metrics, f, indent=2)
+        json.dump(full_metrics, f, indent=2, default=str)
     print(f"\nMetrics JSON saved to {metrics_json_path}")
 
     # Save per-class metrics CSV

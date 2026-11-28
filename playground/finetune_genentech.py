@@ -145,7 +145,7 @@ def save_environment_metadata(path: Path) -> None:
         env_info["grelu_version"] = getattr(grelu, "__version__", "unknown")
     except ImportError:
         env_info["grelu_version"] = "missing"
-    path.write_text(json.dumps(env_info, indent=2))
+    path.write_text(json.dumps(env_info, indent=2, default=str))
 
 
 def main() -> None:
@@ -430,8 +430,8 @@ def main() -> None:
             },
             **summary,
         }
-        summary_path.write_text(json.dumps(summary_payload, indent=2))
-        (metadata_dir / "training_summary.json").write_text(json.dumps(summary_payload, indent=2))
+        summary_path.write_text(json.dumps(summary_payload, indent=2, default=str))
+        (metadata_dir / "training_summary.json").write_text(json.dumps(summary_payload, indent=2, default=str))
         print(f"Training summary saved to {summary_path}")
         print("Genentech Enformer fine-tuning complete.")
 

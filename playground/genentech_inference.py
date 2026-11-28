@@ -61,6 +61,8 @@ def build_model(model_path: str | Path, device: torch.device) -> torch.nn.Module
     state_dict = torch.load(model_path, map_location=device, weights_only=False)
     if "state_dict" in state_dict:
         state_dict = state_dict["state_dict"]
+    if any(k.startswith("model.") for k in state_dict.keys()):
+        state_dict = {k[6:] if k.startswith("model.") else k: v for k, v in state_dict.items()}
     model.load_state_dict(state_dict)
     model.to(device)
     model.eval()
@@ -101,8 +103,9 @@ def predict_on_chromosome(
         ids = [mapping.get(base, 4) for base in chunk]
         tensor = torch.tensor(ids, dtype=torch.long, device=device).unsqueeze(0)  # [1, 196608]
 
+        device_type = "cuda" if device.type == "cuda" else "cpu"
         with torch.no_grad():
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=mixed_precision and device.type == "cuda"):
+            with torch.amp.autocast(device_type=device_type, dtype=torch.bfloat16, enabled=mixed_precision and device.type == "cuda"):
                 logits = model(tensor)  # [1, 896, 18]
             preds = logits.argmax(dim=-1).squeeze(0)  # [896]
 
@@ -132,7 +135,8 @@ def run_genome_inference(
             print(f"  Skipping {chrom}: FASTA file not found at {gz_path}")
             continue
 
-        fasta_str = decompress_chromosome(chrom)
+        with gzip.open(gz_path, "rt") as f:
+            fasta_str = f.read()
         seq = "".join(fasta_str.split("\n")[1:]).upper()
         print(f"  Sequence length: {len(seq):,} bp")
 

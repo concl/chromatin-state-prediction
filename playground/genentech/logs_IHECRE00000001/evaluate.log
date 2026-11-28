@@ -1,0 +1,929 @@
+python /u/home/a/aparikh/enformer/playground/evaluate_genentech.py --model_path /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001/genentech_IHECRE00000001_final.pt --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards --batch_size 1 --print_every 50 --device cuda --mixed_precision bf16 --output_dir /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+evaluate_genentech.py configuration
+==============================================================================
+  model_path          : /u/scratch/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001/genentech_IHECRE00000001_final.pt
+  data_dir            : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards
+  batch_size          : 1
+  print_every         : 50
+  device              : cuda
+  mixed_precision     : bf16
+  output_dir          : /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001
+==============================================================================
+
+Loading Genentech Enformer model from /u/scratch/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001/genentech_IHECRE00000001_final.pt ...
+Model loaded successfully.
+Loading dataset from /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards ...
+Found 19 parquet file(s) in evaluation directory.
+
+=== Starting Genentech Enformer Evaluation ===
+
+--- Step 50 (44,800 bins processed) ---
+  Overall Accuracy:  0.2683
+  Balanced Accuracy: 0.2740
+  Per-class accuracy:
+            1_TssA: 0.6140  (n=171)
+         2_TssFlnk: 0.2179  (n=156)
+        3_TssFlnkU: 0.6429  (n=14)
+        4_TssFlnkD: 0.1081  (n=74)
+              5_Tx: 0.1142  (n=2,619)
+            6_TxWk: 0.1564  (n=4,125)
+           7_EnhG1: 0.1421  (n=387)
+           8_EnhG2:  N/A  (no samples)
+           9_EnhA1: 0.1538  (n=39)
+          10_EnhA2: 0.2000  (n=15)
+          11_EnhWk: 0.3447  (n=1,938)
+       12_ZNF/Rpts: 0.2237  (n=854)
+            13_Het: 0.1849  (n=2,694)
+         14_TssBiv:  N/A  (no samples)
+         15_EnhBiv: 0.3836  (n=73)
+         16_ReprPC: 0.3148  (n=1,509)
+       17_ReprPCWk: 0.2536  (n=12,143)
+          18_Quies: 0.3288  (n=17,989)
+
+--- Step 100 (89,600 bins processed) ---
+  Overall Accuracy:  0.2766
+  Balanced Accuracy: 0.3017
+  Per-class accuracy:
+            1_TssA: 0.6377  (n=265)
+         2_TssFlnk: 0.2066  (n=334)
+        3_TssFlnkU: 0.5882  (n=17)
+        4_TssFlnkD: 0.1132  (n=106)
+              5_Tx: 0.1315  (n=5,179)
+            6_TxWk: 0.1583  (n=9,383)
+           7_EnhG1: 0.1227  (n=660)
+           8_EnhG2: 0.2500  (n=20)
+           9_EnhA1: 0.1406  (n=64)
+          10_EnhA2: 0.1957  (n=46)
+          11_EnhWk: 0.3535  (n=3,347)
+       12_ZNF/Rpts: 0.2595  (n=1,137)
+            13_Het: 0.1893  (n=3,676)
+         14_TssBiv: 0.8235  (n=51)
+         15_EnhBiv: 0.3636  (n=77)
+         16_ReprPC: 0.3107  (n=2,124)
+       17_ReprPCWk: 0.2441  (n=22,777)
+          18_Quies: 0.3419  (n=40,337)
+
+--- Step 150 (134,400 bins processed) ---
+  Overall Accuracy:  0.2753
+  Balanced Accuracy: 0.3005
+  Per-class accuracy:
+            1_TssA: 0.6204  (n=353)
+         2_TssFlnk: 0.2184  (n=499)
+        3_TssFlnkU: 0.6111  (n=18)
+        4_TssFlnkD: 0.1667  (n=132)
+              5_Tx: 0.1343  (n=7,247)
+            6_TxWk: 0.1549  (n=16,102)
+           7_EnhG1: 0.1038  (n=819)
+           8_EnhG2: 0.2500  (n=20)
+           9_EnhA1: 0.1429  (n=77)
+          10_EnhA2: 0.1429  (n=70)
+          11_EnhWk: 0.3510  (n=4,841)
+       12_ZNF/Rpts: 0.2767  (n=1,435)
+            13_Het: 0.1855  (n=4,841)
+         14_TssBiv: 0.8167  (n=60)
+         15_EnhBiv: 0.3483  (n=89)
+         16_ReprPC: 0.3056  (n=3,004)
+       17_ReprPCWk: 0.2364  (n=32,549)
+          18_Quies: 0.3435  (n=62,244)
+
+--- Step 200 (179,200 bins processed) ---
+  Overall Accuracy:  0.2771
+  Balanced Accuracy: 0.3040
+  Per-class accuracy:
+            1_TssA: 0.6302  (n=411)
+         2_TssFlnk: 0.2088  (n=656)
+        3_TssFlnkU: 0.6111  (n=18)
+        4_TssFlnkD: 0.2013  (n=159)
+              5_Tx: 0.1415  (n=10,073)
+            6_TxWk: 0.1492  (n=20,383)
+           7_EnhG1: 0.1057  (n=918)
+           8_EnhG2: 0.2500  (n=20)
+           9_EnhA1: 0.1207  (n=116)
+          10_EnhA2: 0.1609  (n=87)
+          11_EnhWk: 0.3509  (n=6,198)
+       12_ZNF/Rpts: 0.3075  (n=1,678)
+            13_Het: 0.1868  (n=5,807)
+         14_TssBiv: 0.8254  (n=63)
+         15_EnhBiv: 0.3229  (n=96)
+         16_ReprPC: 0.3200  (n=3,419)
+       17_ReprPCWk: 0.2409  (n=41,544)
+          18_Quies: 0.3386  (n=87,554)
+
+--- Step 250 (224,000 bins processed) ---
+  Overall Accuracy:  0.2749
+  Balanced Accuracy: 0.2940
+  Per-class accuracy:
+            1_TssA: 0.5977  (n=512)
+         2_TssFlnk: 0.2118  (n=982)
+        3_TssFlnkU: 0.6000  (n=20)
+        4_TssFlnkD: 0.2500  (n=240)
+              5_Tx: 0.1334  (n=13,205)
+            6_TxWk: 0.1424  (n=25,202)
+           7_EnhG1: 0.0876  (n=1,198)
+           8_EnhG2: 0.1515  (n=33)
+           9_EnhA1: 0.1156  (n=147)
+          10_EnhA2: 0.1565  (n=115)
+          11_EnhWk: 0.3562  (n=7,308)
+       12_ZNF/Rpts: 0.2416  (n=3,701)
+            13_Het: 0.1868  (n=8,439)
+         14_TssBiv: 0.8148  (n=81)
+         15_EnhBiv: 0.3333  (n=99)
+         16_ReprPC: 0.3381  (n=5,079)
+       17_ReprPCWk: 0.2340  (n=48,190)
+          18_Quies: 0.3412  (n=109,449)
+
+--- Step 300 (268,800 bins processed) ---
+  Overall Accuracy:  0.2678
+  Balanced Accuracy: 0.2938
+  Per-class accuracy:
+            1_TssA: 0.6006  (n=681)
+         2_TssFlnk: 0.2036  (n=1,390)
+        3_TssFlnkU: 0.5862  (n=29)
+        4_TssFlnkD: 0.2558  (n=344)
+              5_Tx: 0.1277  (n=17,815)
+            6_TxWk: 0.1479  (n=31,961)
+           7_EnhG1: 0.0960  (n=1,448)
+           8_EnhG2: 0.1515  (n=33)
+           9_EnhA1: 0.1170  (n=171)
+          10_EnhA2: 0.1745  (n=149)
+          11_EnhWk: 0.3423  (n=8,728)
+       12_ZNF/Rpts: 0.2414  (n=3,943)
+            13_Het: 0.1825  (n=9,648)
+         14_TssBiv: 0.8095  (n=84)
+         15_EnhBiv: 0.3301  (n=103)
+         16_ReprPC: 0.3566  (n=6,041)
+       17_ReprPCWk: 0.2310  (n=59,464)
+          18_Quies: 0.3337  (n=126,768)
+
+--- Step 350 (313,600 bins processed) ---
+  Overall Accuracy:  0.2661
+  Balanced Accuracy: 0.2936
+  Per-class accuracy:
+            1_TssA: 0.5827  (n=834)
+         2_TssFlnk: 0.2070  (n=1,575)
+        3_TssFlnkU: 0.6316  (n=38)
+        4_TssFlnkD: 0.2375  (n=400)
+              5_Tx: 0.1299  (n=20,165)
+            6_TxWk: 0.1470  (n=37,593)
+           7_EnhG1: 0.1009  (n=1,556)
+           8_EnhG2: 0.1190  (n=42)
+           9_EnhA1: 0.1250  (n=304)
+          10_EnhA2: 0.1348  (n=230)
+          11_EnhWk: 0.3447  (n=10,660)
+       12_ZNF/Rpts: 0.2532  (n=4,549)
+            13_Het: 0.1842  (n=10,419)
+         14_TssBiv: 0.8043  (n=92)
+         15_EnhBiv: 0.3478  (n=115)
+         16_ReprPC: 0.3756  (n=7,410)
+       17_ReprPCWk: 0.2312  (n=71,031)
+          18_Quies: 0.3280  (n=146,587)
+
+--- Step 400 (358,400 bins processed) ---
+  Overall Accuracy:  0.2643
+  Balanced Accuracy: 0.2935
+  Per-class accuracy:
+            1_TssA: 0.5938  (n=975)
+         2_TssFlnk: 0.2063  (n=1,852)
+        3_TssFlnkU: 0.5814  (n=43)
+        4_TssFlnkD: 0.2376  (n=505)
+              5_Tx: 0.1271  (n=23,655)
+            6_TxWk: 0.1500  (n=44,142)
+           7_EnhG1: 0.1001  (n=1,759)
+           8_EnhG2: 0.1489  (n=47)
+           9_EnhA1: 0.1308  (n=321)
+          10_EnhA2: 0.1411  (n=241)
+          11_EnhWk: 0.3459  (n=12,561)
+       12_ZNF/Rpts: 0.2581  (n=5,215)
+            13_Het: 0.1789  (n=11,540)
+         14_TssBiv: 0.8119  (n=101)
+         15_EnhBiv: 0.3419  (n=117)
+         16_ReprPC: 0.3695  (n=8,721)
+       17_ReprPCWk: 0.2350  (n=84,222)
+          18_Quies: 0.3254  (n=162,383)
+
+--- Step 450 (403,200 bins processed) ---
+  Overall Accuracy:  0.2660
+  Balanced Accuracy: 0.2967
+  Per-class accuracy:
+            1_TssA: 0.5976  (n=1,081)
+         2_TssFlnk: 0.2066  (n=1,970)
+        3_TssFlnkU: 0.6038  (n=53)
+        4_TssFlnkD: 0.2408  (n=544)
+              5_Tx: 0.1271  (n=25,729)
+            6_TxWk: 0.1494  (n=49,794)
+           7_EnhG1: 0.0991  (n=1,908)
+           8_EnhG2: 0.1489  (n=47)
+           9_EnhA1: 0.1290  (n=372)
+          10_EnhA2: 0.1461  (n=267)
+          11_EnhWk: 0.3476  (n=14,146)
+       12_ZNF/Rpts: 0.2672  (n=5,442)
+            13_Het: 0.1773  (n=12,484)
+         14_TssBiv: 0.8372  (n=129)
+         15_EnhBiv: 0.3333  (n=123)
+         16_ReprPC: 0.3647  (n=9,441)
+       17_ReprPCWk: 0.2387  (n=95,890)
+          18_Quies: 0.3263  (n=183,780)
+
+--- Step 500 (448,000 bins processed) ---
+  Overall Accuracy:  0.2656
+  Balanced Accuracy: 0.2963
+  Per-class accuracy:
+            1_TssA: 0.6007  (n=1,212)
+         2_TssFlnk: 0.2039  (n=2,256)
+        3_TssFlnkU: 0.5789  (n=57)
+        4_TssFlnkD: 0.2439  (n=611)
+              5_Tx: 0.1294  (n=29,686)
+            6_TxWk: 0.1502  (n=54,983)
+           7_EnhG1: 0.0987  (n=2,189)
+           8_EnhG2: 0.1429  (n=49)
+           9_EnhA1: 0.1321  (n=386)
+          10_EnhA2: 0.1497  (n=314)
+          11_EnhWk: 0.3432  (n=15,666)
+       12_ZNF/Rpts: 0.2726  (n=5,709)
+            13_Het: 0.1762  (n=13,684)
+         14_TssBiv: 0.8444  (n=135)
+         15_EnhBiv: 0.3333  (n=123)
+         16_ReprPC: 0.3676  (n=10,042)
+       17_ReprPCWk: 0.2401  (n=108,925)
+          18_Quies: 0.3261  (n=201,973)
+
+--- Step 550 (492,800 bins processed) ---
+  Overall Accuracy:  0.2663
+  Balanced Accuracy: 0.2904
+  Per-class accuracy:
+            1_TssA: 0.6003  (n=1,341)
+         2_TssFlnk: 0.2054  (n=2,449)
+        3_TssFlnkU: 0.5152  (n=66)
+        4_TssFlnkD: 0.2338  (n=663)
+              5_Tx: 0.1321  (n=32,051)
+            6_TxWk: 0.1545  (n=60,156)
+           7_EnhG1: 0.1047  (n=2,541)
+           8_EnhG2: 0.1400  (n=50)
+           9_EnhA1: 0.1205  (n=440)
+          10_EnhA2: 0.1459  (n=377)
+          11_EnhWk: 0.3387  (n=17,404)
+       12_ZNF/Rpts: 0.2806  (n=5,938)
+            13_Het: 0.1784  (n=14,396)
+         14_TssBiv: 0.7986  (n=144)
+         15_EnhBiv: 0.3472  (n=144)
+         16_ReprPC: 0.3655  (n=10,590)
+       17_ReprPCWk: 0.2420  (n=119,918)
+          18_Quies: 0.3241  (n=224,132)
+
+--- Step 600 (537,600 bins processed) ---
+  Overall Accuracy:  0.2638
+  Balanced Accuracy: 0.2875
+  Per-class accuracy:
+            1_TssA: 0.5925  (n=1,514)
+         2_TssFlnk: 0.2050  (n=2,888)
+        3_TssFlnkU: 0.5147  (n=68)
+        4_TssFlnkD: 0.2287  (n=835)
+              5_Tx: 0.1305  (n=34,657)
+            6_TxWk: 0.1531  (n=68,202)
+           7_EnhG1: 0.1044  (n=2,758)
+           8_EnhG2: 0.1045  (n=67)
+           9_EnhA1: 0.1219  (n=484)
+          10_EnhA2: 0.1397  (n=401)
+          11_EnhWk: 0.3330  (n=19,578)
+       12_ZNF/Rpts: 0.2813  (n=6,160)
+            13_Het: 0.1810  (n=15,345)
+         14_TssBiv: 0.8089  (n=157)
+         15_EnhBiv: 0.3493  (n=146)
+         16_ReprPC: 0.3639  (n=11,640)
+       17_ReprPCWk: 0.2426  (n=131,536)
+          18_Quies: 0.3208  (n=241,164)
+
+--- Step 650 (582,400 bins processed) ---
+  Overall Accuracy:  0.2639
+  Balanced Accuracy: 0.2895
+  Per-class accuracy:
+            1_TssA: 0.5933  (n=1,618)
+         2_TssFlnk: 0.2052  (n=3,105)
+        3_TssFlnkU: 0.5147  (n=68)
+        4_TssFlnkD: 0.2230  (n=906)
+              5_Tx: 0.1324  (n=37,325)
+            6_TxWk: 0.1526  (n=76,752)
+           7_EnhG1: 0.1026  (n=2,874)
+           8_EnhG2: 0.1045  (n=67)
+           9_EnhA1: 0.1359  (n=552)
+          10_EnhA2: 0.1386  (n=433)
+          11_EnhWk: 0.3381  (n=21,620)
+       12_ZNF/Rpts: 0.2881  (n=6,366)
+            13_Het: 0.1836  (n=15,966)
+         14_TssBiv: 0.8198  (n=172)
+         15_EnhBiv: 0.3493  (n=146)
+         16_ReprPC: 0.3661  (n=12,554)
+       17_ReprPCWk: 0.2418  (n=139,402)
+          18_Quies: 0.3207  (n=262,474)
+
+--- Step 700 (627,200 bins processed) ---
+  Overall Accuracy:  0.2635
+  Balanced Accuracy: 0.2894
+  Per-class accuracy:
+            1_TssA: 0.5966  (n=1,703)
+         2_TssFlnk: 0.2054  (n=3,282)
+        3_TssFlnkU: 0.4800  (n=75)
+        4_TssFlnkD: 0.2225  (n=935)
+              5_Tx: 0.1334  (n=41,940)
+            6_TxWk: 0.1514  (n=84,114)
+           7_EnhG1: 0.0990  (n=3,262)
+           8_EnhG2: 0.0972  (n=72)
+           9_EnhA1: 0.1347  (n=579)
+          10_EnhA2: 0.1426  (n=470)
+          11_EnhWk: 0.3429  (n=23,307)
+       12_ZNF/Rpts: 0.2949  (n=6,592)
+            13_Het: 0.1839  (n=16,698)
+         14_TssBiv: 0.8402  (n=194)
+         15_EnhBiv: 0.3529  (n=153)
+         16_ReprPC: 0.3693  (n=13,246)
+       17_ReprPCWk: 0.2420  (n=148,448)
+          18_Quies: 0.3207  (n=282,130)
+
+--- Step 750 (672,000 bins processed) ---
+  Overall Accuracy:  0.2645
+  Balanced Accuracy: 0.2914
+  Per-class accuracy:
+            1_TssA: 0.6037  (n=1,817)
+         2_TssFlnk: 0.2072  (n=3,513)
+        3_TssFlnkU: 0.4937  (n=79)
+        4_TssFlnkD: 0.2228  (n=983)
+              5_Tx: 0.1333  (n=45,323)
+            6_TxWk: 0.1534  (n=91,444)
+           7_EnhG1: 0.0996  (n=3,463)
+           8_EnhG2: 0.0933  (n=75)
+           9_EnhA1: 0.1353  (n=621)
+          10_EnhA2: 0.1355  (n=524)
+          11_EnhWk: 0.3463  (n=25,010)
+       12_ZNF/Rpts: 0.3008  (n=6,852)
+            13_Het: 0.1835  (n=17,948)
+         14_TssBiv: 0.8498  (n=213)
+         15_EnhBiv: 0.3481  (n=158)
+         16_ReprPC: 0.3740  (n=13,863)
+       17_ReprPCWk: 0.2428  (n=157,120)
+          18_Quies: 0.3218  (n=302,994)
+
+--- Step 800 (716,800 bins processed) ---
+  Overall Accuracy:  0.2626
+  Balanced Accuracy: 0.2909
+  Per-class accuracy:
+            1_TssA: 0.6040  (n=1,932)
+         2_TssFlnk: 0.2027  (n=3,918)
+        3_TssFlnkU: 0.4878  (n=82)
+        4_TssFlnkD: 0.2366  (n=1,137)
+              5_Tx: 0.1331  (n=47,153)
+            6_TxWk: 0.1522  (n=98,534)
+           7_EnhG1: 0.0986  (n=3,794)
+           8_EnhG2: 0.0933  (n=75)
+           9_EnhA1: 0.1361  (n=654)
+          10_EnhA2: 0.1308  (n=543)
+          11_EnhWk: 0.3412  (n=27,350)
+       12_ZNF/Rpts: 0.2969  (n=7,356)
+            13_Het: 0.1819  (n=18,943)
+         14_TssBiv: 0.8565  (n=237)
+         15_EnhBiv: 0.3500  (n=160)
+         16_ReprPC: 0.3757  (n=14,633)
+       17_ReprPCWk: 0.2402  (n=166,249)
+          18_Quies: 0.3193  (n=324,050)
+
+--- Step 850 (761,600 bins processed) ---
+  Overall Accuracy:  0.2619
+  Balanced Accuracy: 0.2905
+  Per-class accuracy:
+            1_TssA: 0.6108  (n=2,094)
+         2_TssFlnk: 0.2077  (n=4,290)
+        3_TssFlnkU: 0.4409  (n=93)
+        4_TssFlnkD: 0.2378  (n=1,245)
+              5_Tx: 0.1328  (n=51,150)
+            6_TxWk: 0.1534  (n=104,913)
+           7_EnhG1: 0.0976  (n=4,087)
+           8_EnhG2: 0.0933  (n=75)
+           9_EnhA1: 0.1313  (n=678)
+          10_EnhA2: 0.1358  (n=611)
+          11_EnhWk: 0.3378  (n=29,058)
+       12_ZNF/Rpts: 0.3025  (n=7,584)
+            13_Het: 0.1847  (n=19,505)
+         14_TssBiv: 0.8601  (n=243)
+         15_EnhBiv: 0.3693  (n=176)
+         16_ReprPC: 0.3745  (n=15,403)
+       17_ReprPCWk: 0.2396  (n=176,229)
+          18_Quies: 0.3183  (n=344,166)
+
+--- Step 900 (806,400 bins processed) ---
+  Overall Accuracy:  0.2618
+  Balanced Accuracy: 0.2886
+  Per-class accuracy:
+            1_TssA: 0.6076  (n=2,212)
+         2_TssFlnk: 0.2072  (n=4,581)
+        3_TssFlnkU: 0.4158  (n=101)
+        4_TssFlnkD: 0.2352  (n=1,305)
+              5_Tx: 0.1326  (n=53,943)
+            6_TxWk: 0.1523  (n=110,711)
+           7_EnhG1: 0.0964  (n=4,285)
+           8_EnhG2: 0.0933  (n=75)
+           9_EnhA1: 0.1351  (n=740)
+          10_EnhA2: 0.1293  (n=642)
+          11_EnhWk: 0.3396  (n=30,977)
+       12_ZNF/Rpts: 0.3054  (n=7,804)
+            13_Het: 0.1827  (n=20,441)
+         14_TssBiv: 0.8607  (n=244)
+         15_EnhBiv: 0.3722  (n=180)
+         16_ReprPC: 0.3719  (n=16,165)
+       17_ReprPCWk: 0.2391  (n=186,619)
+          18_Quies: 0.3183  (n=365,375)
+
+--- Step 950 (851,200 bins processed) ---
+  Overall Accuracy:  0.2609
+  Balanced Accuracy: 0.2889
+  Per-class accuracy:
+            1_TssA: 0.6075  (n=2,339)
+         2_TssFlnk: 0.2087  (n=4,826)
+        3_TssFlnkU: 0.4158  (n=101)
+        4_TssFlnkD: 0.2304  (n=1,354)
+              5_Tx: 0.1320  (n=57,322)
+            6_TxWk: 0.1520  (n=118,077)
+           7_EnhG1: 0.0981  (n=4,486)
+           8_EnhG2: 0.0909  (n=77)
+           9_EnhA1: 0.1349  (n=808)
+          10_EnhA2: 0.1221  (n=688)
+          11_EnhWk: 0.3397  (n=32,651)
+       12_ZNF/Rpts: 0.3077  (n=8,104)
+            13_Het: 0.1812  (n=21,784)
+         14_TssBiv: 0.8692  (n=260)
+         15_EnhBiv: 0.3784  (n=185)
+         16_ReprPC: 0.3761  (n=17,113)
+       17_ReprPCWk: 0.2386  (n=196,118)
+          18_Quies: 0.3172  (n=384,907)
+
+--- Step 1000 (896,000 bins processed) ---
+  Overall Accuracy:  0.2615
+  Balanced Accuracy: 0.2887
+  Per-class accuracy:
+            1_TssA: 0.6131  (n=2,409)
+         2_TssFlnk: 0.2091  (n=4,987)
+        3_TssFlnkU: 0.4158  (n=101)
+        4_TssFlnkD: 0.2321  (n=1,400)
+              5_Tx: 0.1324  (n=60,087)
+            6_TxWk: 0.1526  (n=123,017)
+           7_EnhG1: 0.0982  (n=4,573)
+           8_EnhG2: 0.0909  (n=77)
+           9_EnhA1: 0.1364  (n=887)
+          10_EnhA2: 0.1220  (n=713)
+          11_EnhWk: 0.3424  (n=34,330)
+       12_ZNF/Rpts: 0.2985  (n=8,596)
+            13_Het: 0.1734  (n=23,858)
+         14_TssBiv: 0.8655  (n=275)
+         15_EnhBiv: 0.3763  (n=186)
+         16_ReprPC: 0.3817  (n=17,979)
+       17_ReprPCWk: 0.2389  (n=206,329)
+          18_Quies: 0.3178  (n=406,196)
+
+--- Step 1050 (940,800 bins processed) ---
+  Overall Accuracy:  0.2587
+  Balanced Accuracy: 0.2833
+  Per-class accuracy:
+            1_TssA: 0.6142  (n=2,460)
+         2_TssFlnk: 0.2081  (n=5,051)
+        3_TssFlnkU: 0.4158  (n=101)
+        4_TssFlnkD: 0.2310  (n=1,424)
+              5_Tx: 0.1327  (n=62,052)
+            6_TxWk: 0.1518  (n=124,418)
+           7_EnhG1: 0.0989  (n=4,691)
+           8_EnhG2: 0.0909  (n=77)
+           9_EnhA1: 0.1377  (n=893)
+          10_EnhA2: 0.1250  (n=720)
+          11_EnhWk: 0.3424  (n=34,700)
+       12_ZNF/Rpts: 0.2212  (n=15,907)
+            13_Het: 0.1501  (n=36,966)
+         14_TssBiv: 0.8671  (n=286)
+         15_EnhBiv: 0.3743  (n=187)
+         16_ReprPC: 0.3789  (n=18,803)
+       17_ReprPCWk: 0.2399  (n=216,425)
+          18_Quies: 0.3184  (n=415,639)
+
+--- Step 1100 (985,600 bins processed) ---
+  Overall Accuracy:  0.2540
+  Balanced Accuracy: 0.2806
+  Per-class accuracy:
+            1_TssA: 0.6128  (n=2,807)
+         2_TssFlnk: 0.2079  (n=5,801)
+        3_TssFlnkU: 0.4234  (n=111)
+        4_TssFlnkD: 0.2256  (n=1,578)
+              5_Tx: 0.1243  (n=67,930)
+            6_TxWk: 0.1499  (n=130,091)
+           7_EnhG1: 0.0959  (n=5,174)
+           8_EnhG2: 0.0897  (n=78)
+           9_EnhA1: 0.1363  (n=961)
+          10_EnhA2: 0.1167  (n=797)
+          11_EnhWk: 0.3371  (n=35,962)
+       12_ZNF/Rpts: 0.1984  (n=20,143)
+            13_Het: 0.1527  (n=44,437)
+         14_TssBiv: 0.8477  (n=302)
+         15_EnhBiv: 0.3951  (n=205)
+         16_ReprPC: 0.3835  (n=21,447)
+       17_ReprPCWk: 0.2372  (n=226,889)
+          18_Quies: 0.3161  (n=420,887)
+
+--- Step 1150 (1,030,400 bins processed) ---
+  Overall Accuracy:  0.2495
+  Balanced Accuracy: 0.2794
+  Per-class accuracy:
+            1_TssA: 0.6258  (n=3,167)
+         2_TssFlnk: 0.2106  (n=6,824)
+        3_TssFlnkU: 0.4215  (n=121)
+        4_TssFlnkD: 0.2357  (n=1,824)
+              5_Tx: 0.1197  (n=72,115)
+            6_TxWk: 0.1477  (n=136,785)
+           7_EnhG1: 0.0945  (n=5,462)
+           8_EnhG2: 0.0882  (n=102)
+           9_EnhA1: 0.1381  (n=985)
+          10_EnhA2: 0.1152  (n=816)
+          11_EnhWk: 0.3310  (n=36,912)
+       12_ZNF/Rpts: 0.1792  (n=24,593)
+            13_Het: 0.1543  (n=52,291)
+         14_TssBiv: 0.8447  (n=322)
+         15_EnhBiv: 0.3889  (n=216)
+         16_ReprPC: 0.3857  (n=23,715)
+       17_ReprPCWk: 0.2328  (n=240,177)
+          18_Quies: 0.3148  (n=423,973)
+
+--- Step 1200 (1,075,200 bins processed) ---
+  Overall Accuracy:  0.2449
+  Balanced Accuracy: 0.2775
+  Per-class accuracy:
+            1_TssA: 0.6210  (n=3,449)
+         2_TssFlnk: 0.2124  (n=7,712)
+        3_TssFlnkU: 0.4384  (n=146)
+        4_TssFlnkD: 0.2350  (n=2,030)
+              5_Tx: 0.1154  (n=77,088)
+            6_TxWk: 0.1456  (n=141,483)
+           7_EnhG1: 0.0921  (n=5,700)
+           8_EnhG2: 0.0926  (n=108)
+           9_EnhA1: 0.1375  (n=1,033)
+          10_EnhA2: 0.1142  (n=867)
+          11_EnhWk: 0.3265  (n=37,904)
+       12_ZNF/Rpts: 0.1639  (n=29,806)
+            13_Het: 0.1545  (n=60,988)
+         14_TssBiv: 0.8442  (n=353)
+         15_EnhBiv: 0.3728  (n=228)
+         16_ReprPC: 0.3864  (n=24,957)
+       17_ReprPCWk: 0.2300  (n=250,654)
+          18_Quies: 0.3119  (n=430,694)
+
+--- Step 1250 (1,120,000 bins processed) ---
+  Overall Accuracy:  0.2408
+  Balanced Accuracy: 0.2742
+  Per-class accuracy:
+            1_TssA: 0.6168  (n=3,711)
+         2_TssFlnk: 0.2129  (n=8,549)
+        3_TssFlnkU: 0.4437  (n=151)
+        4_TssFlnkD: 0.2344  (n=2,159)
+              5_Tx: 0.1108  (n=82,585)
+            6_TxWk: 0.1445  (n=146,394)
+           7_EnhG1: 0.0903  (n=5,950)
+           8_EnhG2: 0.0730  (n=137)
+           9_EnhA1: 0.1347  (n=1,062)
+          10_EnhA2: 0.1140  (n=912)
+          11_EnhWk: 0.3213  (n=38,879)
+       12_ZNF/Rpts: 0.1513  (n=35,496)
+            13_Het: 0.1523  (n=67,533)
+         14_TssBiv: 0.8459  (n=357)
+         15_EnhBiv: 0.3665  (n=251)
+         16_ReprPC: 0.3865  (n=26,725)
+       17_ReprPCWk: 0.2276  (n=262,504)
+          18_Quies: 0.3098  (n=436,645)
+
+--- Step 1300 (1,164,800 bins processed) ---
+  Overall Accuracy:  0.2379
+  Balanced Accuracy: 0.2738
+  Per-class accuracy:
+            1_TssA: 0.6227  (n=4,098)
+         2_TssFlnk: 0.2114  (n=9,390)
+        3_TssFlnkU: 0.4417  (n=163)
+        4_TssFlnkD: 0.2318  (n=2,312)
+              5_Tx: 0.1077  (n=87,343)
+            6_TxWk: 0.1438  (n=152,512)
+           7_EnhG1: 0.0902  (n=6,207)
+           8_EnhG2: 0.0921  (n=152)
+           9_EnhA1: 0.1333  (n=1,088)
+          10_EnhA2: 0.1129  (n=948)
+          11_EnhWk: 0.3183  (n=39,728)
+       12_ZNF/Rpts: 0.1479  (n=39,002)
+            13_Het: 0.1527  (n=73,893)
+         14_TssBiv: 0.8460  (n=383)
+         15_EnhBiv: 0.3552  (n=259)
+         16_ReprPC: 0.3870  (n=29,054)
+       17_ReprPCWk: 0.2256  (n=276,072)
+          18_Quies: 0.3078  (n=442,196)
+
+--- Step 1350 (1,209,600 bins processed) ---
+  Overall Accuracy:  0.2394
+  Balanced Accuracy: 0.2736
+  Per-class accuracy:
+            1_TssA: 0.6222  (n=4,172)
+         2_TssFlnk: 0.2115  (n=9,633)
+        3_TssFlnkU: 0.4398  (n=166)
+        4_TssFlnkD: 0.2311  (n=2,384)
+              5_Tx: 0.1071  (n=88,795)
+            6_TxWk: 0.1426  (n=155,824)
+           7_EnhG1: 0.0901  (n=6,249)
+           8_EnhG2: 0.0921  (n=152)
+           9_EnhA1: 0.1324  (n=1,118)
+          10_EnhA2: 0.1117  (n=967)
+          11_EnhWk: 0.3176  (n=40,579)
+       12_ZNF/Rpts: 0.1458  (n=40,782)
+            13_Het: 0.1527  (n=77,388)
+         14_TssBiv: 0.8460  (n=383)
+         15_EnhBiv: 0.3588  (n=262)
+         16_ReprPC: 0.3872  (n=29,705)
+       17_ReprPCWk: 0.2251  (n=283,239)
+          18_Quies: 0.3108  (n=467,802)
+
+--- Step 1400 (1,254,400 bins processed) ---
+  Overall Accuracy:  0.2380
+  Balanced Accuracy: 0.2732
+  Per-class accuracy:
+            1_TssA: 0.6216  (n=4,458)
+         2_TssFlnk: 0.2097  (n=10,118)
+        3_TssFlnkU: 0.4386  (n=171)
+        4_TssFlnkD: 0.2317  (n=2,486)
+              5_Tx: 0.1064  (n=94,108)
+            6_TxWk: 0.1413  (n=167,617)
+           7_EnhG1: 0.0912  (n=6,678)
+           8_EnhG2: 0.0921  (n=152)
+           9_EnhA1: 0.1315  (n=1,209)
+          10_EnhA2: 0.1139  (n=1,018)
+          11_EnhWk: 0.3185  (n=43,354)
+       12_ZNF/Rpts: 0.1465  (n=40,937)
+            13_Het: 0.1531  (n=77,738)
+         14_TssBiv: 0.8413  (n=397)
+         15_EnhBiv: 0.3588  (n=262)
+         16_ReprPC: 0.3873  (n=30,133)
+       17_ReprPCWk: 0.2239  (n=290,136)
+          18_Quies: 0.3095  (n=483,428)
+
+--- Step 1450 (1,299,200 bins processed) ---
+  Overall Accuracy:  0.2376
+  Balanced Accuracy: 0.2730
+  Per-class accuracy:
+            1_TssA: 0.6213  (n=4,626)
+         2_TssFlnk: 0.2092  (n=10,455)
+        3_TssFlnkU: 0.4333  (n=180)
+        4_TssFlnkD: 0.2298  (n=2,594)
+              5_Tx: 0.1073  (n=97,390)
+            6_TxWk: 0.1406  (n=174,442)
+           7_EnhG1: 0.0944  (n=7,052)
+           8_EnhG2: 0.0886  (n=158)
+           9_EnhA1: 0.1388  (n=1,275)
+          10_EnhA2: 0.1115  (n=1,103)
+          11_EnhWk: 0.3196  (n=45,511)
+       12_ZNF/Rpts: 0.1472  (n=41,143)
+            13_Het: 0.1542  (n=78,358)
+         14_TssBiv: 0.8476  (n=420)
+         15_EnhBiv: 0.3534  (n=266)
+         16_ReprPC: 0.3865  (n=30,611)
+       17_ReprPCWk: 0.2233  (n=300,714)
+          18_Quies: 0.3080  (n=502,902)
+
+--- Step 1500 (1,344,000 bins processed) ---
+  Overall Accuracy:  0.2378
+  Balanced Accuracy: 0.2725
+  Per-class accuracy:
+            1_TssA: 0.6186  (n=4,727)
+         2_TssFlnk: 0.2102  (n=10,690)
+        3_TssFlnkU: 0.4301  (n=193)
+        4_TssFlnkD: 0.2271  (n=2,668)
+              5_Tx: 0.1080  (n=100,958)
+            6_TxWk: 0.1401  (n=183,235)
+           7_EnhG1: 0.0959  (n=7,361)
+           8_EnhG2: 0.0881  (n=159)
+           9_EnhA1: 0.1360  (n=1,478)
+          10_EnhA2: 0.1083  (n=1,200)
+          11_EnhWk: 0.3236  (n=48,882)
+       12_ZNF/Rpts: 0.1477  (n=41,274)
+            13_Het: 0.1547  (n=79,054)
+         14_TssBiv: 0.8487  (n=423)
+         15_EnhBiv: 0.3507  (n=268)
+         16_ReprPC: 0.3859  (n=30,842)
+       17_ReprPCWk: 0.2234  (n=308,251)
+          18_Quies: 0.3078  (n=522,337)
+
+--- Step 1550 (1,388,800 bins processed) ---
+  Overall Accuracy:  0.2387
+  Balanced Accuracy: 0.2721
+  Per-class accuracy:
+            1_TssA: 0.6192  (n=4,858)
+         2_TssFlnk: 0.2096  (n=10,905)
+        3_TssFlnkU: 0.4271  (n=199)
+        4_TssFlnkD: 0.2259  (n=2,723)
+              5_Tx: 0.1082  (n=102,145)
+            6_TxWk: 0.1401  (n=185,097)
+           7_EnhG1: 0.0967  (n=7,427)
+           8_EnhG2: 0.0824  (n=170)
+           9_EnhA1: 0.1354  (n=1,484)
+          10_EnhA2: 0.1083  (n=1,219)
+          11_EnhWk: 0.3231  (n=49,390)
+       12_ZNF/Rpts: 0.1473  (n=44,029)
+            13_Het: 0.1552  (n=84,267)
+         14_TssBiv: 0.8500  (n=460)
+         15_EnhBiv: 0.3531  (n=286)
+         16_ReprPC: 0.3834  (n=31,931)
+       17_ReprPCWk: 0.2236  (n=318,603)
+          18_Quies: 0.3091  (n=543,607)
+
+--- Step 1600 (1,433,600 bins processed) ---
+  Overall Accuracy:  0.2402
+  Balanced Accuracy: 0.2707
+  Per-class accuracy:
+            1_TssA: 0.6211  (n=4,904)
+         2_TssFlnk: 0.2089  (n=10,993)
+        3_TssFlnkU: 0.4271  (n=199)
+        4_TssFlnkD: 0.2256  (n=2,730)
+              5_Tx: 0.1087  (n=102,556)
+            6_TxWk: 0.1412  (n=188,303)
+           7_EnhG1: 0.0967  (n=7,454)
+           8_EnhG2: 0.0824  (n=170)
+           9_EnhA1: 0.1354  (n=1,484)
+          10_EnhA2: 0.1077  (n=1,226)
+          11_EnhWk: 0.3244  (n=49,978)
+       12_ZNF/Rpts: 0.1493  (n=44,696)
+            13_Het: 0.1547  (n=87,922)
+         14_TssBiv: 0.8274  (n=475)
+         15_EnhBiv: 0.3476  (n=351)
+         16_ReprPC: 0.3799  (n=33,440)
+       17_ReprPCWk: 0.2250  (n=334,275)
+          18_Quies: 0.3103  (n=562,444)
+
+--- Step 1650 (1,478,400 bins processed) ---
+  Overall Accuracy:  0.2414
+  Balanced Accuracy: 0.2692
+  Per-class accuracy:
+            1_TssA: 0.6224  (n=4,939)
+         2_TssFlnk: 0.2088  (n=11,181)
+        3_TssFlnkU: 0.4271  (n=199)
+        4_TssFlnkD: 0.2260  (n=2,734)
+              5_Tx: 0.1087  (n=102,869)
+            6_TxWk: 0.1413  (n=189,076)
+           7_EnhG1: 0.0966  (n=7,465)
+           8_EnhG2: 0.0824  (n=170)
+           9_EnhA1: 0.1354  (n=1,484)
+          10_EnhA2: 0.1089  (n=1,231)
+          11_EnhWk: 0.3249  (n=50,488)
+       12_ZNF/Rpts: 0.1507  (n=45,922)
+            13_Het: 0.1543  (n=91,600)
+         14_TssBiv: 0.7945  (n=506)
+         15_EnhBiv: 0.3486  (n=370)
+         16_ReprPC: 0.3774  (n=35,360)
+       17_ReprPCWk: 0.2259  (n=353,492)
+          18_Quies: 0.3117  (n=579,314)
+
+--- Step 1700 (1,523,200 bins processed) ---
+  Overall Accuracy:  0.2419
+  Balanced Accuracy: 0.2683
+  Per-class accuracy:
+            1_TssA: 0.6219  (n=4,985)
+         2_TssFlnk: 0.2082  (n=11,266)
+        3_TssFlnkU: 0.4279  (n=201)
+        4_TssFlnkD: 0.2260  (n=2,734)
+              5_Tx: 0.1089  (n=103,422)
+            6_TxWk: 0.1414  (n=191,063)
+           7_EnhG1: 0.0963  (n=7,497)
+           8_EnhG2: 0.0824  (n=170)
+           9_EnhA1: 0.1358  (n=1,487)
+          10_EnhA2: 0.1097  (n=1,267)
+          11_EnhWk: 0.3270  (n=51,085)
+       12_ZNF/Rpts: 0.1526  (n=46,515)
+            13_Het: 0.1537  (n=95,511)
+         14_TssBiv: 0.7865  (n=520)
+         15_EnhBiv: 0.3380  (n=426)
+         16_ReprPC: 0.3748  (n=36,900)
+       17_ReprPCWk: 0.2269  (n=376,627)
+          18_Quies: 0.3121  (n=591,524)
+
+--- Step 1750 (1,568,000 bins processed) ---
+  Overall Accuracy:  0.2427
+  Balanced Accuracy: 0.2672
+  Per-class accuracy:
+            1_TssA: 0.6212  (n=5,019)
+         2_TssFlnk: 0.2078  (n=11,427)
+        3_TssFlnkU: 0.4279  (n=201)
+        4_TssFlnkD: 0.2259  (n=2,736)
+              5_Tx: 0.1089  (n=104,021)
+            6_TxWk: 0.1412  (n=192,166)
+           7_EnhG1: 0.0961  (n=7,512)
+           8_EnhG2: 0.0824  (n=170)
+           9_EnhA1: 0.1358  (n=1,487)
+          10_EnhA2: 0.1094  (n=1,270)
+          11_EnhWk: 0.3281  (n=51,344)
+       12_ZNF/Rpts: 0.1528  (n=47,886)
+            13_Het: 0.1527  (n=99,544)
+         14_TssBiv: 0.7764  (n=550)
+         15_EnhBiv: 0.3294  (n=510)
+         16_ReprPC: 0.3719  (n=39,059)
+       17_ReprPCWk: 0.2288  (n=398,499)
+          18_Quies: 0.3128  (n=604,599)
+
+--- Step 1800 (1,612,800 bins processed) ---
+  Overall Accuracy:  0.2437
+  Balanced Accuracy: 0.2660
+  Per-class accuracy:
+            1_TssA: 0.6209  (n=5,030)
+         2_TssFlnk: 0.2072  (n=11,506)
+        3_TssFlnkU: 0.4279  (n=201)
+        4_TssFlnkD: 0.2258  (n=2,741)
+              5_Tx: 0.1088  (n=104,226)
+            6_TxWk: 0.1415  (n=193,001)
+           7_EnhG1: 0.0961  (n=7,512)
+           8_EnhG2: 0.0824  (n=170)
+           9_EnhA1: 0.1351  (n=1,495)
+          10_EnhA2: 0.1083  (n=1,284)
+          11_EnhWk: 0.3301  (n=51,783)
+       12_ZNF/Rpts: 0.1530  (n=48,930)
+            13_Het: 0.1519  (n=103,692)
+         14_TssBiv: 0.7615  (n=566)
+         15_EnhBiv: 0.3265  (n=536)
+         16_ReprPC: 0.3659  (n=41,088)
+       17_ReprPCWk: 0.2307  (n=418,686)
+          18_Quies: 0.3135  (n=620,353)
+
+--- Step 1850 (1,657,600 bins processed) ---
+  Overall Accuracy:  0.2440
+  Balanced Accuracy: 0.2651
+  Per-class accuracy:
+            1_TssA: 0.6218  (n=5,061)
+         2_TssFlnk: 0.2064  (n=11,684)
+        3_TssFlnkU: 0.4279  (n=201)
+        4_TssFlnkD: 0.2258  (n=2,741)
+              5_Tx: 0.1091  (n=104,951)
+            6_TxWk: 0.1417  (n=194,977)
+           7_EnhG1: 0.0961  (n=7,515)
+           8_EnhG2: 0.0824  (n=170)
+           9_EnhA1: 0.1351  (n=1,495)
+          10_EnhA2: 0.1079  (n=1,288)
+          11_EnhWk: 0.3319  (n=52,223)
+       12_ZNF/Rpts: 0.1524  (n=50,513)
+            13_Het: 0.1509  (n=108,246)
+         14_TssBiv: 0.7496  (n=607)
+         15_EnhBiv: 0.3264  (n=579)
+         16_ReprPC: 0.3615  (n=42,896)
+       17_ReprPCWk: 0.2312  (n=439,543)
+          18_Quies: 0.3143  (n=632,910)
+
+--- Step 1900 (1,702,400 bins processed) ---
+  Overall Accuracy:  0.2451
+  Balanced Accuracy: 0.2650
+  Per-class accuracy:
+            1_TssA: 0.6205  (n=5,102)
+         2_TssFlnk: 0.2060  (n=11,769)
+        3_TssFlnkU: 0.4279  (n=201)
+        4_TssFlnkD: 0.2253  (n=2,752)
+              5_Tx: 0.1093  (n=105,221)
+            6_TxWk: 0.1415  (n=196,313)
+           7_EnhG1: 0.0965  (n=7,583)
+           8_EnhG2: 0.0824  (n=170)
+           9_EnhA1: 0.1343  (n=1,511)
+          10_EnhA2: 0.1073  (n=1,295)
+          11_EnhWk: 0.3335  (n=52,932)
+       12_ZNF/Rpts: 0.1533  (n=51,116)
+            13_Het: 0.1498  (n=111,166)
+         14_TssBiv: 0.7444  (n=626)
+         15_EnhBiv: 0.3296  (n=622)
+         16_ReprPC: 0.3593  (n=44,704)
+       17_ReprPCWk: 0.2328  (n=462,527)
+          18_Quies: 0.3155  (n=646,790)
+
+============================================================
+FINAL EVALUATION RESULTS
+============================================================
+Total bins evaluated: 1,735,552
+Overall Accuracy:     0.2455
+Balanced Accuracy:    0.2634
+
+Per-class breakdown (sorted by accuracy):
+       14_TssBiv: 0.7204  (n=651)
+          1_TssA: 0.6221  (n=5,128)
+      3_TssFlnkU: 0.4279  (n=201)
+       16_ReprPC: 0.3582  (n=45,520)
+        11_EnhWk: 0.3346  (n=53,298)
+       15_EnhBiv: 0.3256  (n=645)
+        18_Quies: 0.3160  (n=660,159)
+     17_ReprPCWk: 0.2329  (n=473,597)
+      4_TssFlnkD: 0.2250  (n=2,756)
+       2_TssFlnk: 0.2058  (n=11,821)
+     12_ZNF/Rpts: 0.1531  (n=52,547)
+          13_Het: 0.1495  (n=115,116)
+          6_TxWk: 0.1416  (n=197,663)
+         9_EnhA1: 0.1344  (n=1,518)
+            5_Tx: 0.1095  (n=105,831)
+        10_EnhA2: 0.1069  (n=1,310)
+         7_EnhG1: 0.0963  (n=7,620)
+         8_EnhG2: 0.0819  (n=171)
+
+Metrics JSON saved to /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001/metrics.json
+Per-class metrics CSV saved to /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001/per_class_metrics.csv
+Confusion matrix CSV saved to /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001/confusion_matrix.csv
+  Confusion matrix saved to /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001/confusion_matrix.png
+
+Genentech Enformer evaluation finished successfully.

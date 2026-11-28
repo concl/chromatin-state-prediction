@@ -37,7 +37,10 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from templates.enformer_dataset import ShardedChromatinDataset
-from templates.genentech_model import GenentechEnformerForSequenceClassification
+from templates.genentech_model import (
+    GenentechEnformerForSequenceClassification,
+    save_checkpoint_loading_report,
+)
 from templates.metrics import compute_metrics, new_confusion, update_confusion
 
 
@@ -69,7 +72,14 @@ def run_smoke_test(
     assert report["pretrained_parameter_retained_pct"] > 99.0, "Weight retention below 99%"
     assert report["head_parameters"] == 18 * 3072 + 18, f"Head parameter count mismatch: {report['head_parameters']}"
     assert len(report["transferred_keys"]) == 123, f"Expected 123 backbone keys, got {len(report['transferred_keys'])}"
-    print("✓ Check 1-4 PASSED: Checkpoint loaded, 18-class head adapted, 99.9% backbone weights retained.")
+
+    # Verify report is JSON-serializable
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        report_file = Path(tmp_dir) / "checkpoint_loading_report.json"
+        save_checkpoint_loading_report(report, report_file)
+        assert report_file.exists() and report_file.stat().st_size > 0, "Failed to serialize loading report to JSON"
+
+    print("✓ Check 1-4 PASSED: Checkpoint loaded, 18-class head adapted, 99.9% backbone weights retained, report saved.")
 
     model.to(device)
 
@@ -137,7 +147,15 @@ def run_smoke_test(
     assert pw_grad.abs().sum() > 0.0, "Pointwise conv gradient is all zeros!"
 
     # Check gradients in transformer block
-    tf_grad = model.embedding.transformer_tower.blocks[0].ffn.fn.net[0].weight.grad
+    if hasattr(model.embedding.transformer_tower.blocks[0].ffn, "dense1"):
+        tf_grad = model.embedding.transformer_tower.blocks[0].ffn.dense1.linear.weight.grad
+    elif hasattr(model.embedding.transformer_tower.blocks[0].ffn, "fn"):
+        tf_grad = model.embedding.transformer_tower.blocks[0].ffn.fn.net[0].weight.grad
+    else:
+        # Fallback to any parameter gradient in the transformer block
+        tf_params_with_grad = [p.grad for p in model.embedding.transformer_tower.blocks[0].parameters() if p.grad is not None]
+        assert tf_params_with_grad, "No gradients found in transformer block!"
+        tf_grad = tf_params_with_grad[0]
     assert tf_grad is not None, "Transformer FFN layer has no gradient!"
     assert tf_grad.abs().sum() > 0.0, "Transformer FFN gradient is all zeros!"
 
@@ -156,6 +174,10 @@ def run_smoke_test(
     save_path = Path(tmp.name)
     tmp.close()
     try:
+        model.eval()
+        with torch.no_grad():
+            eval_logits = model(inputs)
+
         torch.save(model.state_dict(), save_path)
         assert save_path.exists() and save_path.stat().st_size > 0, "Saved checkpoint is empty!"
 
@@ -167,7 +189,7 @@ def run_smoke_test(
 
         with torch.no_grad():
             reloaded_logits = reloaded_model(inputs)
-            diff = (logits.detach() - reloaded_logits).abs().max().item()
+            diff = (eval_logits - reloaded_logits).abs().max().item()
             assert diff < 1e-5, f"Reloaded model outputs differ: max abs diff = {diff}"
     finally:
         if save_path.exists():
@@ -180,6 +202,8 @@ def run_smoke_test(
     # -------------------------------------------------------------------------
     print("\n[Check 12] Running small validation pass (3 batches)...")
     val_path = Path(val_data_dir).resolve() if val_data_dir else data_path
+    if not val_path.exists():
+        val_path = data_path
     val_dataset = ShardedChromatinDataset(val_path, shuffle=False)
     val_dataloader = DataLoader(val_dataset, batch_size=1)
 
@@ -231,10 +255,14 @@ def main():
     )
     args = parser.parse_args()
 
+    ckpt_path = args.ckpt_path
+    if ckpt_path is None and Path("/u/scratch/a/aparikh/enformer/models/model.ckpt").exists():
+        ckpt_path = "/u/scratch/a/aparikh/enformer/models/model.ckpt"
+
     success = run_smoke_test(
         data_dir=args.data_dir,
         val_data_dir=args.val_data_dir,
-        ckpt_path=args.ckpt_path,
+        ckpt_path=ckpt_path,
         device_str=args.device,
     )
     sys.exit(0 if success else 1)
