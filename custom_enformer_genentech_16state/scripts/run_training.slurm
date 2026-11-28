@@ -1,12 +1,12 @@
 #!/bin/bash
 #SBATCH --job-name=custom-enformer-16state
 #SBATCH --account=pi_ernst
-#SBATCH --qos=highp
 #SBATCH --time=24:00:00
 #SBATCH --mem=32G
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --gres=gpu:1
+#SBATCH --constraint=V100
 #SBATCH --output=custom_enformer_genentech_16state/logs/slurm_%j.out
 
 # =============================================================================
@@ -57,6 +57,9 @@ fi
 export CONDA_PREFIX="${ENV_PREFIX}"
 export CONDA_DEFAULT_ENV="luke"
 export PATH="${ENV_PREFIX}/bin:${PATH}"
+
+# Prevent CUDA memory fragmentation
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 echo "Python: $(which python) ($(python --version 2>&1))"
 echo "GPU status:"

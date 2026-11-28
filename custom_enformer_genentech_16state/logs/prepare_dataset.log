@@ -1,0 +1,12 @@
+==============================================================================
+Preparing Genentech 16-State Dataset Splits
+Dataset source : /u/home/a/aparikh/.cache/huggingface/hub/datasets--Genentech--human-chromhmm-fullstack-data/snapshots/36b70713716ce5344dd76dafd10efa544b776faf/data.csv
+Output dir     : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information
+==============================================================================
+Reading Genentech dataset from: /u/home/a/aparikh/.cache/huggingface/hub/datasets--Genentech--human-chromhmm-fullstack-data/snapshots/36b70713716ce5344dd76dafd10efa544b776faf/data.csv
+Total raw intervals: 5,809,104
+Saved train intervals: 2,230,362 -> /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/train_intervals.parquet
+Saved val intervals:   163,688 -> /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/val_intervals.parquet
+Saved test intervals:  185,550 -> /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/test_intervals.parquet
+Wrote dataset integrity report to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/metadata/genentech_16state_dataset_report.json and /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/dataset_report.json
+Dataset preparation complete.

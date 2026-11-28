@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-11-21 10:11:21",
+  "timestamp": "2026-11-27 18:13:16",
   "all_passed": true,
-  "device": "cpu",
+  "device": "cuda",
   "checks": {
     "check_1_state_mapping": {
       "passed": true,
@@ -49,7 +49,7 @@
     },
     "check_9_gradients": {
       "passed": true,
-      "loss": 2.947211742401123
+      "loss": 2.921875
     },
     "check_10_checkpoint_roundtrip": {
       "passed": true

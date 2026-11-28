@@ -1,0 +1,109 @@
+==============================================================================
+UCLA Custom Enformer on Genentech 16-State Full-Stack Chromatin Task
+Job ID   : 3114984
+Hostname : g5
+Start    : Thu Nov 26 19:33:09 PST 2026
+==============================================================================
+Python: /u/home/a/aparikh/.conda/envs/luke/bin/python (Python 3.10.18)
+GPU status:
+Thu Nov 26 19:33:10 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1080 Ti     On  |   00000000:AF:00.0 Off |                  N/A |
+| 20%   28C    P8              8W /  250W |       0MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+
+>>> STAGE 1: Mandatory Smoke Tests
+==============================================================================
+STARTING 12-STEP MANDATORY SMOKE TEST HARNESS
+Custom Enformer on Genentech 16-State Full-Stack Chromatin Task
+==============================================================================
+Using test device: cuda
+
+[✓ PASS] Check 1: 16-State Mapping & Alphabetical Ordering
+        16 classes, exact Genentech order verified: Acet, BivProm, DNase, EnhA...
+[✓ PASS] Check 2: Genentech Dataset File Access
+        Found data.csv at /u/home/a/aparikh/.cache/huggingface/hub/datasets--Genentech--human-chromhmm-fullstack-data/snapshots/36b70713716ce5344dd76dafd10efa544b776faf/data.csv
+[✓ PASS] Check 2b: Raw Schema & Class Name Validation
+        Columns: ['chrom', 'start', 'end', 'state', 'interval_idx', 'enformer_split', 'split'], Sample states all valid.
+[✓ PASS] Check 3: Reference Genome FASTA & Boundary Padding
+        chr22 loaded (50,818,468 bp), window=196,608 bp, boundary N-padding verified.
+[✓ PASS] Check 4: Vectorized DNA Encoding (IDs & One-Hot)
+        A=0, C=1, G=2, T=3, N=4 mapped accurately.
+[✓ PASS] Check 5: Genomic Coordinate & Central Output Bin Alignment
+        Bins 444:452 align exactly to interval [999488, 1000512].
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+[✓ PASS] Check 6: Custom Enformer Architecture & 16-Class Head
+        Total params: 251,270,460, Head: 3072 -> 16 Linear.
+[✓ PASS] Check 7: Genentech Published Baseline Checkpoint Loading
+        Loaded Genentech Lightning checkpoint from /u/home/a/aparikh/.cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model/snapshots/7140455027cf5f719986d800c0b1e25ed13c94c1/model.ckpt
+[✓ PASS] Check 8: Forward Pass Shapes for Both Models
+        Custom: binned [1, 896, 16], interval [1, 16]. Genentech: [1, 16].
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/custom_enformer_genentech_16state/scripts/smoke_test.py", line 289, in <module>
+    main()
+  File "/u/home/a/aparikh/enformer/custom_enformer_genentech_16state/scripts/smoke_test.py", line 203, in main
+    train_logits = model.predict_interval_logits(dummy_custom_in)
+  File "/u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/model.py", line 99, in predict_interval_logits
+    binned_logits = self.forward(input_ids)  # [B, 896, 16]
+  File "/u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/model.py", line 83, in forward
+    embeddings = self.enformer(input_ids, return_only_embeddings=True)  # [B, 896, 3072]
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 462, in forward
+    x = trunk_fn(x)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 153, in forward
+    return self.fn(x, **kwargs) + x
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 157, in forward
+    return torch.sigmoid(1.702 * x) * x
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 30.00 MiB. GPU 0 has a total capacity of 10.90 GiB of which 31.31 MiB is free. Including non-PyTorch memory, this process has 10.87 GiB memory in use. Of the allocated memory 10.54 GiB is allocated by PyTorch, and 167.44 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

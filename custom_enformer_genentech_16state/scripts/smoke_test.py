@@ -13,6 +13,9 @@ import sys
 import time
 from pathlib import Path
 
+# Reduce CUDA memory fragmentation
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 import numpy as np
 import pandas as pd
 import torch
@@ -195,17 +198,25 @@ def main():
              f"Custom: binned {list(custom_binned.shape)}, interval {list(custom_interval.shape)}. Genentech: {list(gen_out.shape)}.")
     results_report["check_8_forward_shapes"] = {"passed": passed}
 
+    # Free memory from Genentech baseline and activations before running Check 9
+    genentech_model.cpu()
+    del genentech_model, custom_binned, custom_interval, gen_out
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
     # -------------------------------------------------------------------------
     # Check 9: Class-Weighted Loss & Backward Gradient Propagation
     # -------------------------------------------------------------------------
     model.train()
-    model.zero_grad()
-    train_logits = model.predict_interval_logits(dummy_custom_in)
-    weights = torch.ones(16, device=device)
-    weights[0] = 2.0
-    criterion = nn.CrossEntropyLoss(weight=weights)
-    target = torch.tensor([0], device=device)
-    loss = criterion(train_logits, target)
+    model.zero_grad(set_to_none=True)
+    use_amp = (device.type == "cuda")
+    with torch.amp.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
+        train_logits = model.predict_interval_logits(dummy_custom_in)
+        weights = torch.ones(16, device=device)
+        weights[0] = 2.0
+        criterion = nn.CrossEntropyLoss(weight=weights)
+        target = torch.tensor([0], device=device)
+        loss = criterion(train_logits, target)
     loss.backward()
 
     head_grad = model.classifier.weight.grad is not None
@@ -214,6 +225,12 @@ def main():
     log_step("Check 9: Class-Weighted Loss & Backward Gradient Propagation", grad_nonzero,
              f"Loss: {loss.item():.4f}, Head weight grad norm: {head_grad_norm:.6f}.")
     results_report["check_9_gradients"] = {"passed": grad_nonzero, "loss": float(loss.item())}
+
+    # Clear gradients and cached training activations
+    model.zero_grad(set_to_none=True)
+    del train_logits, loss
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     # -------------------------------------------------------------------------
     # Check 10: Checkpoint Save and Reload Round-Trip
@@ -230,9 +247,19 @@ def main():
     logits_match = torch.allclose(orig_logits, reloaded_logits, atol=1e-5)
     if test_ckpt_path.exists():
         test_ckpt_path.unlink()
+    reloaded_model.cpu()
+    del reloaded_model, orig_logits, reloaded_logits
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     log_step("Check 10: Checkpoint Save & Reload Round-Trip", logits_match,
              f"Logits after reload match within 1e-5.")
     results_report["check_10_checkpoint_roundtrip"] = {"passed": logits_match}
+
+    # Clean up model from GPU memory for remaining non-GPU checks
+    model.cpu()
+    del model, dummy_custom_in, dummy_gen_in
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     # -------------------------------------------------------------------------
     # Check 11: Metric Arithmetic & Report Formatting

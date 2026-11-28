@@ -1,0 +1,37 @@
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+TRAINING UCLA CUSTOM ENFORMER ON GENENTECH 16-STATE FULL-STACK TASK
+==============================================================================
+  Train intervals   : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/train_intervals.parquet
+  Val intervals     : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/val_intervals.parquet
+  Genome directory  : /u/home/a/aparikh/enformer/sample/human_genome
+  Epochs            : 3
+  Micro-batch size  : 1
+  Grad accumulation : 10
+  Effective batch   : 10
+  Learning rate     : 5e-05
+  Warmup steps      : 100
+  Mixed precision   : fp16
+  Checkpoint dir    : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints
+==============================================================================
+
+Class weights (computed from train split):
+  Acet       (idx  0): 0.2816
+  BivProm    (idx  1): 1.5185
+  DNase      (idx  2): 3.5294
+  EnhA       (idx  3): 0.2846
+  EnhWk      (idx  4): 0.2836
+  GapArtf    (idx  5): 1.3482
+  HET        (idx  6): 0.3012
+  PromF      (idx  7): 0.8295
+  Quies      (idx  8): 0.2854
+  ReprPC     (idx  9): 0.2897
+  TSS        (idx 10): 3.0385
+  Tx         (idx 11): 0.2864
+  TxEnh      (idx 12): 0.3815
+  TxEx       (idx 13): 0.6076
+  TxWk       (idx 14): 0.2848
+  znf        (idx 15): 2.4496
+
+--- Epoch 1/3 ---
