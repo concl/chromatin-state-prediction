@@ -1,0 +1,105 @@
+python /u/home/a/aparikh/enformer/automated_pipeline/build_stratified_sample.py --train_shards_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards_stratified --tag IHECRE00000011 --target_window_budget 10000 --rarity_quantile 0.25 --rare_coverage_floor 0.95 --seed 42
+==============================================================================
+build_stratified_sample.py configuration
+==============================================================================
+  tag                   : IHECRE00000011
+  train_shards_dir      : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards
+  output_dir            : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards_stratified
+  target_window_budget  : 10000
+  rarity_metric         : window_frac
+  rarity_quantile       : 0.25
+  rarity_max_frac       : None
+  rarity_presence_ceiling: 0.5
+  rare_coverage_floor   : 0.95
+  common_ratio          : (budget-driven)
+  strict_budget         : False
+  seed                  : 42
+  index_cache           : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards_stratified/window_index.npz
+  audit_json            : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards_stratified/stratification_audit.json
+  dry_run               : False
+==============================================================================
+
+Indexing training windows under /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards ...
+  indexed train_chr1.parquet: 3239 windows
+  indexed train_chr10.parquet: 1894 windows
+  indexed train_chr11.parquet: 1511 windows
+  indexed train_chr12.parquet: 1904 windows
+  indexed train_chr13.parquet: 1179 windows
+  indexed train_chr15.parquet: 1065 windows
+  indexed train_chr16.parquet: 1056 windows
+  indexed train_chr17.parquet: 1093 windows
+  indexed train_chr18.parquet: 982 windows
+  indexed train_chr19.parquet: 308 windows
+  indexed train_chr2.parquet: 2586 windows
+  indexed train_chr20.parquet: 366 windows
+  indexed train_chr21.parquet: 480 windows
+  indexed train_chr22.parquet: 441 windows
+  indexed train_chr3.parquet: 2609 windows
+  indexed train_chr4.parquet: 2803 windows
+  indexed train_chr5.parquet: 2531 windows
+  indexed train_chr6.parquet: 2195 windows
+  indexed train_chr7.parquet: 2065 windows
+  indexed train_chr8.parquet: 2068 windows
+  indexed train_chr9.parquet: 1637 windows
+Indexed 34,012 windows in 1.4s -> /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards_stratified/window_index.npz
+
+==============================================================================
+STRATIFICATION AUDIT
+==============================================================================
+Windows before : 34,012
+Windows after  : 10,000  (29.4% of train)
+Rare classes   : 3_TssFlnkU, 7_EnhG1, 8_EnhG2, 15_EnhBiv
+Rarity rule    : window_frac, bottom quantile 0.25
+Coverage floor : 0.95
+Budget         : 10,000 windows (binding constraint: target_window_budget)
+Seed           : 42
+
+         class  win before  win after  coverage  bin% before  bin% after
+------------------------------------------------------------------------
+        1_TssA       9,927      5,228    0.527        0.6130%     1.3905%
+     2_TssFlnk      13,105      5,706    0.435        0.3985%     0.6715%
+    3_TssFlnkU       3,407      3,266    0.959 *      0.0468%     0.1578%
+    4_TssFlnkD       3,875      2,412    0.622        0.0444%     0.1095%
+          5_Tx       9,012      4,760    0.528        3.1514%     6.7461%
+        6_TxWk      13,983      6,231    0.446        9.8623%    16.4322%
+       7_EnhG1       2,855      2,740    0.960 *      0.1264%     0.4285%
+       8_EnhG2         915        907    0.991 *      0.0284%     0.0960%
+       9_EnhA1       5,017      3,302    0.658        0.1873%     0.5070%
+      10_EnhA2      12,342      5,643    0.457        1.4878%     2.9417%
+      11_EnhWk      10,082      4,832    0.479        0.3015%     0.6474%
+   12_ZNF/Rpts       6,372      2,166    0.340        0.3047%     0.3466%
+        13_Het       8,054      2,344    0.291        0.4856%     0.4459%
+     14_TssBiv       4,649      1,951    0.420        0.1804%     0.2952%
+     15_EnhBiv         873        839    0.961 *      0.0085%     0.0284%
+     16_ReprPC       4,999      1,980    0.396        0.3117%     0.4906%
+   17_ReprPCWk       9,841      3,308    0.336        4.7487%     5.2968%
+      18_Quies      33,472      9,651    0.288       77.7124%    62.9682%
+------------------------------------------------------------------------
+  * = rare class (coverage floor applies)
+==============================================================================
+
+Writing stratified shards to /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards_stratified ...
+  wrote train_chr1.parquet: 1,068 windows
+  wrote train_chr10.parquet: 548 windows
+  wrote train_chr11.parquet: 484 windows
+  wrote train_chr12.parquet: 553 windows
+  wrote train_chr13.parquet: 269 windows
+  wrote train_chr15.parquet: 377 windows
+  wrote train_chr16.parquet: 418 windows
+  wrote train_chr17.parquet: 540 windows
+  wrote train_chr18.parquet: 228 windows
+  wrote train_chr19.parquet: 243 windows
+  wrote train_chr2.parquet: 677 windows
+  wrote train_chr20.parquet: 100 windows
+  wrote train_chr21.parquet: 147 windows
+  wrote train_chr22.parquet: 211 windows
+  wrote train_chr3.parquet: 706 windows
+  wrote train_chr4.parquet: 658 windows
+  wrote train_chr5.parquet: 612 windows
+  wrote train_chr6.parquet: 596 windows
+  wrote train_chr7.parquet: 534 windows
+  wrote train_chr8.parquet: 498 windows
+  wrote train_chr9.parquet: 533 windows
+
+Audit written to /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards_stratified/stratification_audit.json
+Verified: 10,000 rows written across 21 shard(s), matching the audit.

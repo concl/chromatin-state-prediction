@@ -1,0 +1,100 @@
+==============================================================================
+finetune_enformer.py configuration
+==============================================================================
+  train data_dir                : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified
+  val_data_dir                  : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/valid_shards
+  epochs                        : 3
+  batch_size                    : 1
+  gradient_accumulation_steps   : 10
+  windows per optimizer step    : 10
+  max_steps_per_epoch           : (uncapped)
+  shuffle_shards                : True
+  shuffle_buffer_size           : 2000
+  seed                          : 42
+  lr                            : 5e-05
+  warmup_steps                  : 100
+  mixed_precision               : bf16
+  deterministic                 : False
+  num_workers                   : 4
+  prefetch_factor               : 4
+  select_by                     : balanced_acc
+  val_max_windows               : (full split)
+  weight_source                 : raw
+  class weights computed from   : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards
+  output_dir (final epoch)      : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final.pt
+  best_model_path               : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final_best.pt
+  checkpoint_dir                : /u/scratch/a/aparikh/enformer/playground/checkpoints_IHECRE00000013
+  num_processes                 : 1
+==============================================================================
+
+Starting distributed training using '/u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified'...
+Computing class weights from dataset...
+Class weights (raw, from /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards): tensor([2.9496e-01, 1.7091e-01, 8.3161e+00, 5.9867e-01, 1.4012e-02, 8.0234e-03,
+        1.1751e-01, 5.7519e+00, 5.7370e-01, 7.6157e-01, 1.9263e-02, 2.0880e-01,
+        2.2935e-02, 7.0371e-01, 3.7302e-01, 5.4069e-02, 9.5770e-03, 1.2591e-03],
+       device='cuda:0')
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/playground/finetune_enformer.py", line 486, in <module>
+    main()
+  File "/u/home/a/aparikh/enformer/playground/finetune_enformer.py", line 469, in main
+    summary = trainer.train(train_dataloader, val_dataloader, epochs=args.epochs)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 206, in train
+    self._train_one_epoch(train_dataloader, epoch)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 392, in _train_one_epoch
+    outputs = self.model(inputs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/utils/operations.py", line 943, in forward
+    return model_forward(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/utils/operations.py", line 931, in __call__
+    return convert_to_fp32(self.model_forward(*args, **kwargs))
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+    return func(*args, **kwargs)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 67, in forward
+    embeddings = self.enformer(input_ids, return_only_embeddings=True)  # [B, 896, 3072]
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 462, in forward
+    x = trunk_fn(x)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 153, in forward
+    return self.fn(x, **kwargs) + x
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 289, in forward
+    attn = logits.softmax(dim = -1)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 72.00 MiB. GPU 0 has a total capacity of 10.90 GiB of which 71.31 MiB is free. Including non-PyTorch memory, this process has 10.83 GiB memory in use. Of the allocated memory 10.61 GiB is allocated by PyTorch, and 52.87 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[direct-log] process exiting at 2026-11-16 21:34:25
