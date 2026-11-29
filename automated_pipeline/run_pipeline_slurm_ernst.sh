@@ -3,7 +3,7 @@
 #SBATCH --account=pi_ernst
 #SBATCH --qos=highp
 #SBATCH --time=40:00:00
-#SBATCH --mem=32G
+#SBATCH --mem=64G
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --gres=gpu:1
@@ -91,7 +91,7 @@
 #   SELECT_BY=balanced_acc       Best-checkpoint metric
 #   VAL_MAX_WINDOWS=0            Cap per-epoch validation windows (0 = full)
 #   NUM_PROCESSES=1              accelerate processes (1 = direct python)
-#   MIXED_PRECISION=bf16         Mixed-precision mode
+#   MIXED_PRECISION=fp16         Mixed-precision mode (fp16 on GTX1080Ti / V100)
 #
 # -----------------------------------------------------------------------
 # Standalone / resume flags (see incident postmortem for job 14611737: Stage
@@ -419,10 +419,9 @@ esac
 
 # Accelerate launch settings (single-GPU default, matching finetune_jd.sh;
 # override via env vars for multi-GPU without editing this file).
-# MIXED_PRECISION defaults to bf16 to match finetune_enformer.py's own default
-# now that it runs through Accelerator(mixed_precision=...).
+# MIXED_PRECISION defaults to fp16 for Pascal/Volta hardware support (GTX1080Ti / V100).
 NUM_PROCESSES="${NUM_PROCESSES:-1}"
-MIXED_PRECISION="${MIXED_PRECISION:-bf16}"
+MIXED_PRECISION="${MIXED_PRECISION:-fp16}"
 
 # -----------------------------------------------------------------------
 # Unconditional run configuration header.

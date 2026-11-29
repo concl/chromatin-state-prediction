@@ -1,0 +1,308 @@
+Job 3110118 started on: g5
+Start time: Thu Nov 26 19:24:05 PST 2026
+Python location: /u/home/a/aparikh/.conda/envs/luke/bin/python
+Python 3.10.18
+Checking GPU
+Thu Nov 26 19:24:05 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1080 Ti     On  |   00000000:AF:00.0 Off |                  N/A |
+| 20%   20C    P8              8W /  250W |       0MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA GeForce GTX 1080 Ti     On  |   00000000:D8:00.0 Off |                  N/A |
+| 20%   21C    P8              8W /  250W |       0MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+ Storage configuration
+==============================================================================
+  ENFORMER_DIR    : /u/home/a/aparikh/enformer
+  PLAYGROUND_DIR  : /u/home/a/aparikh/enformer/playground
+  SAMPLE_DIR      : /u/home/a/aparikh/enformer/sample
+  EXPERIMENTS_DIR : /u/home/a/aparikh/enformer/experiments
+  SCRATCH_ROOT    : /u/scratch/a/aparikh/enformer
+  scratch free    : 531T avail (42% used)
+  home quota      : 20988M used of 57221M
+  symlinked out   : 22 item(s) -> scratch
+==============================================================================
+
+
+==============================================================================
+ RUN CONFIGURATION
+==============================================================================
+ training mode             : stratified
+ from stage                : 1
+ tag filter                : (none: batch mode)
+ cell types this run (N)   : 2
+ epochs                    : 3
+ batch_size                : 1
+ windows per opt. step     : 10
+ learning rate             : 5e-5
+ seed                      : 42
+ train flags               : --shuffle_shards
+ select_by                 : balanced_acc
+ weight_source             : raw
+ val_max_windows           : (full split)
+ target_window_budget      : 10000
+ rarity_quantile           : 0.25
+ rare_coverage_floor       : 0.95
+ num_processes             : 1
+ mixed_precision           : bf16
+ state file                : /u/home/a/aparikh/enformer/automated_pipeline/processed_cells.txt
+==============================================================================
+
+>>> [1/2] Starting cell type IHECRE00000013 <<<
+==============================================================
+ BED file : /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000013.3_18_ChromHMM.bed.gz
+ Tag      : IHECRE00000013
+ Shards   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013
+ Train on : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified
+ Epochs   : 3  Batch size: 1  LR: 5e-5  Seed: 42
+ Mode     : stratified (train flags: --shuffle_shards)
+ Select by: balanced_acc   Weight source: raw
+ From stage: 1
+==============================================================
+
+### Stage 1/5: Generating no-leakage shards (IHECRE00000013) ###
+python /u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py --annotation_bed_file /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000013.3_18_ChromHMM.bed.gz --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013 --index_bed /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Loading interval index from /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed ...
+  38161 intervals, window=196,608 bp, bins=1536 × 128 bp, splits=['train', 'valid', 'test']
+Loading annotation track: /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000013.3_18_ChromHMM.bed.gz ...
+  ✓ chr1: 3259 intervals written
+  ✓ chr10: 1906 intervals written
+  ✓ chr11: 1739 intervals written
+  ✓ chr12: 1928 intervals written
+  ✓ chr13: 1324 intervals written
+  ✓ chr14: 753 intervals written
+  ✓ chr15: 1106 intervals written
+  ✓ chr16: 1062 intervals written
+  ✓ chr17: 1098 intervals written
+  ✓ chr18: 1052 intervals written
+  ✓ chr19: 577 intervals written
+  ✓ chr2: 3101 intervals written
+  ✓ chr20: 669 intervals written
+  ✓ chr21: 480 intervals written
+  ✓ chr22: 467 intervals written
+  ✓ chr3: 2797 intervals written
+  ✓ chr4: 2804 intervals written
+  ✓ chr5: 2581 intervals written
+  ✓ chr6: 2380 intervals written
+  ✓ chr7: 2141 intervals written
+  ✓ chr8: 2090 intervals written
+  ✓ chr9: 1637 intervals written
+  ✓ chrX: 1210 intervals written
+Done.
+train: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards
+valid: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/valid_shards
+test: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/test_shards
+
+### Stage 1b/5: Building stratified training sample (IHECRE00000013) ###
+python /u/home/a/aparikh/enformer/automated_pipeline/build_stratified_sample.py --train_shards_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified --tag IHECRE00000013 --target_window_budget 10000 --rarity_quantile 0.25 --rare_coverage_floor 0.95 --seed 42
+==============================================================================
+build_stratified_sample.py configuration
+==============================================================================
+  tag                   : IHECRE00000013
+  train_shards_dir      : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards
+  output_dir            : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified
+  target_window_budget  : 10000
+  rarity_metric         : window_frac
+  rarity_quantile       : 0.25
+  rarity_max_frac       : None
+  rarity_presence_ceiling: 0.5
+  rare_coverage_floor   : 0.95
+  common_ratio          : (budget-driven)
+  strict_budget         : False
+  seed                  : 42
+  index_cache           : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified/window_index.npz
+  audit_json            : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified/stratification_audit.json
+  dry_run               : False
+==============================================================================
+
+Reusing cached window index: /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified/window_index.npz
+
+==============================================================================
+STRATIFICATION AUDIT
+==============================================================================
+Windows before : 34,012
+Windows after  : 10,000  (29.4% of train)
+Rare classes   : 3_TssFlnkU, 8_EnhG2, 9_EnhA1, 10_EnhA2
+Rarity rule    : window_frac, bottom quantile 0.25
+Coverage floor : 0.95
+Budget         : 10,000 windows (binding constraint: target_window_budget)
+Seed           : 42
+
+         class  win before  win after  coverage  bin% before  bin% after
+------------------------------------------------------------------------
+        1_TssA       7,673      3,990    0.520        0.2767%     0.5784%
+     2_TssFlnk      10,887      4,746    0.436        0.4747%     0.8025%
+    3_TssFlnkU       1,156      1,110    0.960 *      0.0098%     0.0329%
+    4_TssFlnkD       8,031      3,941    0.491        0.1354%     0.2748%
+          5_Tx      10,652      4,756    0.446        5.7647%     8.8185%
+        6_TxWk      16,833      6,944    0.413       10.0730%    14.7974%
+       7_EnhG1       6,020      3,437    0.571        0.6884%     1.7753%
+       8_EnhG2         509        489    0.961 *      0.0140%     0.0466%
+       9_EnhA1       4,381      4,202    0.959 *      0.1412%     0.4757%
+      10_EnhA2       4,408      4,220    0.957 *      0.1064%     0.3598%
+      11_EnhWk      19,753      7,453    0.377        4.2011%     8.1552%
+   12_ZNF/Rpts       9,615      3,024    0.315        0.3859%     0.4111%
+        13_Het      17,190      4,371    0.254        3.5208%     2.5331%
+     14_TssBiv       4,462      1,409    0.316        0.1146%     0.1240%
+     15_EnhBiv       6,263      2,009    0.321        0.2155%     0.2527%
+     16_ReprPC       9,338      2,807    0.301        1.4873%     1.3820%
+   17_ReprPCWk      14,165      4,433    0.313        8.4446%     8.0322%
+      18_Quies      32,269      9,179    0.284       63.9461%    51.1477%
+------------------------------------------------------------------------
+  * = rare class (coverage floor applies)
+==============================================================================
+
+Writing stratified shards to /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified ...
+  wrote train_chr1.parquet: 1,047 windows
+  wrote train_chr10.parquet: 559 windows
+  wrote train_chr11.parquet: 466 windows
+  wrote train_chr12.parquet: 565 windows
+  wrote train_chr13.parquet: 292 windows
+  wrote train_chr15.parquet: 359 windows
+  wrote train_chr16.parquet: 406 windows
+  wrote train_chr17.parquet: 457 windows
+  wrote train_chr18.parquet: 264 windows
+  wrote train_chr19.parquet: 183 windows
+  wrote train_chr2.parquet: 688 windows
+  wrote train_chr20.parquet: 106 windows
+  wrote train_chr21.parquet: 163 windows
+  wrote train_chr22.parquet: 161 windows
+  wrote train_chr3.parquet: 732 windows
+  wrote train_chr4.parquet: 673 windows
+  wrote train_chr5.parquet: 632 windows
+  wrote train_chr6.parquet: 618 windows
+  wrote train_chr7.parquet: 579 windows
+  wrote train_chr8.parquet: 571 windows
+  wrote train_chr9.parquet: 479 windows
+
+Audit written to /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified/stratification_audit.json
+Verified: 10,000 rows written across 21 shard(s), matching the audit.
+
+### Stage 2/5: Fine-tuning (IHECRE00000013) ###
+python playground/finetune_enformer.py --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified --val_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/valid_shards --batch_size 1 --epochs 3 --lr 5e-5 --seed 42 --select_by balanced_acc --best_model_path /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final_best.pt --weight_source raw --raw_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards --val_max_windows 0 --output_dir /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final.pt --checkpoint_dir /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000013 --log_file /u/home/a/aparikh/enformer/experiments/enformer_IHECRE00000013/train_20261126_192407.direct.log --mixed_precision bf16 --shuffle_shards
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+finetune_enformer.py configuration
+==============================================================================
+  train data_dir                : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified
+  val_data_dir                  : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/valid_shards
+  epochs                        : 3
+  batch_size                    : 1
+  gradient_accumulation_steps   : 10
+  windows per optimizer step    : 10
+  max_steps_per_epoch           : (uncapped)
+  shuffle_shards                : True
+  shuffle_buffer_size           : 2000
+  seed                          : 42
+  lr                            : 5e-05
+  warmup_steps                  : 100
+  mixed_precision               : bf16
+  deterministic                 : False
+  num_workers                   : 4
+  prefetch_factor               : 4
+  select_by                     : balanced_acc
+  val_max_windows               : (full split)
+  weight_source                 : raw
+  class weights computed from   : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards
+  output_dir (final epoch)      : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final.pt
+  best_model_path               : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final_best.pt
+  checkpoint_dir                : /u/scratch/a/aparikh/enformer/playground/checkpoints_IHECRE00000013
+  num_processes                 : 1
+==============================================================================
+
+Starting distributed training using '/u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified'...
+Computing class weights from dataset...
+Class weights (raw, from /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards): tensor([2.9496e-01, 1.7091e-01, 8.3161e+00, 5.9867e-01, 1.4012e-02, 8.0234e-03,
+        1.1751e-01, 5.7519e+00, 5.7370e-01, 7.6157e-01, 1.9263e-02, 2.0880e-01,
+        2.2935e-02, 7.0371e-01, 3.7302e-01, 5.4069e-02, 9.5770e-03, 1.2591e-03],
+       device='cuda:0')
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/playground/finetune_enformer.py", line 486, in <module>
+    main()
+  File "/u/home/a/aparikh/enformer/playground/finetune_enformer.py", line 469, in main
+    summary = trainer.train(train_dataloader, val_dataloader, epochs=args.epochs)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 206, in train
+    self._train_one_epoch(train_dataloader, epoch)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 392, in _train_one_epoch
+    outputs = self.model(inputs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/utils/operations.py", line 943, in forward
+    return model_forward(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/utils/operations.py", line 931, in __call__
+    return convert_to_fp32(self.model_forward(*args, **kwargs))
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+    return func(*args, **kwargs)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 67, in forward
+    embeddings = self.enformer(input_ids, return_only_embeddings=True)  # [B, 896, 3072]
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 462, in forward
+    x = trunk_fn(x)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 153, in forward
+    return self.fn(x, **kwargs) + x
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 289, in forward
+    attn = logits.softmax(dim = -1)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 72.00 MiB. GPU 0 has a total capacity of 10.90 GiB of which 71.31 MiB is free. Including non-PyTorch memory, this process has 10.83 GiB memory in use. Of the allocated memory 10.61 GiB is allocated by PyTorch, and 52.87 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Stage 2 process exit code: 1 (at Thu Nov 26 19:31:59 PST 2026)
+ERROR: fine-tuning failed for IHECRE00000013 (exit 1, no fresh /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final.pt or /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final_best.pt produced). Diagnostics: /u/home/a/aparikh/enformer/experiments/enformer_IHECRE00000013/train_20261126_192407.direct.log
+
+ERROR: pipeline failed on cell type IHECRE00000013 (BED: /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000013.3_18_ChromHMM.bed.gz).
+IHECRE00000013 was NOT marked as processed -- it will be retried on the next invocation.
+0 cell type(s) fully completed and recorded this run before the failure.

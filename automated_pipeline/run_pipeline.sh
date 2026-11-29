@@ -397,10 +397,9 @@ esac
 
 # Accelerate launch settings (single-GPU default, matching finetune_jd.sh;
 # override via env vars for multi-GPU without editing this file).
-# MIXED_PRECISION defaults to bf16 to match finetune_enformer.py's own default
-# now that it runs through Accelerator(mixed_precision=...).
+# MIXED_PRECISION defaults to fp16 for Pascal/Volta hardware support (GTX1080Ti / V100).
 NUM_PROCESSES="${NUM_PROCESSES:-1}"
-MIXED_PRECISION="${MIXED_PRECISION:-bf16}"
+MIXED_PRECISION="${MIXED_PRECISION:-fp16}"
 
 # -----------------------------------------------------------------------
 # Unconditional run configuration header.
