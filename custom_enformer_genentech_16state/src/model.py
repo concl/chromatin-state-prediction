@@ -35,6 +35,7 @@ class CustomEnformer16State(nn.Module):
         self,
         num_classes: int = 16,
         pretrained_backbone: str = "EleutherAI/enformer-official-rough",
+        use_checkpointing: bool = True,
     ):
         super().__init__()
         self.num_classes = num_classes
@@ -47,6 +48,8 @@ class CustomEnformer16State(nn.Module):
             Enformer.all_tied_weights_keys = property(lambda self: {})
 
         self.enformer = Enformer.from_pretrained(pretrained_backbone)
+        if hasattr(self.enformer, "use_checkpointing"):
+            self.enformer.use_checkpointing = use_checkpointing
         self.classifier = nn.Linear(3072, num_classes)
 
         # Coordinate alignment constants
