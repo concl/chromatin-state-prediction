@@ -1,0 +1,7 @@
+metric,custom_enformer,genentech_enformer,difference_genentech_minus_custom
+Overall Accuracy,0.5471,0.2533,-0.2938
+Balanced Accuracy,0.4292,0.2691,-0.1601
+Macro Recall,N/A,0.2691,N/A
+Macro F1,N/A,0.1372,N/A
+Weighted F1,N/A,0.3115,N/A
+Total Evaluated Bins,1735552,1735552,N/A

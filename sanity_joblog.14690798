@@ -1,0 +1,40 @@
+Host: n6661  Start: Sun Sep  6 15:36:43 PDT 2026
+
+[ RUN  ] stratified audit matches disk
+  audit matches disk: 60 windows, rare classes ['7_EnhG1', '12_ZNF/Rpts', '14_TssBiv', '15_EnhBiv'], coverage {'7_EnhG1': 1.0, '12_ZNF/Rpts': 1.0, '14_TssBiv': 1.0, '15_EnhBiv': 1.0}
+[  OK  ] stratified audit matches disk
+
+[ RUN  ] stratification reproducibility
+  stratification reproducible under a fixed seed, varies across seeds
+[  OK  ] stratification reproducibility
+
+[ RUN  ] metrics arithmetic
+  metrics: vectorized confusion == naive loop; absent classes excluded
+[  OK  ] metrics arithmetic
+
+[ RUN  ] per-epoch / per-seed shuffling
+  dataset order varies per epoch and per seed, reproducible for a fixed (seed, epoch)
+[  OK  ] per-epoch / per-seed shuffling
+
+[ RUN  ] DataLoader epoch shuffling
+  DataLoader reshuffles per epoch without persistent workers (and demonstrably does not with them)
+[  OK  ] DataLoader epoch shuffling
+
+[ RUN  ] multitask gradient routing
+  trunk gets gradient every step; only the routed head's params move
+[  OK  ] multitask gradient routing
+
+[ RUN  ] multitask head routing order
+  mixed-batch rows are routed to their own head and kept in input order
+[  OK  ] multitask head routing order
+
+[ RUN  ] multitask checkpoint shape
+  split checkpoint: trunk + 2 small heads; monolithic export keys match
+[  OK  ] multitask checkpoint shape
+
+[ RUN  ] multitask stream interleaving
+  multitask stream interleaves (47 cell-type switches / 120 windows) and reshuffles per epoch
+[  OK  ] multitask stream interleaving
+
+9 passed, 0 failed, 0 skipped
+Exit: 0  End: Sun Sep  6 15:37:02 PDT 2026

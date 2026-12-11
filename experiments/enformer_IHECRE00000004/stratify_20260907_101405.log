@@ -1,0 +1,84 @@
+python /u/home/a/aparikh/enformer/automated_pipeline/build_stratified_sample.py --train_shards_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified --tag IHECRE00000004 --target_window_budget 200 --rarity_quantile 0.25 --rare_coverage_floor 0.95 --seed 42
+==============================================================================
+build_stratified_sample.py configuration
+==============================================================================
+  tag                   : IHECRE00000004
+  train_shards_dir      : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards
+  output_dir            : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified
+  target_window_budget  : 200
+  rarity_metric         : window_frac
+  rarity_quantile       : 0.25
+  rarity_max_frac       : None
+  rarity_presence_ceiling: 0.5
+  rare_coverage_floor   : 0.95
+  common_ratio          : (budget-driven)
+  strict_budget         : False
+  seed                  : 42
+  index_cache           : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/window_index.npz
+  audit_json            : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/stratification_audit.json
+  dry_run               : False
+==============================================================================
+
+Reusing cached window index: /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/window_index.npz
+WARNING: rare-class core is 8,483 windows, which exceeds --target_window_budget 200. Coverage floor 0.95 is being honoured over the budget; no common-only windows will be added. Lower --rarity_quantile, lower --rare_coverage_floor, or raise the budget to get a stratified (rather than rare-only) sample.
+
+==============================================================================
+STRATIFICATION AUDIT
+==============================================================================
+Windows before : 34,012
+Windows after  : 8,483  (24.9% of train)
+Rare classes   : 7_EnhG1, 8_EnhG2, 9_EnhA1, 15_EnhBiv
+Rarity rule    : window_frac, bottom quantile 0.25
+Coverage floor : 0.95
+Budget         : 200 windows (binding constraint: rare_coverage_floor)
+Seed           : 42
+
+         class  win before  win after  coverage  bin% before  bin% after
+------------------------------------------------------------------------
+        1_TssA       7,735      4,510    0.583        0.3008%     0.8384%
+     2_TssFlnk      10,104      5,103    0.505        0.3017%     0.6702%
+    3_TssFlnkU       5,437      3,810    0.701        0.1341%     0.4728%
+    4_TssFlnkD       8,084      4,797    0.593        0.2148%     0.6657%
+          5_Tx       6,907      4,015    0.581        1.7644%     4.9634%
+        6_TxWk      12,736      6,276    0.493        9.5762%    19.5393%
+       7_EnhG1       2,801      2,661    0.950 *      0.1923%     0.7684%
+       8_EnhG2         675        674    0.999 *      0.0283%     0.1134%
+       9_EnhA1       4,347      4,130    0.950 *      0.1805%     0.7200%
+      10_EnhA2       5,032      3,271    0.650        0.1195%     0.3653%
+      11_EnhWk      12,652      6,372    0.504        1.3429%     4.1193%
+   12_ZNF/Rpts       6,831      1,721    0.252        0.2769%     0.3092%
+        13_Het      18,852      2,811    0.149        6.5368%     1.4445%
+     14_TssBiv       7,406      4,732    0.639        0.3761%     1.1374%
+     15_EnhBiv       5,000      4,750    0.950 *      0.0996%     0.3961%
+     16_ReprPC       9,808      5,184    0.529        1.4006%     3.9578%
+   17_ReprPCWk      13,457      5,869    0.436        7.5670%    15.0294%
+      18_Quies      33,207      7,887    0.238       69.5876%    44.4893%
+------------------------------------------------------------------------
+  * = rare class (coverage floor applies)
+==============================================================================
+
+Writing stratified shards to /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified ...
+  wrote train_chr1.parquet: 1,028 windows
+  wrote train_chr10.parquet: 481 windows
+  wrote train_chr11.parquet: 454 windows
+  wrote train_chr12.parquet: 494 windows
+  wrote train_chr13.parquet: 191 windows
+  wrote train_chr15.parquet: 363 windows
+  wrote train_chr16.parquet: 390 windows
+  wrote train_chr17.parquet: 542 windows
+  wrote train_chr18.parquet: 172 windows
+  wrote train_chr19.parquet: 243 windows
+  wrote train_chr2.parquet: 567 windows
+  wrote train_chr20.parquet: 87 windows
+  wrote train_chr21.parquet: 102 windows
+  wrote train_chr22.parquet: 218 windows
+  wrote train_chr3.parquet: 497 windows
+  wrote train_chr4.parquet: 374 windows
+  wrote train_chr5.parquet: 486 windows
+  wrote train_chr6.parquet: 519 windows
+  wrote train_chr7.parquet: 442 windows
+  wrote train_chr8.parquet: 391 windows
+  wrote train_chr9.parquet: 442 windows
+
+Audit written to /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/stratification_audit.json
+Verified: 8,483 rows written across 21 shard(s), matching the audit.

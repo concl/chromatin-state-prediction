@@ -1,0 +1,190 @@
+{
+  "overall_acc": 0.25329578139980824,
+  "balanced_acc": 0.2690852372906005,
+  "macro_recall": 0.2690852372906005,
+  "macro_f1": 0.13722201549984955,
+  "weighted_f1": 0.3114708027575485,
+  "total_bins": 1735552,
+  "per_class": [
+    {
+      "class_idx": 0,
+      "state_name": "1_TssA",
+      "support": 12236,
+      "predicted_count": 8846,
+      "accuracy": 0.4722948676037921,
+      "recall": 0.4722948676037921,
+      "precision": 0.6532896224282161,
+      "f1_score": 0.5482402049141447
+    },
+    {
+      "class_idx": 1,
+      "state_name": "2_TssFlnk",
+      "support": 3104,
+      "predicted_count": 10952,
+      "accuracy": 0.22905927835051546,
+      "recall": 0.22905927835051546,
+      "precision": 0.06491964937910884,
+      "f1_score": 0.10116676152532726
+    },
+    {
+      "class_idx": 2,
+      "state_name": "3_TssFlnkU",
+      "support": 1661,
+      "predicted_count": 6569,
+      "accuracy": 0.1378687537627935,
+      "recall": 0.1378687537627935,
+      "precision": 0.034860709392601615,
+      "f1_score": 0.05565006075334144
+    },
+    {
+      "class_idx": 3,
+      "state_name": "4_TssFlnkD",
+      "support": 841,
+      "predicted_count": 33503,
+      "accuracy": 0.4958382877526754,
+      "recall": 0.4958382877526754,
+      "precision": 0.012446646568963974,
+      "f1_score": 0.024283717679944097
+    },
+    {
+      "class_idx": 4,
+      "state_name": "5_Tx",
+      "support": 85601,
+      "predicted_count": 231811,
+      "accuracy": 0.3866894078340206,
+      "recall": 0.3866894078340206,
+      "precision": 0.14279305123570496,
+      "f1_score": 0.20856804405630536
+    },
+    {
+      "class_idx": 5,
+      "state_name": "6_TxWk",
+      "support": 169152,
+      "predicted_count": 280709,
+      "accuracy": 0.1963914112750662,
+      "recall": 0.1963914112750662,
+      "precision": 0.11834319526627218,
+      "f1_score": 0.14769006426429496
+    },
+    {
+      "class_idx": 6,
+      "state_name": "7_EnhG1",
+      "support": 4932,
+      "predicted_count": 41085,
+      "accuracy": 0.12915652879156528,
+      "recall": 0.12915652879156528,
+      "precision": 0.015504442010466107,
+      "f1_score": 0.02768542060542843
+    },
+    {
+      "class_idx": 7,
+      "state_name": "8_EnhG2",
+      "support": 1894,
+      "predicted_count": 19869,
+      "accuracy": 0.20327349524815205,
+      "recall": 0.20327349524815205,
+      "precision": 0.0193769188182596,
+      "f1_score": 0.035381151495657764
+    },
+    {
+      "class_idx": 8,
+      "state_name": "9_EnhA1",
+      "support": 12961,
+      "predicted_count": 30677,
+      "accuracy": 0.18239333384769693,
+      "recall": 0.18239333384769693,
+      "precision": 0.07706099031847964,
+      "f1_score": 0.10834593702736146
+    },
+    {
+      "class_idx": 9,
+      "state_name": "10_EnhA2",
+      "support": 26262,
+      "predicted_count": 49691,
+      "accuracy": 0.16274465006473232,
+      "recall": 0.16274465006473232,
+      "precision": 0.08601155138757521,
+      "f1_score": 0.11254328334627993
+    },
+    {
+      "class_idx": 10,
+      "state_name": "11_EnhWk",
+      "support": 10125,
+      "predicted_count": 54672,
+      "accuracy": 0.16246913580246913,
+      "recall": 0.16246913580246913,
+      "precision": 0.03008852794849283,
+      "f1_score": 0.05077395558436347
+    },
+    {
+      "class_idx": 11,
+      "state_name": "12_ZNF/Rpts",
+      "support": 7810,
+      "predicted_count": 238905,
+      "accuracy": 0.750832266325224,
+      "recall": 0.750832266325224,
+      "precision": 0.024545321362047675,
+      "f1_score": 0.047536631335751776
+    },
+    {
+      "class_idx": 12,
+      "state_name": "13_Het",
+      "support": 115273,
+      "predicted_count": 73660,
+      "accuracy": 0.050237262845592635,
+      "recall": 0.050237262845592635,
+      "precision": 0.07861797447732827,
+      "f1_score": 0.0613021547321008
+    },
+    {
+      "class_idx": 13,
+      "state_name": "14_TssBiv",
+      "support": 2818,
+      "predicted_count": 5365,
+      "accuracy": 0.4190915542938254,
+      "recall": 0.4190915542938254,
+      "precision": 0.2201304753028891,
+      "f1_score": 0.28864719540510814
+    },
+    {
+      "class_idx": 14,
+      "state_name": "15_EnhBiv",
+      "support": 830,
+      "predicted_count": 15109,
+      "accuracy": 0.2819277108433735,
+      "recall": 0.2819277108433735,
+      "precision": 0.015487457806605334,
+      "f1_score": 0.029361942405420668
+    },
+    {
+      "class_idx": 15,
+      "state_name": "16_ReprPC",
+      "support": 11698,
+      "predicted_count": 36339,
+      "accuracy": 0.18669858095400924,
+      "recall": 0.18669858095400924,
+      "precision": 0.0601007182366053,
+      "f1_score": 0.09092990819576577
+    },
+    {
+      "class_idx": 16,
+      "state_name": "17_ReprPCWk",
+      "support": 189331,
+      "predicted_count": 145080,
+      "accuracy": 0.09701528011788878,
+      "recall": 0.09701528011788878,
+      "precision": 0.12660601047697823,
+      "f1_score": 0.10985284574969124
+    },
+    {
+      "class_idx": 17,
+      "state_name": "18_Quies",
+      "support": 1079023,
+      "predicted_count": 452710,
+      "accuracy": 0.29955246551741715,
+      "recall": 0.29955246551741715,
+      "precision": 0.7139758344193855,
+      "f1_score": 0.4220369999210045
+    }
+  ]
+}

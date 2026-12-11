@@ -1,0 +1,59 @@
+{
+  "experiment_name": "custom_enformer_genentech_16state",
+  "description": "Controlled head-to-head benchmark training UCLA Custom Enformer on Genentech's original 16-state chromatin annotations",
+  "num_classes": 16,
+  "state_mapping_file": "config/state_mapping.json",
+  "custom_model_params": {
+    "model_name": "CustomEnformer16State",
+    "backbone": "EleutherAI/enformer-official-rough",
+    "embedding_dim": 3072,
+    "num_classes": 16,
+    "input_seq_len": 196608,
+    "bin_size": 128,
+    "raw_bins": 1536,
+    "crop_flank_bins": 320,
+    "target_bins": 896,
+    "flank_bp": 40960,
+    "prediction_span_bp": 114688,
+    "interval_bins_for_1024bp": 8,
+    "interval_center_bin_start": 444,
+    "interval_center_bin_end": 452
+  },
+  "genentech_baseline_params": {
+    "model_repo": "Genentech/human-chromhmm-fullstack-model",
+    "checkpoint_filename": "model.ckpt",
+    "local_cached_checkpoint": "/u/home/a/aparikh/.cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model/snapshots/7140455027cf5f719986d800c0b1e25ed13c94c1/model.ckpt",
+    "dataset_repo": "Genentech/human-chromhmm-fullstack-data",
+    "dataset_filename": "data.csv",
+    "local_cached_dataset": "/u/home/a/aparikh/.cache/huggingface/hub/datasets--Genentech--human-chromhmm-fullstack-data/snapshots/36b70713716ce5344dd76dafd10efa544b776faf/data.csv",
+    "native_input_len": 1024,
+    "native_output_classes": 16
+  },
+  "training_params": {
+    "optimizer": "AdamW",
+    "lr": 5e-5,
+    "weight_decay": 0.01,
+    "warmup_steps": 100,
+    "epochs": 3,
+    "batch_size": 1,
+    "gradient_accumulation_steps": 10,
+    "mixed_precision": "fp16",
+    "select_by": "balanced_acc",
+    "loss": "cross_entropy",
+    "class_weight_method": "normalized_inverse_frequency",
+    "seed": 42
+  },
+  "data_paths": {
+    "genome_dir": "sample/human_genome",
+    "split_info_dir": "data/split_information",
+    "metadata_dir": "data/metadata",
+    "train_intervals": "data/split_information/train_intervals.parquet",
+    "val_intervals": "data/split_information/val_intervals.parquet",
+    "test_intervals": "data/split_information/test_intervals.parquet",
+    "checkpoints_dir": "checkpoints",
+    "logs_dir": "logs",
+    "results_dir": "results",
+    "predictions_dir": "predictions",
+    "comparison_dir": "comparison"
+  }
+}

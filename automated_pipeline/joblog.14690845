@@ -1,0 +1,320 @@
+Job 14690845 started on: g8
+Start time: Mon Sep  7 04:03:48 PDT 2026
+Python location: /u/home/a/aparikh/.conda/envs/luke/bin/python
+Python 3.10.18
+Checking GPU
+Mon Sep  7 04:03:50 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 550.163.01             Driver Version: 550.163.01     CUDA Version: 12.4     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla V100-PCIE-32GB           On  |   00000000:86:00.0 Off |                    0 |
+| N/A   58C    P0             49W /  250W |       1MiB /  32768MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+==============================================================================
+ RUN CONFIGURATION
+==============================================================================
+ training mode             : stratified
+ from stage                : 1
+ tag filter                : IHECRE00000004
+ cell types this run (N)   : 1
+ epochs                    : 3
+ batch_size                : 1
+ windows per opt. step     : 10
+ learning rate             : 5e-5
+ seed                      : 42
+ train flags               : --shuffle_shards
+ select_by                 : balanced_acc
+ weight_source             : raw
+ val_max_windows           : (full split)
+ target_window_budget      : 10000
+ rarity_quantile           : 0.25
+ rare_coverage_floor       : 0.95
+ num_processes             : 1
+ mixed_precision           : bf16
+ state file                : /u/home/a/aparikh/enformer/automated_pipeline/processed_cells.txt
+==============================================================================
+
+>>> Standalone run for tag IHECRE00000004 (from-stage 1) <<<
+==============================================================
+ BED file : /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000004.3_18_ChromHMM.bed.gz
+ Tag      : IHECRE00000004
+ Shards   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004
+ Train on : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified
+ Epochs   : 3  Batch size: 1  LR: 5e-5  Seed: 42
+ Mode     : stratified (train flags: --shuffle_shards)
+ Select by: balanced_acc   Weight source: raw
+ From stage: 1
+==============================================================
+
+### Stage 1/5: Generating no-leakage shards (IHECRE00000004) ###
+python /u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py --annotation_bed_file /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000004.3_18_ChromHMM.bed.gz --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004 --index_bed /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed
+Loading interval index from /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed ...
+  38161 intervals, window=196,608 bp, bins=1536 × 128 bp, splits=['train', 'valid', 'test']
+Loading annotation track: /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000004.3_18_ChromHMM.bed.gz ...
+  ✓ chr1: 3259 intervals written
+  ✓ chr10: 1906 intervals written
+  ✓ chr11: 1739 intervals written
+  ✓ chr12: 1928 intervals written
+  ✓ chr13: 1324 intervals written
+  ✓ chr14: 753 intervals written
+  ✓ chr15: 1106 intervals written
+  ✓ chr16: 1062 intervals written
+  ✓ chr17: 1098 intervals written
+  ✓ chr18: 1052 intervals written
+  ✓ chr19: 577 intervals written
+  ✓ chr2: 3101 intervals written
+  ✓ chr20: 669 intervals written
+  ✓ chr21: 480 intervals written
+  ✓ chr22: 467 intervals written
+  ✓ chr3: 2797 intervals written
+  ✓ chr4: 2804 intervals written
+  ✓ chr5: 2581 intervals written
+  ✓ chr6: 2380 intervals written
+  ✓ chr7: 2141 intervals written
+  ✓ chr8: 2090 intervals written
+  ✓ chr9: 1637 intervals written
+  ✓ chrX: 1210 intervals written
+Done.
+train: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards
+valid: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/valid_shards
+test: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/test_shards
+
+### Stage 1b/5: Building stratified training sample (IHECRE00000004) ###
+python /u/home/a/aparikh/enformer/automated_pipeline/build_stratified_sample.py --train_shards_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified --tag IHECRE00000004 --target_window_budget 10000 --rarity_quantile 0.25 --rare_coverage_floor 0.95 --seed 42
+==============================================================================
+build_stratified_sample.py configuration
+==============================================================================
+  tag                   : IHECRE00000004
+  train_shards_dir      : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards
+  output_dir            : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified
+  target_window_budget  : 10000
+  rarity_metric         : window_frac
+  rarity_quantile       : 0.25
+  rarity_max_frac       : None
+  rarity_presence_ceiling: 0.5
+  rare_coverage_floor   : 0.95
+  common_ratio          : (budget-driven)
+  strict_budget         : False
+  seed                  : 42
+  index_cache           : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/window_index.npz
+  audit_json            : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/stratification_audit.json
+  dry_run               : False
+==============================================================================
+
+Reusing cached window index: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/window_index.npz
+
+==============================================================================
+STRATIFICATION AUDIT
+==============================================================================
+Windows before : 34,012
+Windows after  : 10,000  (29.4% of train)
+Rare classes   : 7_EnhG1, 8_EnhG2, 9_EnhA1, 15_EnhBiv
+Rarity rule    : window_frac, bottom quantile 0.25
+Coverage floor : 0.95
+Budget         : 10,000 windows (binding constraint: target_window_budget)
+Seed           : 42
+
+         class  win before  win after  coverage  bin% before  bin% after
+------------------------------------------------------------------------
+        1_TssA       7,735      4,703    0.608        0.3008%     0.7289%
+     2_TssFlnk      10,104      5,400    0.534        0.3017%     0.5949%
+    3_TssFlnkU       5,437      3,904    0.718        0.1341%     0.4044%
+    4_TssFlnkD       8,084      4,997    0.618        0.2148%     0.5745%
+          5_Tx       6,907      4,179    0.605        1.7644%     4.3127%
+        6_TxWk      12,736      6,653    0.522        9.5762%    17.5315%
+       7_EnhG1       2,801      2,672    0.954 *      0.1923%     0.6520%
+       8_EnhG2         675        674    0.999 *      0.0283%     0.0962%
+       9_EnhA1       4,347      4,143    0.953 *      0.1805%     0.6110%
+      10_EnhA2       5,032      3,378    0.671        0.1195%     0.3159%
+      11_EnhWk      12,652      6,736    0.532        1.3429%     3.5565%
+   12_ZNF/Rpts       6,831      2,014    0.295        0.2769%     0.2988%
+        13_Het      18,852      3,775    0.200        6.5368%     2.4694%
+     14_TssBiv       7,406      4,885    0.660        0.3761%     0.9814%
+     15_EnhBiv       5,000      4,770    0.954 *      0.0996%     0.3362%
+     16_ReprPC       9,808      5,457    0.556        1.4006%     3.4346%
+   17_ReprPCWk      13,457      6,310    0.469        7.5670%    13.4876%
+      18_Quies      33,207      9,394    0.283       69.5876%    49.6134%
+------------------------------------------------------------------------
+  * = rare class (coverage floor applies)
+==============================================================================
+
+Writing stratified shards to /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified ...
+  wrote train_chr1.parquet: 1,185 windows
+  wrote train_chr10.parquet: 559 windows
+  wrote train_chr11.parquet: 527 windows
+  wrote train_chr12.parquet: 586 windows
+  wrote train_chr13.parquet: 248 windows
+  wrote train_chr15.parquet: 396 windows
+  wrote train_chr16.parquet: 418 windows
+  wrote train_chr17.parquet: 580 windows
+  wrote train_chr18.parquet: 217 windows
+  wrote train_chr19.parquet: 248 windows
+  wrote train_chr2.parquet: 689 windows
+  wrote train_chr20.parquet: 106 windows
+  wrote train_chr21.parquet: 128 windows
+  wrote train_chr22.parquet: 229 windows
+  wrote train_chr3.parquet: 616 windows
+  wrote train_chr4.parquet: 523 windows
+  wrote train_chr5.parquet: 604 windows
+  wrote train_chr6.parquet: 613 windows
+  wrote train_chr7.parquet: 519 windows
+  wrote train_chr8.parquet: 491 windows
+  wrote train_chr9.parquet: 518 windows
+
+Audit written to /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/stratification_audit.json
+Verified: 10,000 rows written across 21 shard(s), matching the audit.
+
+### Stage 2/5: Fine-tuning (IHECRE00000004) ###
+python playground/finetune_enformer.py --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified --val_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/valid_shards --batch_size 1 --epochs 3 --lr 5e-5 --seed 42 --select_by balanced_acc --best_model_path /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000004_raw_final_best.pt --weight_source raw --raw_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards --val_max_windows 0 --output_dir /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000004_raw_final.pt --checkpoint_dir /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000004 --mixed_precision bf16 --shuffle_shards
+[RANK 0] Detected kernel version 3.10.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+==============================================================================
+finetune_enformer.py configuration
+==============================================================================
+  train data_dir                : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified
+  val_data_dir                  : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/valid_shards
+  epochs                        : 3
+  batch_size                    : 1
+  gradient_accumulation_steps   : 10
+  windows per optimizer step    : 10
+  max_steps_per_epoch           : (uncapped)
+  shuffle_shards                : True
+  shuffle_buffer_size           : 2000
+  seed                          : 42
+  lr                            : 5e-05
+  warmup_steps                  : 100
+  mixed_precision               : bf16
+  deterministic                 : False
+  num_workers                   : 4
+  prefetch_factor               : 4
+  select_by                     : balanced_acc
+  val_max_windows               : (full split)
+  weight_source                 : raw
+  class weights computed from   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards
+  output_dir (final epoch)      : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000004_raw_final.pt
+  best_model_path               : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000004_raw_final_best.pt
+  checkpoint_dir                : /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000004
+  num_processes                 : 1
+==============================================================================
+
+Starting distributed training using '/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified'...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Computing class weights from dataset...
+Class weights (raw, from /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards): tensor([6.5679e-01, 6.4939e-01, 1.4630e+00, 9.1430e-01, 1.1125e-01, 2.0467e-02,
+        1.0309e+00, 6.8900e+00, 1.0886e+00, 1.6451e+00, 1.4564e-01, 7.0465e-01,
+        2.9927e-02, 5.1990e-01, 1.9618e+00, 1.3960e-01, 2.5959e-02, 2.8065e-03],
+       device='cuda:0')
+Epoch 1 | Step 0 | Loss: 3.0891
+Epoch 1 | Step 10 | Loss: 3.0781
+Epoch 1 | Step 20 | Loss: 3.0299
+Epoch 1 | Step 30 | Loss: 3.0161
+Epoch 1 | Step 40 | Loss: 2.9481
+Epoch 1 | Step 50 | Loss: 2.9240
+Epoch 1 | Step 60 | Loss: 2.8639
+Epoch 1 | Step 70 | Loss: 2.8094
+Epoch 1 | Step 80 | Loss: 2.7352
+Epoch 1 | Step 90 | Loss: 2.6785
+Epoch 1 | Step 100 | Loss: 2.6169
+Epoch 1 | Step 110 | Loss: 2.5613
+Epoch 1 | Step 120 | Loss: 2.4716
+Epoch 1 | Step 130 | Loss: 2.4432
+Epoch 1 | Step 140 | Loss: 2.3044
+Epoch 1 | Step 150 | Loss: 2.3069
+Epoch 1 | Step 160 | Loss: 2.1727
+Epoch 1 | Step 170 | Loss: 2.2236
+Epoch 1 | Step 180 | Loss: 2.1684
+Epoch 1 | Step 190 | Loss: 2.1162
+Epoch 1 | Step 200 | Loss: 2.0306
+Epoch 1 | Step 210 | Loss: 2.0677
+Epoch 1 | Step 220 | Loss: 2.0218
+Epoch 1 | Step 230 | Loss: 1.9551
+Epoch 1 | Step 240 | Loss: 1.9863
+Epoch 1 | Step 250 | Loss: 1.9410
+Epoch 1 | Step 260 | Loss: 1.9252
+Epoch 1 | Step 270 | Loss: 1.8741
+Epoch 1 | Step 280 | Loss: 1.8905
+Epoch 1 | Step 290 | Loss: 1.7332
+Epoch 1 | Step 300 | Loss: 1.8542
+Epoch 1 | Step 310 | Loss: 1.7831
+Epoch 1 | Step 320 | Loss: 1.7321
+Epoch 1 | Step 330 | Loss: 1.7826
+Epoch 1 | Step 340 | Loss: 1.7750
+Epoch 1 | Step 350 | Loss: 1.7152
+Epoch 1 | Step 360 | Loss: 1.7310
+Epoch 1 | Step 370 | Loss: 1.7663
+Epoch 1 | Step 380 | Loss: 1.6638
+Epoch 1 | Step 390 | Loss: 1.6206
+Epoch 1 | Step 400 | Loss: 1.6250
+Epoch 1 | Step 410 | Loss: 1.7084
+Epoch 1 | Step 420 | Loss: 1.5884
+Epoch 1 | Step 430 | Loss: 1.6204
+Epoch 1 | Step 440 | Loss: 1.5856
+Epoch 1 | Step 450 | Loss: 1.5639
+Epoch 1 | Step 460 | Loss: 1.5064
+Epoch 1 | Step 470 | Loss: 1.5605
+Epoch 1 | Step 480 | Loss: 1.6313
+Epoch 1 | Step 490 | Loss: 1.4961
+Epoch 1 | Step 500 | Loss: 1.5162
+Epoch 1 | Step 510 | Loss: 1.5023
+Epoch 1 | Step 520 | Loss: 1.4780
+Epoch 1 | Step 530 | Loss: 1.4851
+Epoch 1 | Step 540 | Loss: 1.5317
+Epoch 1 | Step 550 | Loss: 1.4851
+Epoch 1 | Step 560 | Loss: 1.6072
+Epoch 1 | Step 570 | Loss: 1.5942
+Epoch 1 | Step 580 | Loss: 1.4302
+Epoch 1 | Step 590 | Loss: 1.5044
+Epoch 1 | Step 600 | Loss: 1.4364
+Epoch 1 | Step 610 | Loss: 1.4738
+Epoch 1 | Step 620 | Loss: 1.4880
+Epoch 1 | Step 630 | Loss: 1.4989
+Epoch 1 | Step 640 | Loss: 1.4196
+Epoch 1 | Step 650 | Loss: 1.4299
+Epoch 1 | Step 660 | Loss: 1.4149
+Epoch 1 | Step 670 | Loss: 1.4216
+Epoch 1 | Step 680 | Loss: 1.4550
+Epoch 1 | Step 690 | Loss: 1.4652
+Epoch 1 | Step 700 | Loss: 1.4725
+Epoch 1 | Step 710 | Loss: 1.4800
+Epoch 1 | Step 720 | Loss: 1.3813
+Epoch 1 | Step 730 | Loss: 1.4865
+Epoch 1 | Step 740 | Loss: 1.4156
+Epoch 1 | Step 750 | Loss: 1.4082
+Epoch 1 | Step 760 | Loss: 1.4911
+Epoch 1 | Step 770 | Loss: 1.4075
+Epoch 1 | Step 780 | Loss: 1.4104
+Epoch 1 | Step 790 | Loss: 1.4199
+Epoch 1 | Step 800 | Loss: 1.4548
+Epoch 1 | Step 810 | Loss: 1.4134
+Epoch 1 | Step 820 | Loss: 1.3475
+Epoch 1 | Step 830 | Loss: 1.3801
+Epoch 1 | Step 840 | Loss: 1.5059
+Epoch 1 | Step 850 | Loss: 1.4369
+Epoch 1 | Step 860 | Loss: 1.3789
+Epoch 1 | Step 870 | Loss: 1.3832
+Epoch 1 | Step 880 | Loss: 1.3566
+Epoch 1 | Step 890 | Loss: 1.4602
+Epoch 1 | Step 900 | Loss: 1.3518
+Epoch 1 | Step 910 | Loss: 1.4717
+Epoch 1 | Step 920 | Loss: 1.4796
+Epoch 1 | Step 930 | Loss: 1.3959
+Epoch 1 | Step 940 | Loss: 1.3811
+Epoch 1 | Step 950 | Loss: 1.3762
+Epoch 1 | Step 960 | Loss: 1.3708
+Epoch 1 | Step 970 | Loss: 1.3997
+Epoch 1 | Step 980 | Loss: 1.3467
+Epoch 1 | Step 990 | Loss: 1.3578

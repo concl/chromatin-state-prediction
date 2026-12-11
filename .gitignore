@@ -1,14 +1,21 @@
+# Python
 __pycache__/
 .venv/
 *.egg-info/
 dist/
-.env
 
+# Environment & OS/IDE
+.env
+.DS_Store
+.vscode/
+.idea/
+
+# Data, Checkpoints & Predictions
 *.parquet
 *.parquet.gz
 *.pt
-
-checkpoints/
+*.ckpt
+*.bed.gz
+checkpoints*/
 temp/
 human_genome/
-sample/

@@ -1,0 +1,26 @@
+{
+  "select_by": "balanced_acc",
+  "best_epoch": 2,
+  "best_score": 0.4096438559571393,
+  "checkpoint": "/u/home/a/aparikh/enformer/playground/enformer_IHECRE00000010_raw_final_best.pt",
+  "history": [
+    {
+      "epoch": 1,
+      "val_loss": 1.4610202142372593,
+      "balanced_acc": 0.37509170357755794,
+      "overall_acc": 0.7023732159002841,
+      "macro_recall": 0.37509170357755794,
+      "windows": 2212,
+      "selected": true
+    },
+    {
+      "epoch": 2,
+      "val_loss": 1.527889534831047,
+      "balanced_acc": 0.4096438559571393,
+      "overall_acc": 0.5557990304507879,
+      "macro_recall": 0.4096438559571393,
+      "windows": 2212,
+      "selected": true
+    }
+  ]
+}

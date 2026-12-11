@@ -1,0 +1,23 @@
+{
+  "model_type": "EnformerPretrainedModel",
+  "backbone": "EnformerTrunk",
+  "conv_tower_blocks": 7,
+  "pooling_factor": 128,
+  "transformer_blocks": 1,
+  "transformer_heads": 8,
+  "transformer_key_len": 64,
+  "pointwise_conv_channels": 3072,
+  "crop_len": 320,
+  "prediction_bins": 896,
+  "head": "ConvHead",
+  "head_in_channels": 3072,
+  "head_out_channels": 18,
+  "head_pooling": "None",
+  "loss_function": "CrossEntropyLoss",
+  "activation": "Softmax(dim=1)",
+  "optimizer": "adam",
+  "learning_rate": 0.0001,
+  "total_parameters": 71498258,
+  "pretrained_parameters": 71442944,
+  "head_parameters": 55314
+}

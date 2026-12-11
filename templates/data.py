@@ -12,9 +12,9 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 PATH = Path(__file__).resolve().parent.parent
-DOWNLOAD_PATH = PATH / "data" / "human_genome"
-BED_PATH = PATH / "data" / "bed_files"
-ENFORMER_SEQUENCES_PATH = PATH / "data" / "enformer_sequences"
+DOWNLOAD_PATH = PATH / "sample" / "human_genome"
+BED_PATH = PATH / "sample" / "bed_files"
+ENFORMER_SEQUENCES_PATH = PATH / "sample" / "enformer_sequences"
 CHROMOSOMES = [f"chr{i}" for i in list(range(1, 23)) + ["X", "Y"]]
 
 BED_FILES = [
@@ -29,94 +29,10 @@ CHROMOSOME_SOURCE = "ftp://hgdownload.cse.ucsc.edu/goldenPath/hg38/chromosomes/"
 
 
 def get_bed_files(n_files: int = 0, file_names: list[str] = None) -> list[str]:
-    """Download BED files from a remote server via SFTP.
-
-    Expects the environment variable ``BED_FILES_REMOTE_PATH`` to be set in the
-    format ``hostname:/path/to/remote/dir/``.
-
-    Args:
-        n_files: Maximum number of files to download. If 0, downloads all
-            available files. Ignored if ``file_names`` is provided.
-        file_names: Specific filenames to download. Overrides ``n_files``.
-
-    Returns:
-        List of filenames that were downloaded (or already present locally).
-
-    Raises:
-        ValueError: If ``BED_FILES_REMOTE_PATH`` is not set or has invalid format.
-        ConnectionError: If the remote host cannot be resolved or reached.
-    """
-    load_dotenv()  # Load environment variables from .env file
-    remote_path = os.getenv("BED_FILES_REMOTE_PATH")
-    if not remote_path:
-        raise ValueError(
-            "Environment variable BED_FILES_REMOTE_PATH is not set. "
-            "Set it to e.g. 'myhost:/data/bed_files/'"
-        )
-
-    # Ensure the remote directory path ends with a separator for safe joining
-    if ":" not in remote_path:
-        raise ValueError(
-            f"BED_FILES_REMOTE_PATH must be in 'host:/path/' format, got: {remote_path!r}"
-        )
-
-    hostname, remote_dir = remote_path.split(":", 1)
-    if not remote_dir.endswith("/"):
-        remote_dir += "/"
-
-    # Ensure local BED path exists
-    BED_PATH.mkdir(parents=True, exist_ok=True)
-
-    ssh_username = os.getenv("SSH_USERNAME")
-    ssh_password = os.getenv("SSH_PASSWORD")
-
-    client = SSHClient()
-    client.load_system_host_keys()
-    client.set_missing_host_key_policy(AutoAddPolicy())
-
-    sftp = None
-    try:
-        client.connect(
-            hostname,
-            username=ssh_username,
-            password=ssh_password,
-            timeout=10,
-        )
-        sftp = client.open_sftp()
-
-        # List and select up to n_files from the remote directory
-        remote_files = sftp.listdir(remote_dir)
-        if not file_names:
-            selected_files = remote_files[:n_files] if n_files > 0 else remote_files
-        else:
-            selected_files = [f for f in remote_files if f in file_names]
-        
-        downloaded: list[str] = []
-        for file in selected_files:
-            local_path = BED_PATH / file
-            if local_path.exists():
-                print(f"{file} already exists locally, skipping download.")
-            else:
-                print(f"Downloading {file} from remote server...")
-                sftp.get(remote_dir + file, str(local_path))
-            downloaded.append(file)
-
-        return downloaded
-
-    except socket.gaierror:
-        raise ConnectionError(
-            f"Cannot resolve hostname '{hostname}'. "
-            f"This server may only be reachable from a specific network (e.g., VPN or institutional network)."
-        )
-    except OSError as e:
-        raise ConnectionError(
-            f"Cannot connect to '{hostname}': {e}. "
-            f"Check that the host is reachable and you are on the correct network/VPN."
-        )
-    finally:
-        if sftp is not None:
-            sftp.close()
-        client.close()
+    if file_names:
+        return [str(BED_PATH / f) for f in file_names]
+    return [str(f) for f in BED_PATH.glob("*.bed*")]
+	
 
 
 def get_all_chromosomes(download_path: Path = DOWNLOAD_PATH):
@@ -441,8 +357,8 @@ def gzip_file(input_path: Path, output_path: Path):
 
 
 def generate_shards(bed_file: str):
-    train_dir = PATH / "data" / "binned_dataframe" / "train_shards"
-    val_dir = PATH / "data" / "binned_dataframe" / "val_shards"
+    train_dir = PATH / "sample" / "binned_dataframe" / "train_shards"
+    val_dir = PATH / "sample" / "binned_dataframe" / "val_shards"
 
     train_dir.mkdir(parents=True, exist_ok=True)
     val_dir.mkdir(parents=True, exist_ok=True)
@@ -513,7 +429,7 @@ def generate_shards_from_index(
         annotation_bed_file: Filename of the gzipped ChromHMM BED file in
             ``BED_PATH``.  Defaults to the first file in ``BED_FILES``.
         output_dir: Root directory for output shards.  Defaults to
-            ``data/binned_dataframe/``.
+            ``sample/binned_dataframe_enformer/``.
         bin_size: Size of label bins in bp.  Must evenly divide the interval
             length (196,608).
 
@@ -524,7 +440,7 @@ def generate_shards_from_index(
         annotation_bed_file = BED_FILES[0]
 
     if output_dir is None:
-        output_dir = PATH / "data" / "binned_dataframe_enformer"
+        output_dir = PATH / "sample" / "binned_dataframe_enformer"
     output_dir = Path(output_dir)
 
     index_bed = Path(index_bed)
@@ -722,3 +638,27 @@ def merge_bed_intervals(
 
     return df
 
+
+def main():
+    if not DOWNLOAD_PATH.exists():
+        DOWNLOAD_PATH.mkdir(parents=True)
+    if not BED_PATH.exists():
+        BED_PATH.mkdir(parents=True)
+    get_all_chromosomes()
+
+    if not (PATH / "sample" / "binned_dataframe" / "test_binned.parquet").exists():
+        print("Creating a sample binned DataFrame for the first BED file...")
+        (PATH / "sample" / "binned_dataframe").mkdir(parents=True, exist_ok=True)
+        test_bed_file = BED_FILES[0]
+        bed_data = read_bed_file(test_bed_file)
+        binned_df = extract_binned_sequences(bed_data, bin_size=200)
+        binned_df.to_parquet(
+            PATH / "sample" / "binned_dataframe" / "test_binned.parquet", index=False
+        )
+
+    df = pd.read_parquet(PATH / "sample" / "binned_dataframe" / "test_binned.parquet")
+    print(df.head())
+
+
+if __name__ == "__main__":
+    main()

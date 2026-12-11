@@ -1,0 +1,12 @@
+2026-11-24 04:10:47,953 [INFO] compare_models: ==============================================================================
+2026-11-24 04:10:47,954 [INFO] compare_models: Head-to-Head Comparison: Custom Enformer vs Genentech Original Method
+2026-11-24 04:10:47,954 [INFO] compare_models: Genentech Results : /u/home/a/aparikh/enformer/genentech_original_method_18state/results
+2026-11-24 04:10:47,954 [INFO] compare_models: Custom Results    : /u/home/a/aparikh/enformer/experiments/enformer_IHECRE00000001
+2026-11-24 04:10:47,954 [INFO] compare_models: Output Directory  : /u/home/a/aparikh/enformer/genentech_original_method_18state/comparison
+2026-11-24 04:10:47,954 [INFO] compare_models: ==============================================================================
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/genentech_original_method_18state/src/compare.py", line 264, in <module>
+    main()
+  File "/u/home/a/aparikh/enformer/genentech_original_method_18state/src/compare.py", line 233, in main
+    f"  Macro F1             | Custom:      N/A | Genentech: {g_macro_f1:.4f if g_macro_f1 is not None else 'N/A'}",
+ValueError: Invalid format specifier

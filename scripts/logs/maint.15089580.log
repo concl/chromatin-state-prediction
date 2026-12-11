@@ -1,0 +1,62 @@
+==============================================================================
+ scratch_maintenance_job.sh
+==============================================================================
+  job id         : 15089580
+  host           : n7425
+  started        : 2026-10-12 10:10:47 PDT
+  self           : /u/home/a/aparikh/enformer/scripts/scratch_maintenance_job.sh
+  interval days  : 5
+  stop file      : /u/home/a/aparikh/enformer/scripts/.stop_maintenance_chain (absent)
+==============================================================================
+
+[chain]   submitting successor to start on or after 202610171010
+Your job 15137187 ("enfmaint") has been submitted
+[chain]   successor queued
+
+[work]    running scratch_maintenance.sh --backup
+
+==============================================================================
+ scratch_maintenance.sh -- 2026-10-12 10:10:51 PDT
+==============================================================================
+  SCRATCH_ROOT : /u/scratch/a/aparikh/enformer
+  HOME_ROOT    : /u/home/a/aparikh/enformer
+  BACKUP_ROOT  : /u/project/ernst/aparikh/enformer_backup
+  WARN_DAYS    : 10
+  mode         : report + backup
+  host         : n7425
+==============================================================================
+
+[data]    236 files, 27G under /u/scratch/a/aparikh/enformer
+[age]     oldest access time: 1 days ago
+[age]     no files past the 10-day warning threshold
+[links]   14 symlink(s) checked, all resolve
+
+[backup]  mirroring /u/scratch/a/aparikh/enformer -> /u/project/ernst/aparikh/enformer_backup
+
+Number of files: 266 (reg: 236, dir: 30)
+Number of created files: 0
+Number of deleted files: 0
+Number of regular files transferred: 236
+Total file size: 28,678,368,018 bytes
+Total transferred file size: 28,678,368,018 bytes
+Literal data: 28,678,368,018 bytes
+Matched data: 0 bytes
+File list size: 0
+File list generation time: 0.004 seconds
+File list transfer time: 0.000 seconds
+Total bytes sent: 28,685,385,488
+Total bytes received: 4,718
+
+sent 28,685,385,488 bytes  received 4,718 bytes  53,667,708.52 bytes/sec
+total size is 28,678,368,018  speedup is 1.00
+[backup]  OK -- durable copy now at /u/project/ernst/aparikh/enformer_backup
+[backup]  27G mirrored
+
+==============================================================================
+ exit status 0  (0 = healthy, 1 = purge warning, 2 = data problem)
+==============================================================================
+
+==============================================================================
+ scratch_maintenance.sh exit 0  (0 = healthy, 1 = purge warning, 2 = data problem)
+ finished: 2026-10-12 10:19:45 PDT
+==============================================================================

@@ -1,0 +1,162 @@
+==============================================================================
+Genentech Enformer Fine-Tuning Pipeline
+Job ID   : 1635390
+Hostname : g5
+Start    : Fri Nov 13 23:43:42 PST 2026
+==============================================================================
+Python: /u/home/a/aparikh/.conda/envs/luke/bin/python (Python 3.10.18)
+GPU status:
+Fri Nov 13 23:43:43 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1080 Ti     On  |   00000000:AF:00.0 Off |                  N/A |
+| 39%   57C    P8             11W /  250W |       0MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+Working directory  : /u/home/a/aparikh/enformer (ENFORMER_DIR=/u/home/a/aparikh/enformer)
+Pretrained checkpoint: /u/scratch/a/aparikh/enformer/models/model.ckpt
+Cell Tag           : IHECRE00000001
+Training dataset   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified (stratified)
+Validation dataset : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards
+Test dataset       : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards
+Checkpoints dir    : /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001
+Results dir        : /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001
+Predictions file   : /u/home/a/aparikh/enformer/playground/genentech/predictions/genentech_predictions_IHECRE00000001_all_chromosomes.bed.gz
+Hyperparameters    : Epochs=3, LR=5e-5, Batch=1, GradAccum=10, Precision=bf16
+==============================================================================
+
+### Stage 1/5: Smoke Test & Pretrained Weight Verification ###
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+GENENTECH ENFORMER PIPELINE SMOKE TEST
+==============================================================================
+Target device: cuda
+
+[Check 1-4] Loading Genentech checkpoint and adapting head to 18 classes...
+Loading checkpoint from /u/scratch/a/aparikh/enformer/models/model.ckpt ...
+======================================================================
+Genentech Pretrained Weight Transfer Report
+======================================================================
+  Checkpoint source       : model.ckpt
+  Total model parameters  : 71,498,258
+  Backbone parameters     : 71,442,944 (99.92% retained)
+  Head parameters (new 18): 55,314
+  Transferred keys        : 123 keys
+  Newly initialized keys  : 2 keys (head.channel_transform.conv.layer.weight, head.channel_transform.conv.layer.bias)
+  Discarded checkpoint keys: 3 (original 16-class head & loss weights)
+======================================================================
+✓ Check 1-4 PASSED: Checkpoint loaded, 18-class head adapted, 99.9% backbone weights retained.
+
+[Check 5] Loading one real batch from existing dataset...
+  Input batch shape : torch.Size([1, 196608]) (dtype=torch.int64)
+  Labels batch shape: torch.Size([1, 896]) (dtype=torch.int64)
+✓ Check 5 PASSED: Real batch loaded with correct input (196,608 bp) and label (896 bins) dimensions.
+
+[Check 6 & 7] Running forward pass and checking tensor validity...
+  Output logits shape: torch.Size([1, 896, 18])
+✓ Check 6 & 7 PASSED: Forward pass succeeded with exact shape (1, 896, 18) and zero NaNs/Infs.
+
+[Check 8] Computing CrossEntropyLoss against real labels...
+  Computed loss value: 23.3713
+✓ Check 8 PASSED: Loss computed cleanly against real ground-truth labels.
+
+[Check 9 & 10] Running backward pass and verifying gradient propagation...
+✓ Check 9 & 10 PASSED: Gradients successfully backpropagated through head, transformer, and conv stem.
+
+[Check 11] Testing checkpoint save and reload...
+✓ Check 11 PASSED: Model saved, reloaded, and verified for exact numerical reproduction.
+
+[Check 12] Running small validation pass (3 batches)...
+  Validation evaluated on 2,688 bins across 3 windows.
+  Overall accuracy : 0.0324
+  Balanced accuracy: 0.1016
+✓ Check 12 PASSED: Small validation loop evaluated and metrics computed successfully.
+
+==============================================================================
+ALL 12 SMOKE TEST CHECKS PASSED SUCCESSFULLY!
+The Genentech Enformer architecture is 100% verified and ready for cluster training.
+==============================================================================
+
+### Stage 2/5: Fine-Tuning Genentech Enformer (IHECRE00000001) ###
+python /u/home/a/aparikh/enformer/playground/finetune_genentech.py --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified --val_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards --raw_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards --weight_source raw --epochs 3 --batch_size 1 --lr 5e-5 --gradient_accumulation_steps 10 --mixed_precision bf16 --seed 42 --select_by balanced_acc --output_dir /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001/genentech_IHECRE00000001_raw_final.pt --best_model_path /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001/genentech_IHECRE00000001_best.pt --checkpoint_dir /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001 --metadata_dir /u/home/a/aparikh/enformer/playground/genentech/metadata_IHECRE00000001 --log_file /u/home/a/aparikh/enformer/playground/genentech/logs_IHECRE00000001/train.direct.log --shuffle_shards --num_workers 4 --prefetch_factor 4 --shuffle_buffer_size 2000 --genentech_ckpt_path /u/scratch/a/aparikh/enformer/models/model.ckpt
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+finetune_genentech.py configuration
+==============================================================================
+  model architecture            : Genentech Pretrained Enformer (18-class adapted head)
+  pretrained checkpoint         : /u/scratch/a/aparikh/enformer/models/model.ckpt
+  train data_dir                : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified
+  val_data_dir                  : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards
+  epochs                        : 3
+  batch_size                    : 1
+  gradient_accumulation_steps   : 10
+  windows per optimizer step    : 10
+  max_steps_per_epoch           : (uncapped)
+  shuffle_shards                : True
+  shuffle_buffer_size           : 2000
+  seed                          : 42
+  lr                            : 5e-05
+  warmup_steps                  : 100
+  mixed_precision               : bf16
+  deterministic                 : False
+  select_by                     : balanced_acc
+  weight_source                 : raw
+  class weights from            : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards
+  output_dir (final)            : /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001/genentech_IHECRE00000001_raw_final.pt
+  best_model_path               : /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001/genentech_IHECRE00000001_best.pt
+  checkpoint_dir                : /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001
+  metadata_dir                  : /u/home/a/aparikh/enformer/playground/genentech/metadata_IHECRE00000001
+==============================================================================
+
+Initializing Genentech Enformer model and transferring pretrained backbone...
+Loading checkpoint from /u/scratch/a/aparikh/enformer/models/model.ckpt ...
+======================================================================
+Genentech Pretrained Weight Transfer Report
+======================================================================
+  Checkpoint source       : model.ckpt
+  Total model parameters  : 71,498,258
+  Backbone parameters     : 71,442,944 (99.92% retained)
+  Head parameters (new 18): 55,314
+  Transferred keys        : 123 keys
+  Newly initialized keys  : 2 keys (head.channel_transform.conv.layer.weight, head.channel_transform.conv.layer.bias)
+  Discarded checkpoint keys: 3 (original 16-class head & loss weights)
+======================================================================
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/playground/finetune_genentech.py", line 440, in <module>
+    main()
+  File "/u/home/a/aparikh/enformer/playground/finetune_genentech.py", line 329, in main
+    save_checkpoint_loading_report(transfer_report, metadata_dir / "checkpoint_loading_report.json")
+  File "/u/home/a/aparikh/enformer/templates/genentech_model.py", line 276, in save_checkpoint_loading_report
+    json.dump(report, f, indent=2)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/json/__init__.py", line 179, in dump
+    for chunk in iterable:
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/json/encoder.py", line 431, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/json/encoder.py", line 438, in _iterencode
+    o = _default(o)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/json/encoder.py", line 179, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type ndarray is not JSON serializable
+ERROR: Fine-tuning failed for IHECRE00000001. Diagnostics: /u/home/a/aparikh/enformer/playground/genentech/logs_IHECRE00000001/train.direct.log

@@ -9,8 +9,8 @@ Usage:
 
     python playground/enformer_inference.py \
         --model_path enformer_finetuned.pt \
-        --genome_dir data/human_genome \
-        --output_file data/predictions.bed.gz \
+        --genome_dir sample/human_genome \
+        --output_file sample/predictions.bed.gz \
         --device cuda
 
 The output BED file follows the same format as the ChromHMM annotation files
@@ -39,11 +39,12 @@ from templates.data import (
     decompress_chromosome,
     merge_bed_intervals,
 )
+from templates.enformer_multitask import load_split_checkpoint, resolve_head_path
 from templates.enformer_trainer import EnformerForSequenceClassification
 
 
 def build_model(model_path: str | Path, device: torch.device) -> torch.nn.Module:
-    """Load the finetuned Enformer classifier from a checkpoint.
+    """Load the finetuned Enformer classifier from a single-file checkpoint.
 
     Args:
         model_path: Path to the ``.pt`` state-dict checkpoint.
@@ -63,6 +64,29 @@ def build_model(model_path: str | Path, device: torch.device) -> torch.nn.Module
     model.to(device)
     model.eval()
     print("  Model loaded successfully.")
+    return model
+
+
+def build_model_from_split(trunk_path: str | Path, head_path: str | Path,
+                           device: torch.device) -> torch.nn.Module:
+    """Load a multitask shared trunk plus one cell type's head.
+
+    A (trunk, head) pair is an ``EnformerForSequenceClassification`` split
+    across two files -- the per-cell head is exactly that model's ``classifier``
+    layer -- so the returned model has the identical interface to
+    ``build_model``'s and everything downstream is unchanged.
+    """
+    trunk_path, head_path = Path(trunk_path), Path(head_path)
+    for path, what in ((trunk_path, "trunk"), (head_path, "head")):
+        if not path.exists():
+            raise FileNotFoundError(f"Multitask {what} checkpoint not found: {path}")
+
+    print(f"Loading shared trunk from {trunk_path} ...")
+    print(f"Loading cell-type head from {head_path} ...")
+    model = load_split_checkpoint(trunk_path, head_path, num_labels=18, map_location=device)
+    model.to(device)
+    model.eval()
+    print("  Model loaded successfully (shared trunk + per-cell-type head).")
     return model
 
 def predict_on_chromosome(
@@ -237,12 +261,29 @@ def main():
     parser.add_argument(
         "--model_path", type=str,
         default="enformer_finetuned.pt",
-        help="Path to the finetuned Enformer .pt checkpoint",
+        help="Path to a single-file finetuned Enformer .pt checkpoint "
+             "(single-cell-type runs). Ignored when --trunk_path is given.",
+    )
+    parser.add_argument(
+        "--trunk_path", type=str, default=None,
+        help="Multitask runs: path to the shared trunk checkpoint (trunk.pt). "
+             "Combine with --cell_type_tag (or --head_path) to select which "
+             "cell type's head to load.",
+    )
+    parser.add_argument(
+        "--cell_type_tag", type=str, default=None,
+        help="Multitask runs: cell-type tag whose head to load. The head file "
+             "is resolved as head_<TAG>.pt beside --trunk_path.",
+    )
+    parser.add_argument(
+        "--head_path", type=str, default=None,
+        help="Multitask runs: explicit path to the per-cell-type head "
+             "checkpoint, overriding the --cell_type_tag naming convention.",
     )
     parser.add_argument(
         "--genome_dir", type=str,
         default=None,
-        help="Directory containing chrN.fa.gz files (default: data/human_genome)",
+        help="Directory containing chrN.fa.gz files (default: sample/human_genome)",
     )
     parser.add_argument(
         "--output_file", type=str,
@@ -259,6 +300,11 @@ def main():
     )
     args = parser.parse_args()
 
+    if args.trunk_path and not (args.cell_type_tag or args.head_path):
+        parser.error("--trunk_path requires --cell_type_tag (or --head_path)")
+    if (args.cell_type_tag or args.head_path) and not args.trunk_path:
+        parser.error("--cell_type_tag/--head_path require --trunk_path")
+
     # Resolve paths relative to the script's directory
     base = Path(__file__).resolve().parent
     model_path = base / args.model_path if not Path(args.model_path).is_absolute() else Path(args.model_path)
@@ -273,12 +319,42 @@ def main():
 
     chromosomes = args.chromosomes if args.chromosomes else CHROMOSOMES
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
+
+    # ----- Unconditional full-configuration header -----
+    trunk_path = Path(args.trunk_path).resolve() if args.trunk_path else None
+    head_path = None
+    if trunk_path:
+        head_path = (
+            Path(args.head_path).resolve() if args.head_path
+            else resolve_head_path(trunk_path, args.cell_type_tag)
+        )
+
+    print("=" * 78)
+    print("enformer_inference.py configuration")
+    print("=" * 78)
+    for key, value in [
+        ("checkpoint source", "shared trunk + head" if trunk_path else "single-file"),
+        ("model_path", model_path if not trunk_path else "(unused)"),
+        ("trunk_path", trunk_path or "(n/a)"),
+        ("cell_type_tag", args.cell_type_tag or "(n/a)"),
+        ("head_path", head_path or "(n/a)"),
+        ("genome_dir", genome_dir),
+        ("output_file", output_path),
+        ("chromosomes", chromosomes),
+        ("device", str(device)),
+    ]:
+        print(f"  {key:<20s}: {value}")
+    print("=" * 78)
+    print()
     print(f"Using device: {device}")
     print(f"Chromosomes to process: {chromosomes}")
     print(f"Genome directory: {genome_dir}")
 
     # Build model
-    model = build_model(model_path, device)
+    if trunk_path:
+        model = build_model_from_split(trunk_path, head_path, device)
+    else:
+        model = build_model(model_path, device)
 
     # Run inference
     result_df = run_genome_inference(model, chromosomes, genome_dir, device)

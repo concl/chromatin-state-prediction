@@ -1,0 +1,13 @@
+=== Genentech Original Method 18-State Environment Info ===
+Date: uname_result(system='Linux', node='g5', release='5.14.0-687.61.1.el9_8.x86_64', version='#1 SMP PREEMPT_DYNAMIC Tue Oct 27 13:48:26 UTC 2026', machine='x86_64')
+Python: 3.10.18 (main, Jun  5 2025, 13:14:17) [GCC 11.2.0]
+PyTorch: 2.6.0+cu124
+PyTorch CUDA Available: True
+CUDA Device Name: NVIDIA GeForce GTX 1080 Ti
+CUDA Device Count: 1
+PyTorch Lightning: 2.6.6
+gReLU: 1.1.0
+TorchMetrics: 1.9.0
+PyArrow: 20.0.0
+CONDA_DEFAULT_ENV: unknown
+CONDA_PREFIX: unknown

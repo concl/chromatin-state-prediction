@@ -1,0 +1,1 @@
+python playground/evaluate_enformer.py --model_path /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000010/enformer_IHECRE00000010.pt --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000010/test_shards --batch_size 1 --print_every 50

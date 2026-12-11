@@ -1,0 +1,9 @@
+python /u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py --annotation_bed_file /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000004.3_18_ChromHMM.bed.gz --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004 --index_bed /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py", line 22, in <module>
+    from templates.data import generate_shards_from_index  # noqa: E402
+  File "/u/home/a/aparikh/enformer/templates/__init__.py", line 1, in <module>
+    from .data import (
+  File "/u/home/a/aparikh/enformer/templates/data.py", line 9, in <module>
+    from paramiko import AutoAddPolicy, SSHClient
+ModuleNotFoundError: No module named 'paramiko'

@@ -1,33 +1,44 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["."]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "chromatin-state-prediction"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.10"
+
 dependencies = [
-    "numpy>=2.4.4",
-    "pandas>=3.0.2",
-    "transformers>=5.8.0",
-    "torch>=2.11.0",
-    "python-dotenv>=1.2.2",
-    "scikit-learn>=1.8.0",
-    "matplotlib>=3.10.9",
-    "seaborn>=0.13.2",
-    "ipykernel>=7.2.0",
-    "pyarrow>=24.0.0",
-    "accelerate>=1.13.0",
-    "enformer-pytorch>=0.8.11",
-    "deepspeed>=0.19.0; sys_platform == 'linux'",
-    "paramiko>=5.0.0",
+    # core HPC-safe stack
+    "numpy>=1.26,<2.0",
+    "pandas>=2.0,<2.3",
+    "scikit-learn>=1.4,<2.0",
+    "pyarrow>=14.0",
+    "python-dotenv>=1.0",
+    "paramiko>=3.0,<4.0",
+    "tqdm>=4.66",
+    "h5py>=3.9",
+
+    # visualization
+    "matplotlib>=3.7",
+    "seaborn>=0.13",
+
+    # IMPORTANT: DO NOT PIN TORCH HERE ON HPC
 ]
 
+[project.optional-dependencies]
+train = [
+    "torch==2.6.0",
+    "transformers>=4.40,<5.0",
+    "accelerate>=0.25",
+    "enformer-pytorch>=0.8",
+    "deepspeed; sys_platform == 'linux'",
+]
+
+[tool.setuptools.packages.find]
+include = ["templates*"]
+
+[project.scripts]
+hello = "templates.hello:main"
 
 [[tool.uv.index]]
 name = "pypi"
@@ -35,7 +46,8 @@ url = "https://pypi.org/simple"
 
 [[tool.uv.index]]
 name = "pytorch-cu128"
-url = "https://download.pytorch.org/whl/cu128"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = false
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }
