@@ -6,6 +6,7 @@ dist/
 
 # Environment & OS/IDE
 .env
+.env.example
 .DS_Store
 .vscode/
 .idea/
