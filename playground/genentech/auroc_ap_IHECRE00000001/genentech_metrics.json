@@ -1,0 +1,197 @@
+{
+  "model_name": "genentech_enformer_IHECRE00000001",
+  "total_evaluated_bins": 1735552,
+  "num_classes": 18,
+  "overall_metrics": {
+    "accuracy": 0.24533693026771886,
+    "balanced_accuracy": 0.26294116721509564,
+    "macro_f1": 0.12913016255043117,
+    "weighted_f1": 0.27272989547080834,
+    "macro_auroc": 0.804900826644475,
+    "weighted_auroc": 0.6228333618790136,
+    "macro_ap": 0.12170545007793389,
+    "weighted_ap": 0.3145112925082838
+  },
+  "per_class_metrics": [
+    {
+      "state_idx": 0,
+      "state": "1_TssA",
+      "precision": 0.28786784618162126,
+      "recall": 0.6218798751950078,
+      "f1_score": 0.393557941503147,
+      "auroc": 0.9891366315860524,
+      "average_precision": 0.37532244621838706,
+      "support": 5128
+    },
+    {
+      "state_idx": 1,
+      "state": "2_TssFlnk",
+      "precision": 0.1545915136162128,
+      "recall": 0.20649691227476524,
+      "f1_score": 0.17681358878707762,
+      "auroc": 0.9602794735176546,
+      "average_precision": 0.2093133341787372,
+      "support": 11821
+    },
+    {
+      "state_idx": 2,
+      "state": "3_TssFlnkU",
+      "precision": 0.0037569060773480663,
+      "recall": 0.4228855721393035,
+      "f1_score": 0.007447647419609218,
+      "auroc": 0.9623490137632587,
+      "average_precision": 0.008620804667279337,
+      "support": 201
+    },
+    {
+      "state_idx": 3,
+      "state": "4_TssFlnkD",
+      "precision": 0.02253285282661716,
+      "recall": 0.22460087082728591,
+      "f1_score": 0.04095676051212492,
+      "auroc": 0.9307843652057984,
+      "average_precision": 0.022496973144264958,
+      "support": 2756
+    },
+    {
+      "state_idx": 4,
+      "state": "5_Tx",
+      "precision": 0.15377490804202282,
+      "recall": 0.10981659438160842,
+      "f1_score": 0.1281303573692595,
+      "auroc": 0.6432948560717664,
+      "average_precision": 0.10038788503773127,
+      "support": 105831
+    },
+    {
+      "state_idx": 5,
+      "state": "6_TxWk",
+      "precision": 0.18010387637809971,
+      "recall": 0.14157429564460725,
+      "f1_score": 0.15853161114887832,
+      "auroc": 0.5771594430577878,
+      "average_precision": 0.14309198824797256,
+      "support": 197663
+    },
+    {
+      "state_idx": 6,
+      "state": "7_EnhG1",
+      "precision": 0.02056069572948793,
+      "recall": 0.09711286089238845,
+      "f1_score": 0.033936392194629794,
+      "auroc": 0.7613855126629211,
+      "average_precision": 0.012387304327428912,
+      "support": 7620
+    },
+    {
+      "state_idx": 7,
+      "state": "8_EnhG2",
+      "precision": 0.0016184971098265897,
+      "recall": 0.08187134502923976,
+      "f1_score": 0.003174243283074481,
+      "auroc": 0.8832016398872868,
+      "average_precision": 0.0010920458075659258,
+      "support": 171
+    },
+    {
+      "state_idx": 8,
+      "state": "9_EnhA1",
+      "precision": 0.01664480157428665,
+      "recall": 0.13372859025032938,
+      "f1_score": 0.029604783432988186,
+      "auroc": 0.9136969874657067,
+      "average_precision": 0.011960222102320475,
+      "support": 1518
+    },
+    {
+      "state_idx": 9,
+      "state": "10_EnhA2",
+      "precision": 0.009462656302805001,
+      "recall": 0.10687022900763359,
+      "f1_score": 0.017385904998447686,
+      "auroc": 0.8671412178042789,
+      "average_precision": 0.00635756902982278,
+      "support": 1310
+    },
+    {
+      "state_idx": 10,
+      "state": "11_EnhWk",
+      "precision": 0.15381109228665538,
+      "recall": 0.33556606251641713,
+      "f1_score": 0.21093662466018387,
+      "auroc": 0.8099307789876841,
+      "average_precision": 0.1354447726569877,
+      "support": 53298
+    },
+    {
+      "state_idx": 11,
+      "state": "12_ZNF/Rpts",
+      "precision": 0.14109891651179915,
+      "recall": 0.15315812510704702,
+      "f1_score": 0.1468814162522243,
+      "auroc": 0.7986476515397655,
+      "average_precision": 0.11416240048959819,
+      "support": 52547
+    },
+    {
+      "state_idx": 12,
+      "state": "13_Het",
+      "precision": 0.1141988997822072,
+      "recall": 0.14985753500816568,
+      "f1_score": 0.12962051567190253,
+      "auroc": 0.5993709613802901,
+      "average_precision": 0.09317123225834442,
+      "support": 115116
+    },
+    {
+      "state_idx": 13,
+      "state": "14_TssBiv",
+      "precision": 0.022390201894555546,
+      "recall": 0.7188940092165899,
+      "f1_score": 0.04342782907251891,
+      "auroc": 0.959792852219846,
+      "average_precision": 0.06923153562479525,
+      "support": 651
+    },
+    {
+      "state_idx": 14,
+      "state": "15_EnhBiv",
+      "precision": 0.003440518724361519,
+      "recall": 0.32248062015503876,
+      "f1_score": 0.006808399207868938,
+      "auroc": 0.8632934849404142,
+      "average_precision": 0.00312889583889138,
+      "support": 645
+    },
+    {
+      "state_idx": 15,
+      "state": "16_ReprPC",
+      "precision": 0.08826175558783358,
+      "recall": 0.35775483304042177,
+      "f1_score": 0.1415914584311475,
+      "auroc": 0.7844493308582312,
+      "average_precision": 0.08277828439500787,
+      "support": 45520
+    },
+    {
+      "state_idx": 16,
+      "state": "17_ReprPCWk",
+      "precision": 0.3046698329674947,
+      "recall": 0.23270206525801473,
+      "f1_score": 0.2638667916482606,
+      "auroc": 0.5451808589234192,
+      "average_precision": 0.29310583816240476,
+      "support": 473597
+    },
+    {
+      "state_idx": 17,
+      "state": "18_Quies",
+      "precision": 0.5158168556373149,
+      "recall": 0.3156906139278568,
+      "f1_score": 0.39167066031441755,
+      "auroc": 0.6391198197283885,
+      "average_precision": 0.5086445692152697,
+      "support": 660159
+    }
+  ]
+}

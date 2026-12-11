@@ -204,6 +204,10 @@ def main() -> None:
              "(no bf16 Tensor Core support); 'bf16' is fine on A100/H100.",
     )
     parser.add_argument(
+        "--no_checkpointing", action="store_true", default=False,
+        help="Disable activation checkpointing on the Enformer transformer trunk.",
+    )
+    parser.add_argument(
         "--num_processes", type=int, default=None,
         help="Number of processes (GPUs) for distributed training; "
              "informational only here since 'accelerate launch --num_processes' controls "
@@ -369,7 +373,7 @@ def main() -> None:
         print(f"Starting distributed training using '{train_path.resolve()}'...")
 
     # ----- Model, optimizer, dataloaders -----
-    model = EnformerForSequenceClassification(num_labels=18)
+    model = EnformerForSequenceClassification(num_labels=18, use_checkpointing=not args.no_checkpointing)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
 
     train_dataset = ShardedChromatinDataset(

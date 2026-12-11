@@ -1,0 +1,323 @@
+==============================================================================
+18-State Head-to-Head Evaluation (AUROC & Average Precision)
+Job ID   : 3972472
+Hostname : g14
+Start    : Thu Dec  3 18:31:04 PST 2026
+==============================================================================
+Python: /u/home/a/aparikh/.conda/envs/luke/bin/python (Python 3.10.18)
+Thu Dec  3 18:31:04 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.58.03              Driver Version: 595.58.03      CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX A6000               On  |   00000000:2A:00.0 Off |                  Off |
+| 30%   38C    P8             26W /  300W |       1MiB /  49140MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Resolved device=cuda, amp=True, dtype=torch.bfloat16
+
+[IHECRE00000001] Loading custom checkpoint: /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000001/enformer_IHECRE00000001.pt
+[IHECRE00000001] Evaluating custom across 19 shard(s)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000001 | custom] Processed 200 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000001 | custom] Processed 400 batches...
+  [IHECRE00000001 | custom] Processed 600 batches...
+  [IHECRE00000001 | custom] Processed 800 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000001 | custom] Processed 1000 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000001 | custom] Processed 1200 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000001 | custom] Processed 1400 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000001 | custom] Processed 1600 batches...
+  [IHECRE00000001 | custom] Processed 1800 batches...
+[IHECRE00000001 | custom] Computing AUROC & Average Precision over 1,735,552 bins...
+
+[IHECRE00000001] Loading genentech checkpoint: /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001/genentech_IHECRE00000001_final.pt
+[IHECRE00000001] Evaluating genentech across 19 shard(s)...
+  [IHECRE00000001 | genentech] Processed 200 batches...
+  [IHECRE00000001 | genentech] Processed 400 batches...
+  [IHECRE00000001 | genentech] Processed 600 batches...
+  [IHECRE00000001 | genentech] Processed 800 batches...
+  [IHECRE00000001 | genentech] Processed 1000 batches...
+  [IHECRE00000001 | genentech] Processed 1200 batches...
+  [IHECRE00000001 | genentech] Processed 1400 batches...
+  [IHECRE00000001 | genentech] Processed 1600 batches...
+  [IHECRE00000001 | genentech] Processed 1800 batches...
+[IHECRE00000001 | genentech] Computing AUROC & Average Precision over 1,735,552 bins...
+
+====================================================================================================================
+18-STATE HEAD-TO-HEAD EVALUATION WITH AUROC & AVERAGE PRECISION: IHECRE00000001
+Evaluated Test Bins: 1,735,552
+====================================================================================================================
+
+1. OVERALL METRICS
+--------------------------------------------------------------------------------------------------------------------
+Metric                    |  Custom Enformer |        Genentech |       Difference
+--------------------------------------------------------------------------------------------------------------------
+Accuracy                  |           44.99% |           24.53% |          +20.46%
+Balanced Accuracy         |           48.30% |           26.29% |          +22.01%
+Macro-F1                  |           0.2858 |           0.1291 |          +0.1567
+Weighted-F1               |           0.4691 |           0.2727 |          +0.1964
+Macro-AUROC               |           0.8973 |           0.8049 |          +0.0924
+Weighted-AUROC            |           0.7776 |           0.6228 |          +0.1547
+Macro-AP                  |           0.2858 |           0.1217 |          +0.1640
+Weighted-AP               |           0.4941 |           0.3145 |          +0.1796
+--------------------------------------------------------------------------------------------------------------------
+
+2. PER-CLASS AUROC & AVERAGE PRECISION
+--------------------------------------------------------------------------------------------------------------------
+State          | Cust AUC  Gen AUC     dAUC |  Cust AP   Gen AP      dAP | Cust Rec  Gen Rec |   Support
+--------------------------------------------------------------------------------------------------------------------
+1_TssA         |   0.9935   0.9891  +0.0044 |   0.6359   0.3753  +0.2606 |   70.09%   62.19% |      5128
+2_TssFlnk      |   0.9891   0.9603  +0.0288 |   0.5193   0.2093  +0.3100 |   37.27%   20.65% |     11821
+3_TssFlnkU     |   0.9922   0.9623  +0.0299 |   0.0234   0.0086  +0.0148 |   40.30%   42.29% |       201
+4_TssFlnkD     |   0.9845   0.9308  +0.0538 |   0.1454   0.0225  +0.1229 |   45.75%   22.46% |      2756
+5_Tx           |   0.9560   0.6433  +0.3127 |   0.6707   0.1004  +0.5703 |   77.79%   10.98% |    105831
+6_TxWk         |   0.8390   0.5772  +0.2618 |   0.4282   0.1431  +0.2851 |   43.18%   14.16% |    197663
+7_EnhG1        |   0.9626   0.7614  +0.2013 |   0.1976   0.0124  +0.1852 |   52.48%    9.71% |      7620
+8_EnhG2        |   0.9929   0.8832  +0.1097 |   0.1264   0.0011  +0.1253 |   63.16%    8.19% |       171
+9_EnhA1        |   0.9812   0.9137  +0.0675 |   0.1274   0.0120  +0.1155 |   63.90%   13.37% |      1518
+10_EnhA2       |   0.9438   0.8671  +0.0766 |   0.0595   0.0064  +0.0531 |   24.35%   10.69% |      1310
+11_EnhWk       |   0.9210   0.8099  +0.1111 |   0.3137   0.1354  +0.1782 |   48.59%   33.56% |     53298
+12_ZNF/Rpts    |   0.8438   0.7986  +0.0452 |   0.2629   0.1142  +0.1487 |   23.36%   15.32% |     52547
+13_Het         |   0.7371   0.5994  +0.1377 |   0.1958   0.0932  +0.1027 |   33.16%   14.99% |    115116
+14_TssBiv      |   0.9151   0.9598  -0.0446 |   0.1343   0.0692  +0.0651 |   67.43%   71.89% |       651
+15_EnhBiv      |   0.8008   0.8633  -0.0625 |   0.0093   0.0031  +0.0061 |   44.50%   32.25% |       645
+16_ReprPC      |   0.8396   0.7844  +0.0552 |   0.2150   0.0828  +0.1322 |   49.95%   35.78% |     45520
+17_ReprPCWk    |   0.6882   0.5452  +0.1430 |   0.4541   0.2931  +0.1610 |   30.62%   23.27% |    473597
+18_Quies       |   0.7711   0.6391  +0.1320 |   0.6247   0.5086  +0.1160 |   53.57%   31.57% |    660159
+====================================================================================================================
+
+[IHECRE00000002] Loading custom checkpoint: /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000002/enformer_IHECRE00000002.pt
+[IHECRE00000002] Evaluating custom across 19 shard(s)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000002 | custom] Processed 200 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000002 | custom] Processed 400 batches...
+  [IHECRE00000002 | custom] Processed 600 batches...
+  [IHECRE00000002 | custom] Processed 800 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000002 | custom] Processed 1000 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000002 | custom] Processed 1200 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000002 | custom] Processed 1400 batches...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  [IHECRE00000002 | custom] Processed 1600 batches...
+  [IHECRE00000002 | custom] Processed 1800 batches...
+[IHECRE00000002 | custom] Computing AUROC & Average Precision over 1,735,552 bins...
+
+[IHECRE00000002] Loading genentech checkpoint: /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000002/genentech_IHECRE00000002_final.pt
+[IHECRE00000002] Evaluating genentech across 19 shard(s)...
+  [IHECRE00000002 | genentech] Processed 200 batches...
+  [IHECRE00000002 | genentech] Processed 400 batches...
+  [IHECRE00000002 | genentech] Processed 600 batches...
+  [IHECRE00000002 | genentech] Processed 800 batches...
+  [IHECRE00000002 | genentech] Processed 1000 batches...
+  [IHECRE00000002 | genentech] Processed 1200 batches...
+  [IHECRE00000002 | genentech] Processed 1400 batches...
+  [IHECRE00000002 | genentech] Processed 1600 batches...
+  [IHECRE00000002 | genentech] Processed 1800 batches...
+[IHECRE00000002 | genentech] Computing AUROC & Average Precision over 1,735,552 bins...
+
+====================================================================================================================
+18-STATE HEAD-TO-HEAD EVALUATION WITH AUROC & AVERAGE PRECISION: IHECRE00000002
+Evaluated Test Bins: 1,735,552
+====================================================================================================================
+
+1. OVERALL METRICS
+--------------------------------------------------------------------------------------------------------------------
+Metric                    |  Custom Enformer |        Genentech |       Difference
+--------------------------------------------------------------------------------------------------------------------
+Accuracy                  |           54.73% |           25.34% |          +29.40%
+Balanced Accuracy         |           42.90% |           26.90% |          +16.00%
+Macro-F1                  |           0.2816 |           0.1372 |          +0.1444
+Weighted-F1               |           0.5698 |           0.3115 |          +0.2583
+Macro-AUROC               |           0.8995 |           0.8171 |          +0.0824
+Weighted-AUROC            |           0.7656 |           0.6171 |          +0.1486
+Macro-AP                  |           0.2920 |           0.1399 |          +0.1521
+Weighted-AP               |           0.6087 |           0.4835 |          +0.1252
+--------------------------------------------------------------------------------------------------------------------
+
+2. PER-CLASS AUROC & AVERAGE PRECISION
+--------------------------------------------------------------------------------------------------------------------
+State          | Cust AUC  Gen AUC     dAUC |  Cust AP   Gen AP      dAP | Cust Rec  Gen Rec |   Support
+--------------------------------------------------------------------------------------------------------------------
+1_TssA         |   0.9761   0.9888  -0.0127 |   0.7723   0.6153  +0.1571 |   59.31%   47.21% |     12236
+2_TssFlnk      |   0.9661   0.9649  +0.0013 |   0.1672   0.0799  +0.0873 |   31.93%   22.87% |      3104
+3_TssFlnkU     |   0.9792   0.9638  +0.0154 |   0.1457   0.0302  +0.1156 |   28.96%   13.49% |      1661
+4_TssFlnkD     |   0.9798   0.9686  +0.0113 |   0.0663   0.0166  +0.0497 |   53.39%   49.82% |       841
+5_Tx           |   0.9301   0.7208  +0.2093 |   0.6363   0.1508  +0.4856 |   74.49%   38.69% |     85601
+6_TxWk         |   0.7987   0.5568  +0.2419 |   0.4017   0.1103  +0.2914 |   36.60%   19.65% |    169152
+7_EnhG1        |   0.9487   0.7760  +0.1727 |   0.1388   0.0094  +0.1295 |   38.99%   12.90% |      4932
+8_EnhG2        |   0.9860   0.9094  +0.0766 |   0.2085   0.0136  +0.1950 |   42.71%   20.59% |      1894
+9_EnhA1        |   0.9536   0.8875  +0.0660 |   0.2964   0.0554  +0.2410 |   35.15%   18.15% |     12961
+10_EnhA2       |   0.8748   0.7933  +0.0815 |   0.1900   0.0567  +0.1333 |   29.88%   16.25% |     26262
+11_EnhWk       |   0.9111   0.8069  +0.1042 |   0.0966   0.0201  +0.0765 |   36.40%   16.18% |     10125
+12_ZNF/Rpts    |   0.9393   0.8817  +0.0576 |   0.3340   0.1714  +0.1627 |   86.88%   74.93% |      7810
+13_Het         |   0.7233   0.5396  +0.1837 |   0.1353   0.0750  +0.0603 |   13.85%    5.06% |    115273
+14_TssBiv      |   0.9855   0.9905  -0.0049 |   0.3876   0.2241  +0.1636 |   66.57%   42.12% |      2818
+15_EnhBiv      |   0.9408   0.9550  -0.0142 |   0.0310   0.0155  +0.0155 |   18.80%   28.07% |       830
+16_ReprPC      |   0.8726   0.8382  +0.0344 |   0.2371   0.0466  +0.1904 |   37.84%   18.67% |     11698
+17_ReprPCWk    |   0.6697   0.5488  +0.1210 |   0.2244   0.1201  +0.1042 |   11.34%    9.66% |    189331
+18_Quies       |   0.7547   0.6164  +0.1383 |   0.7861   0.7074  +0.0787 |   69.10%   29.97% |   1079023
+====================================================================================================================
+==============================================================================
+18-STATE AUROC/AP EVALUATION COMPLETED: Thu Dec  3 18:45:35 PST 2026
+==============================================================================
