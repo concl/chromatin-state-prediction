@@ -50,9 +50,11 @@ class EnformerForSequenceClassification(nn.Module):
 
     Args:
         num_labels: Number of chromatin state classes. Defaults to 18.
+        use_checkpointing: Whether to enable activation checkpointing on the
+            transformer trunk. Defaults to True to avoid CUDA out-of-memory.
     """
 
-    def __init__(self, num_labels: int = 18):
+    def __init__(self, num_labels: int = 18, use_checkpointing: bool = True):
         super().__init__()
         # Patch Enformer to bypass transformers version conflict
         from enformer_pytorch import Enformer
@@ -61,6 +63,8 @@ class EnformerForSequenceClassification(nn.Module):
             Enformer.all_tied_weights_keys = property(lambda self: {})
 
         self.enformer = Enformer.from_pretrained("EleutherAI/enformer-official-rough")
+        if hasattr(self.enformer, "use_checkpointing"):
+            self.enformer.use_checkpointing = use_checkpointing
         self.classifier = nn.Linear(3072, num_labels)
 
     def forward(self, input_ids: torch.Tensor) -> torch.Tensor:

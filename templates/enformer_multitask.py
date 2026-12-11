@@ -134,6 +134,8 @@ class EnformerMultiCellType(nn.Module):
                 Enformer.all_tied_weights_keys = property(lambda self: {})
 
             trunk = Enformer.from_pretrained("EleutherAI/enformer-official-rough")
+        if hasattr(trunk, "use_checkpointing"):
+            trunk.use_checkpointing = True
         self.enformer = trunk
 
         self.heads = nn.ModuleDict(
