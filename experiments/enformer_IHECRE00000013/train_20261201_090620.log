@@ -1,0 +1,102 @@
+python playground/finetune_enformer.py --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified --val_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/valid_shards --batch_size 1 --epochs 3 --lr 5e-5 --seed 42 --select_by balanced_acc --best_model_path /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final_best.pt --weight_source raw --raw_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards --val_max_windows 0 --output_dir /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final.pt --checkpoint_dir /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000013 --log_file /u/home/a/aparikh/enformer/experiments/enformer_IHECRE00000013/train_20261201_090620.direct.log --mixed_precision fp16 --shuffle_shards
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+finetune_enformer.py configuration
+==============================================================================
+  train data_dir                : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified
+  val_data_dir                  : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/valid_shards
+  epochs                        : 3
+  batch_size                    : 1
+  gradient_accumulation_steps   : 10
+  windows per optimizer step    : 10
+  max_steps_per_epoch           : (uncapped)
+  shuffle_shards                : True
+  shuffle_buffer_size           : 2000
+  seed                          : 42
+  lr                            : 5e-05
+  warmup_steps                  : 100
+  mixed_precision               : fp16
+  deterministic                 : False
+  num_workers                   : 4
+  prefetch_factor               : 4
+  select_by                     : balanced_acc
+  val_max_windows               : (full split)
+  weight_source                 : raw
+  class weights computed from   : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards
+  output_dir (final epoch)      : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final.pt
+  best_model_path               : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000013_raw_final_best.pt
+  checkpoint_dir                : /u/scratch/a/aparikh/enformer/playground/checkpoints_IHECRE00000013
+  num_processes                 : 1
+==============================================================================
+
+Starting distributed training using '/u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards_stratified'...
+Computing class weights from dataset...
+Class weights (raw, from /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000013/train_shards): tensor([2.9496e-01, 1.7091e-01, 8.3161e+00, 5.9867e-01, 1.4012e-02, 8.0234e-03,
+        1.1751e-01, 5.7519e+00, 5.7370e-01, 7.6157e-01, 1.9263e-02, 2.0880e-01,
+        2.2935e-02, 7.0371e-01, 3.7302e-01, 5.4069e-02, 9.5770e-03, 1.2591e-03],
+       device='cuda:0')
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+Epoch 1 | Step 0 | Loss: 2.8820
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/playground/finetune_enformer.py", line 490, in <module>
+    main()
+  File "/u/home/a/aparikh/enformer/playground/finetune_enformer.py", line 473, in main
+    summary = trainer.train(train_dataloader, val_dataloader, epochs=args.epochs)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 210, in train
+    self._train_one_epoch(train_dataloader, epoch)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 396, in _train_one_epoch
+    outputs = self.model(inputs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/utils/operations.py", line 943, in forward
+    return model_forward(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/utils/operations.py", line 931, in __call__
+    return convert_to_fp32(self.model_forward(*args, **kwargs))
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+    return func(*args, **kwargs)
+  File "/u/home/a/aparikh/enformer/templates/enformer_trainer.py", line 71, in forward
+    embeddings = self.enformer(input_ids, return_only_embeddings=True)  # [B, 896, 3072]
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 462, in forward
+    x = trunk_fn(x)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 431, in trunk_checkpointed
+    x = checkpoint_sequential(self.transformer, len(self.transformer), x)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py", line 593, in checkpoint_sequential
+    return run_function(end + 1, len(functions) - 1, functions)(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py", line 574, in forward
+    input = functions[j](input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 153, in forward
+    return self.fn(x, **kwargs) + x
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/enformer_pytorch/modeling_enformer.py", line 292, in forward
+    out = einsum('b h i j, b h j d -> b h i d', attn, v)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/functional.py", line 407, in einsum
+    return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 36.00 MiB. GPU 0 has a total capacity of 10.90 GiB of which 39.31 MiB is free. Including non-PyTorch memory, this process has 10.86 GiB memory in use. Of the allocated memory 10.64 GiB is allocated by PyTorch, and 53.34 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Stage 2 process exit code: 1 (at Tue Dec  1 09:16:09 PST 2026)
