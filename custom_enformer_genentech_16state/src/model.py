@@ -83,7 +83,39 @@ class CustomEnformer16State(nn.Module):
             # [B, 4, L] -> [B, L]
             input_ids = input_ids.argmax(dim=1)
 
-        embeddings = self.enformer(input_ids, return_only_embeddings=True)  # [B, 896, 3072]
+        # On <16 GB GPUs (e.g., 11 GB GTX 1080 Ti), checkpoint stem & conv_tower too
+        # so forward+backward fits comfortably in VRAM.
+        use_full_ckpt = (
+            getattr(self.enformer, "use_checkpointing", False)
+            and torch.is_grad_enabled()
+            and input_ids.is_cuda
+            and torch.cuda.get_device_properties(input_ids.device).total_memory < 16 * 1024**3
+        )
+        if use_full_ckpt:
+            from einops import rearrange
+            from enformer_pytorch.data import seq_indices_to_one_hot
+            from torch.utils.checkpoint import checkpoint, checkpoint_sequential
+
+            x = seq_indices_to_one_hot(input_ids)
+            no_batch = x.ndim == 2
+            if no_batch:
+                x = rearrange(x, "... -> () ...")
+            x = rearrange(x, "b n d -> b d n")
+            x = checkpoint(self.enformer.stem, x, use_reentrant=False)
+            x = checkpoint_sequential(
+                self.enformer.conv_tower, len(self.enformer.conv_tower), x, use_reentrant=False
+            )
+            x = rearrange(x, "b d n -> b n d")
+            x = checkpoint_sequential(
+                self.enformer.transformer, len(self.enformer.transformer), x, use_reentrant=False
+            )
+            x = self.enformer.crop_final(x)
+            embeddings = self.enformer.final_pointwise(x)
+            if no_batch:
+                embeddings = rearrange(embeddings, "() ... -> ...")
+        else:
+            embeddings = self.enformer(input_ids, return_only_embeddings=True)  # [B, 896, 3072]
+
         logits = self.classifier(embeddings)  # [B, 896, num_classes]
         return logits
 

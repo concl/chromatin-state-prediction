@@ -36,6 +36,8 @@ def run_chromosome_inference(
     window_size: int = 196608,
     bin_size: int = 128,
     mixed_precision: bool = True,
+    amp_dtype: torch.dtype = torch.float16,
+    batch_size: int = 8,
 ) -> pd.DataFrame:
     """Run sliding window inference along a single chromosome."""
     try:
@@ -54,38 +56,44 @@ def run_chromosome_inference(
     interval_start = None
     interval_end = None
 
-    for w_start in range(0, seq_len - window_size + 1, stride):
-        chunk = seq[w_start:w_start + window_size]
-        ids = encode_dna_sequence(chunk)
-        tensor = torch.from_numpy(ids).long().unsqueeze(0).to(device)
+    window_starts = list(range(0, seq_len - window_size + 1, stride))
+    for b_idx in range(0, len(window_starts), batch_size):
+        batch_starts = window_starts[b_idx:b_idx + batch_size]
+        tensors = []
+        for w_start in batch_starts:
+            chunk = seq[w_start:w_start + window_size]
+            ids = encode_dna_sequence(chunk)
+            tensors.append(torch.from_numpy(ids).long())
+        batch_tensor = torch.stack(tensors, dim=0).to(device, non_blocking=True)
 
         with torch.no_grad():
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(mixed_precision and device.type == "cuda")):
-                logits = model(tensor)  # [1, 896, 16]
-            preds = logits.argmax(dim=-1).squeeze(0).cpu().numpy()  # [896]
+            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=(mixed_precision and device.type == "cuda")):
+                logits = model(batch_tensor)  # [B, 896, 16]
+            batch_preds = logits.argmax(dim=-1).cpu().numpy()  # [B, 896]
 
-        pred_start = w_start + flank
-        for i, cls_idx in enumerate(preds):
-            bin_s = pred_start + i * bin_size
-            bin_e = bin_s + bin_size
-            state_name = idx_to_state.get(int(cls_idx), "Quies")
+        for w_start, preds in zip(batch_starts, batch_preds):
+            pred_start = w_start + flank
+            for i, cls_idx in enumerate(preds):
+                bin_s = pred_start + i * bin_size
+                bin_e = bin_s + bin_size
+                state_name = idx_to_state.get(int(cls_idx), "Quies")
 
-            if current_state is None:
-                current_state = state_name
-                interval_start = bin_s
-                interval_end = bin_e
-            elif current_state == state_name and bin_s == interval_end:
-                interval_end = bin_e
-            else:
-                records.append({
-                    "chrom": chrom,
-                    "start": interval_start,
-                    "end": interval_end,
-                    "state": current_state,
-                })
-                current_state = state_name
-                interval_start = bin_s
-                interval_end = bin_e
+                if current_state is None:
+                    current_state = state_name
+                    interval_start = bin_s
+                    interval_end = bin_e
+                elif current_state == state_name and bin_s == interval_end:
+                    interval_end = bin_e
+                else:
+                    records.append({
+                        "chrom": chrom,
+                        "start": interval_start,
+                        "end": interval_end,
+                        "state": current_state,
+                    })
+                    current_state = state_name
+                    interval_start = bin_s
+                    interval_end = bin_e
 
     if current_state is not None:
         records.append({
@@ -104,6 +112,8 @@ def main():
     parser.add_argument("--genome_dir", type=str, default=str(EXPERIMENT_ROOT.parent / "sample" / "human_genome"))
     parser.add_argument("--output_file", type=str, default=str(EXPERIMENT_ROOT / "predictions" / "custom_enformer_16state_predictions.bed.gz"))
     parser.add_argument("--chromosomes", nargs="+", default=DEFAULT_CHROMOSOMES)
+    parser.add_argument("--batch_size", type=int, default=8)
+    parser.add_argument("--mixed_precision", type=str, default="auto", choices=["auto", "no", "fp16", "bf16"])
     parser.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--config", type=str, default=str(EXPERIMENT_ROOT / "config" / "config.json"))
     args = parser.parse_args()
@@ -113,8 +123,18 @@ def main():
 
     state_to_idx, idx_to_state = load_state_mapping(EXPERIMENT_ROOT / cfg["state_mapping_file"])
     device = torch.device(args.device)
+    if device.type == "cuda":
+        torch.backends.cudnn.benchmark = True
 
-    print(f"Loading Custom Enformer model from {args.model_path} onto {device}...")
+    use_amp = (device.type == "cuda") and (args.mixed_precision != "no")
+    if args.mixed_precision == "bf16" or (
+        args.mixed_precision == "auto" and device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
+    ):
+        amp_dtype = torch.bfloat16
+    else:
+        amp_dtype = torch.float16
+
+    print(f"Loading Custom Enformer model from {args.model_path} onto {device} (batch_size={args.batch_size}, amp={use_amp}, dtype={amp_dtype if use_amp else 'fp32'})...", flush=True)
     model = CustomEnformer16State.load_checkpoint(args.model_path, device=device)
     model.eval()
 
@@ -122,16 +142,17 @@ def main():
     output_path = Path(args.output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    print(f"Running genome-wide inference for chromosomes: {args.chromosomes}")
+    print(f"Running genome-wide inference for chromosomes: {args.chromosomes}", flush=True)
     dfs = []
     for chrom in args.chromosomes:
-        print(f"Processing {chrom}...")
+        print(f"Processing {chrom}...", flush=True)
         df_chrom = run_chromosome_inference(
-            model, chrom, extractor, idx_to_state, device
+            model, chrom, extractor, idx_to_state, device,
+            mixed_precision=use_amp, amp_dtype=amp_dtype, batch_size=args.batch_size,
         )
         if not df_chrom.empty:
             dfs.append(df_chrom)
-            print(f"  {chrom}: {len(df_chrom):,} intervals generated")
+            print(f"  {chrom}: {len(df_chrom):,} intervals generated", flush=True)
 
     if dfs:
         all_df = pd.concat(dfs, ignore_index=True)

@@ -36,18 +36,28 @@ def generate_comparison_reports(
     g_overall = genentech_data["overall_metrics"]
 
     # 1. Overall Comparison Table
-    metrics_list = ["accuracy", "balanced_accuracy", "macro_f1", "weighted_f1"]
-    metric_labels = ["Accuracy", "Balanced Accuracy", "Macro-F1", "Weighted-F1"]
+    metrics_list = [
+        "accuracy", "balanced_accuracy", "macro_f1", "weighted_f1",
+        "macro_auroc", "weighted_auroc", "macro_ap", "weighted_ap",
+    ]
+    metric_labels = [
+        "Accuracy", "Balanced Accuracy", "Macro-F1", "Weighted-F1",
+        "Macro-AUROC", "Weighted-AUROC", "Macro-AP", "Weighted-AP",
+    ]
 
     overall_rows = []
     for label, key in zip(metric_labels, metrics_list):
-        c_val = float(c_overall.get(key, 0.0))
-        g_val = float(g_overall.get(key, 0.0))
-        diff = c_val - g_val
+        c_val = c_overall.get(key)
+        g_val = g_overall.get(key)
+        if c_val is None and g_val is None:
+            continue
+        c_num = float(c_val) if c_val is not None else None
+        g_num = float(g_val) if g_val is not None else None
+        diff = (c_num - g_num) if (c_num is not None and g_num is not None) else None
         overall_rows.append({
             "Metric": label,
-            "Custom Enformer": c_val,
-            "Genentech": g_val,
+            "Custom Enformer": c_num,
+            "Genentech": g_num,
             "Difference": diff,
         })
     overall_df = pd.DataFrame(overall_rows)
@@ -64,6 +74,10 @@ def generate_comparison_reports(
     for state in all_states:
         c_r = c_per_class.get(state, {"precision": 0.0, "recall": 0.0, "f1_score": 0.0, "support": 0})
         g_r = g_per_class.get(state, {"precision": 0.0, "recall": 0.0, "f1_score": 0.0, "support": 0})
+        c_auroc = c_r.get("auroc")
+        g_auroc = g_r.get("auroc")
+        c_ap = c_r.get("average_precision")
+        g_ap = g_r.get("average_precision")
         per_class_rows.append({
             "State": state,
             "Custom Precision": c_r["precision"],
@@ -75,6 +89,12 @@ def generate_comparison_reports(
             "Custom F1": c_r["f1_score"],
             "Genentech F1": g_r["f1_score"],
             "Delta F1": c_r["f1_score"] - g_r["f1_score"],
+            "Custom AUROC": c_auroc,
+            "Genentech AUROC": g_auroc,
+            "Delta AUROC": (c_auroc - g_auroc) if (c_auroc is not None and g_auroc is not None) else None,
+            "Custom AP": c_ap,
+            "Genentech AP": g_ap,
+            "Delta AP": (c_ap - g_ap) if (c_ap is not None and g_ap is not None) else None,
             "Support": c_r.get("support", g_r.get("support", 0)),
         })
     per_class_df = pd.DataFrame(per_class_rows)
@@ -82,46 +102,59 @@ def generate_comparison_reports(
     per_class_df.to_csv(per_class_csv, index=False)
 
     # 3. Textual Comparison Report
+    def _fmt(val: Optional[float], pct: bool = False, signed: bool = False) -> str:
+        if val is None:
+            return "N/A"
+        if pct:
+            return f"{val * 100:+.2f}%" if signed else f"{val * 100:.2f}%"
+        return f"{val:+.4f}" if signed else f"{val:.4f}"
+
     report_lines = [
-        "=" * 82,
+        "=" * 116,
         "CONTROLLED HEAD-TO-HEAD BENCHMARK: UCLA CUSTOM ENFORMER VS GENENTECH",
         "Genentech Original 16-State Full-Stack Chromatin Prediction Task",
-        "=" * 82,
+        "=" * 116,
         "",
         "1. OVERALL METRICS COMPARISON",
-        "-" * 82,
+        "-" * 116,
         f"{'Metric':<25s} | {'Custom Enformer':>16s} | {'Genentech':>16s} | {'Difference':>16s}",
-        "-" * 82,
+        "-" * 116,
     ]
     for row in overall_rows:
-        c_str = f"{row['Custom Enformer']*100:.2f}%" if "Accuracy" in row["Metric"] else f"{row['Custom Enformer']:.4f}"
-        g_str = f"{row['Genentech']*100:.2f}%" if "Accuracy" in row["Metric"] else f"{row['Genentech']:.4f}"
-        d_str = f"{row['Difference']*100:+.2f}%" if "Accuracy" in row["Metric"] else f"{row['Difference']:+.4f}"
+        is_pct = "Accuracy" in row["Metric"]
+        c_str = _fmt(row["Custom Enformer"], pct=is_pct, signed=False)
+        g_str = _fmt(row["Genentech"], pct=is_pct, signed=False)
+        d_str = _fmt(row["Difference"], pct=is_pct, signed=True)
         report_lines.append(f"{row['Metric']:<25s} | {c_str:>16s} | {g_str:>16s} | {d_str:>16s}")
     report_lines.extend([
-        "-" * 82,
+        "-" * 116,
         "",
-        "2. PER-CLASS F1-SCORE AND RECALL COMPARISON",
-        "-" * 82,
-        f"{'State':<12s} | {'Cust F1':>8s} {'Gen F1':>8s} {'Delta F1':>9s} | {'Cust Rec':>8s} {'Gen Rec':>8s} {'Delta Rec':>9s} | {'Support':>8s}",
-        "-" * 82,
+        "2. PER-CLASS F1-SCORE, RECALL, AUROC, AND AVERAGE PRECISION COMPARISON",
+        "-" * 116,
+        f"{'State':<12s} | {'Cust F1':>7s} {'Gen F1':>7s} {'dF1':>8s} | "
+        f"{'Cust AUC':>8s} {'Gen AUC':>8s} {'dAUC':>8s} | "
+        f"{'Cust AP':>8s} {'Gen AP':>8s} {'dAP':>8s} | {'Support':>8s}",
+        "-" * 116,
     ])
     for row in per_class_rows:
         report_lines.append(
             f"{row['State']:<12s} | "
-            f"{row['Custom F1']:8.4f} {row['Genentech F1']:8.4f} {row['Delta F1']:+9.4f} | "
-            f"{row['Custom Recall']*100:7.1f}% {row['Genentech Recall']*100:7.1f}% {row['Delta Recall']*100:+8.1f}% | "
+            f"{row['Custom F1']:7.4f} {row['Genentech F1']:7.4f} {row['Delta F1']:+8.4f} | "
+            f"{_fmt(row['Custom AUROC']):>8s} {_fmt(row['Genentech AUROC']):>8s} {_fmt(row['Delta AUROC'], signed=True):>8s} | "
+            f"{_fmt(row['Custom AP']):>8s} {_fmt(row['Genentech AP']):>8s} {_fmt(row['Delta AP'], signed=True):>8s} | "
             f"{row['Support']:8d}"
         )
     report_lines.extend([
-        "=" * 82,
+        "=" * 116,
         "",
         "3. SUMMARY INTERPRETATION",
-        "-" * 82,
+        "-" * 116,
         f"- Custom Enformer Balanced Accuracy: {c_overall['balanced_accuracy']*100:.2f}% vs Genentech: {g_overall['balanced_accuracy']*100:.2f}% (Delta: {(c_overall['balanced_accuracy'] - g_overall['balanced_accuracy'])*100:+.2f}%)",
         f"- Custom Enformer Overall Accuracy : {c_overall['accuracy']*100:.2f}% vs Genentech: {g_overall['accuracy']*100:.2f}% (Delta: {(c_overall['accuracy'] - g_overall['accuracy'])*100:+.2f}%)",
         f"- Custom Enformer Macro-F1         : {c_overall['macro_f1']:.4f} vs Genentech: {g_overall['macro_f1']:.4f} (Delta: {(c_overall['macro_f1'] - g_overall['macro_f1']):+.4f})",
-        "=" * 82,
+        f"- Custom Enformer Macro-AUROC      : {_fmt(c_overall.get('macro_auroc'))} vs Genentech: {_fmt(g_overall.get('macro_auroc'))}",
+        f"- Custom Enformer Macro-AP         : {_fmt(c_overall.get('macro_ap'))} vs Genentech: {_fmt(g_overall.get('macro_ap'))}",
+        "=" * 116,
     ])
 
     report_text = "\n".join(report_lines)

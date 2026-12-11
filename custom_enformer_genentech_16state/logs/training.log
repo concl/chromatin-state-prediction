@@ -383,3 +383,279 @@ Class weights (computed from train split):
   Step 17300 | Avg Loss: 19.2269 | LR: 4.87e-05
   Step 17350 | Avg Loss: 18.9248 | LR: 4.87e-05
   Step 17400 | Avg Loss: 20.3575 | LR: 4.87e-05
+==============================================================================
+TRAINING UCLA CUSTOM ENFORMER ON GENENTECH 16-STATE FULL-STACK TASK
+==============================================================================
+  Train intervals   : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/train_intervals.parquet
+  Val intervals     : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/val_intervals.parquet
+  Genome directory  : /u/home/a/aparikh/enformer/sample/human_genome
+  Epochs            : 3
+  Micro-batch size  : 2
+  Grad accumulation : 5
+  Effective batch   : 10
+  Learning rate     : 5e-05
+  Warmup steps      : 100
+  Max steps/epoch   : 3000
+  Max val samples   : 5000
+  Save every steps  : 1000
+  Mixed precision   : bf16
+  Checkpoint dir    : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints
+==============================================================================
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+
+Class weights (computed from train split):
+  Acet       (idx  0): 0.2816
+  BivProm    (idx  1): 1.5185
+  DNase      (idx  2): 3.5294
+  EnhA       (idx  3): 0.2846
+  EnhWk      (idx  4): 0.2836
+  GapArtf    (idx  5): 1.3482
+  HET        (idx  6): 0.3012
+  PromF      (idx  7): 0.8295
+  Quies      (idx  8): 0.2854
+  ReprPC     (idx  9): 0.2897
+  TSS        (idx 10): 3.0385
+  Tx         (idx 11): 0.2864
+  TxEnh      (idx 12): 0.3815
+  TxEx       (idx 13): 0.6076
+  TxWk       (idx 14): 0.2848
+  znf        (idx 15): 2.4496
+
+--- Epoch 1/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step    50 | Avg Loss: 2.7714 | LR: 2.50e-05
+  Step   100 | Avg Loss: 2.7153 | LR: 5.00e-05
+  Step   150 | Avg Loss: 2.6321 | LR: 4.97e-05
+  Step   200 | Avg Loss: 2.5065 | LR: 4.94e-05
+  Step   250 | Avg Loss: 2.4342 | LR: 4.92e-05
+  Step   300 | Avg Loss: 2.2946 | LR: 4.89e-05
+  Step   350 | Avg Loss: 2.2164 | LR: 4.86e-05
+  Step   400 | Avg Loss: 2.1144 | LR: 4.83e-05
+  Step   450 | Avg Loss: 1.9830 | LR: 4.80e-05
+  Step   500 | Avg Loss: 1.9102 | LR: 4.78e-05
+  Step   550 | Avg Loss: 1.9692 | LR: 4.75e-05
+  Step   600 | Avg Loss: 1.8272 | LR: 4.72e-05
+  Step   650 | Avg Loss: 1.7324 | LR: 4.69e-05
+  Step   700 | Avg Loss: 1.7182 | LR: 4.66e-05
+  Step   750 | Avg Loss: 1.6762 | LR: 4.63e-05
+  Step   800 | Avg Loss: 1.6412 | LR: 4.61e-05
+  Step   850 | Avg Loss: 1.6323 | LR: 4.58e-05
+  Step   900 | Avg Loss: 1.6112 | LR: 4.55e-05
+  Step   950 | Avg Loss: 1.5834 | LR: 4.52e-05
+  Step  1000 | Avg Loss: 1.5407 | LR: 4.49e-05
+  [Checkpoint] Saved periodic state at global step 1000
+  Step  1050 | Avg Loss: 1.5487 | LR: 4.47e-05
+  Step  1100 | Avg Loss: 1.5454 | LR: 4.44e-05
+  Step  1150 | Avg Loss: 1.4868 | LR: 4.41e-05
+  Step  1200 | Avg Loss: 1.4936 | LR: 4.38e-05
+  Step  1250 | Avg Loss: 1.5121 | LR: 4.35e-05
+  Step  1300 | Avg Loss: 1.4973 | LR: 4.33e-05
+  Step  1350 | Avg Loss: 1.4024 | LR: 4.30e-05
+  Step  1400 | Avg Loss: 1.5002 | LR: 4.27e-05
+  Step  1450 | Avg Loss: 1.4798 | LR: 4.24e-05
+  Step  1500 | Avg Loss: 1.4174 | LR: 4.21e-05
+  Step  1550 | Avg Loss: 1.3897 | LR: 4.19e-05
+  Step  1600 | Avg Loss: 1.4488 | LR: 4.16e-05
+  Step  1650 | Avg Loss: 1.4129 | LR: 4.13e-05
+  Step  1700 | Avg Loss: 1.4415 | LR: 4.10e-05
+  Step  1750 | Avg Loss: 1.3766 | LR: 4.07e-05
+  Step  1800 | Avg Loss: 1.4161 | LR: 4.04e-05
+  Step  1850 | Avg Loss: 1.3839 | LR: 4.02e-05
+  Step  1900 | Avg Loss: 1.4825 | LR: 3.99e-05
+  Step  1950 | Avg Loss: 1.4387 | LR: 3.96e-05
+  Step  2000 | Avg Loss: 1.2996 | LR: 3.93e-05
+  [Checkpoint] Saved periodic state at global step 2000
+  Step  2050 | Avg Loss: 1.3777 | LR: 3.90e-05
+  Step  2100 | Avg Loss: 1.3321 | LR: 3.88e-05
+  Step  2150 | Avg Loss: 1.3883 | LR: 3.85e-05
+  Step  2200 | Avg Loss: 1.3798 | LR: 3.82e-05
+  Step  2250 | Avg Loss: 1.2763 | LR: 3.79e-05
+  Step  2300 | Avg Loss: 1.3169 | LR: 3.76e-05
+  Step  2350 | Avg Loss: 1.4378 | LR: 3.74e-05
+  Step  2400 | Avg Loss: 1.3480 | LR: 3.71e-05
+  Step  2450 | Avg Loss: 1.4181 | LR: 3.68e-05
+  Step  2500 | Avg Loss: 1.2544 | LR: 3.65e-05
+  Step  2550 | Avg Loss: 1.1961 | LR: 3.62e-05
+  Step  2600 | Avg Loss: 1.4596 | LR: 3.60e-05
+  Step  2650 | Avg Loss: 1.3069 | LR: 3.57e-05
+  Step  2700 | Avg Loss: 1.3985 | LR: 3.54e-05
+  Step  2750 | Avg Loss: 1.3596 | LR: 3.51e-05
+  Step  2800 | Avg Loss: 1.2978 | LR: 3.48e-05
+  Step  2850 | Avg Loss: 1.3894 | LR: 3.46e-05
+  Step  2900 | Avg Loss: 1.2963 | LR: 3.43e-05
+  Step  2950 | Avg Loss: 1.3424 | LR: 3.40e-05
+  Step  3000 | Avg Loss: 1.2595 | LR: 3.37e-05
+  [Checkpoint] Saved periodic state at global step 3000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 1 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 1 Summary:
+  Val Loss         : 1.5590
+  Val Accuracy     : 0.4760
+  Val Balanced Acc : 0.4907
+  Val Macro-F1     : 0.4796
+  Elapsed Time     : 10936.3s
+  >>> New best validation balanced accuracy: 0.4907! Saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints/best.ckpt
+
+--- Epoch 2/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step  3050 | Avg Loss: 1.2824 | LR: 3.34e-05
+  Step  3100 | Avg Loss: 1.3442 | LR: 3.31e-05
+  Step  3150 | Avg Loss: 1.3784 | LR: 3.29e-05
+  Step  3200 | Avg Loss: 1.1253 | LR: 3.26e-05
+  Step  3250 | Avg Loss: 1.2446 | LR: 3.23e-05
+  Step  3300 | Avg Loss: 1.2783 | LR: 3.20e-05
+  Step  3350 | Avg Loss: 1.3071 | LR: 3.17e-05
+  Step  3400 | Avg Loss: 1.3048 | LR: 3.15e-05
+  Step  3450 | Avg Loss: 1.2985 | LR: 3.12e-05
+  Step  3500 | Avg Loss: 1.3917 | LR: 3.09e-05
+  Step  3550 | Avg Loss: 1.2850 | LR: 3.06e-05
+  Step  3600 | Avg Loss: 1.2933 | LR: 3.03e-05
+  Step  3650 | Avg Loss: 1.2509 | LR: 3.01e-05
+  Step  3700 | Avg Loss: 1.3375 | LR: 2.98e-05
+  Step  3750 | Avg Loss: 1.2529 | LR: 2.95e-05
+  Step  3800 | Avg Loss: 1.2853 | LR: 2.92e-05
+  Step  3850 | Avg Loss: 1.2280 | LR: 2.89e-05
+  Step  3900 | Avg Loss: 1.2968 | LR: 2.87e-05
+  Step  3950 | Avg Loss: 1.3413 | LR: 2.84e-05
+  Step  4000 | Avg Loss: 1.2837 | LR: 2.81e-05
+  [Checkpoint] Saved periodic state at global step 4000
+  Step  4050 | Avg Loss: 1.3094 | LR: 2.78e-05
+  Step  4100 | Avg Loss: 1.1943 | LR: 2.75e-05
+  Step  4150 | Avg Loss: 1.2256 | LR: 2.72e-05
+  Step  4200 | Avg Loss: 1.3065 | LR: 2.70e-05
+  Step  4250 | Avg Loss: 1.2935 | LR: 2.67e-05
+  Step  4300 | Avg Loss: 1.2367 | LR: 2.64e-05
+  Step  4350 | Avg Loss: 1.3243 | LR: 2.61e-05
+  Step  4400 | Avg Loss: 1.2283 | LR: 2.58e-05
+  Step  4450 | Avg Loss: 1.2588 | LR: 2.56e-05
+  Step  4500 | Avg Loss: 1.2743 | LR: 2.53e-05
+  Step  4550 | Avg Loss: 1.1173 | LR: 2.50e-05
+  Step  4600 | Avg Loss: 1.2832 | LR: 2.47e-05
+  Step  4650 | Avg Loss: 1.2610 | LR: 2.44e-05
+  Step  4700 | Avg Loss: 1.2505 | LR: 2.42e-05
+  Step  4750 | Avg Loss: 1.2303 | LR: 2.39e-05
+  Step  4800 | Avg Loss: 1.3154 | LR: 2.36e-05
+  Step  4850 | Avg Loss: 1.2395 | LR: 2.33e-05
+  Step  4900 | Avg Loss: 1.2069 | LR: 2.30e-05
+  Step  4950 | Avg Loss: 1.1851 | LR: 2.28e-05
+  Step  5000 | Avg Loss: 1.2372 | LR: 2.25e-05
+  [Checkpoint] Saved periodic state at global step 5000
+  Step  5050 | Avg Loss: 1.1570 | LR: 2.22e-05
+  Step  5100 | Avg Loss: 1.3602 | LR: 2.19e-05
+  Step  5150 | Avg Loss: 1.2397 | LR: 2.16e-05
+  Step  5200 | Avg Loss: 1.2398 | LR: 2.13e-05
+  Step  5250 | Avg Loss: 1.1633 | LR: 2.11e-05
+  Step  5300 | Avg Loss: 1.3131 | LR: 2.08e-05
+  Step  5350 | Avg Loss: 1.2627 | LR: 2.05e-05
+  Step  5400 | Avg Loss: 1.2755 | LR: 2.02e-05
+  Step  5450 | Avg Loss: 1.3026 | LR: 1.99e-05
+  Step  5500 | Avg Loss: 1.2143 | LR: 1.97e-05
+  Step  5550 | Avg Loss: 1.2363 | LR: 1.94e-05
+  Step  5600 | Avg Loss: 1.2732 | LR: 1.91e-05
+  Step  5650 | Avg Loss: 1.1816 | LR: 1.88e-05
+  Step  5700 | Avg Loss: 1.1867 | LR: 1.85e-05
+  Step  5750 | Avg Loss: 1.2111 | LR: 1.83e-05
+  Step  5800 | Avg Loss: 1.2484 | LR: 1.80e-05
+  Step  5850 | Avg Loss: 1.1485 | LR: 1.77e-05
+  Step  5900 | Avg Loss: 1.2320 | LR: 1.74e-05
+  Step  5950 | Avg Loss: 1.2666 | LR: 1.71e-05
+  Step  6000 | Avg Loss: 1.3333 | LR: 1.69e-05
+  [Checkpoint] Saved periodic state at global step 6000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 2 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 2 Summary:
+  Val Loss         : 1.5165
+  Val Accuracy     : 0.4894
+  Val Balanced Acc : 0.5103
+  Val Macro-F1     : 0.5003
+  Elapsed Time     : 10878.6s
+  >>> New best validation balanced accuracy: 0.5103! Saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints/best.ckpt
+
+--- Epoch 3/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step  6050 | Avg Loss: 1.2493 | LR: 1.66e-05
+  Step  6100 | Avg Loss: 1.2373 | LR: 1.63e-05
+  Step  6150 | Avg Loss: 1.2263 | LR: 1.60e-05
+  Step  6200 | Avg Loss: 1.1568 | LR: 1.57e-05
+  Step  6250 | Avg Loss: 1.2689 | LR: 1.54e-05
+  Step  6300 | Avg Loss: 1.3112 | LR: 1.52e-05
+  Step  6350 | Avg Loss: 1.1752 | LR: 1.49e-05
+  Step  6400 | Avg Loss: 1.2377 | LR: 1.46e-05
+  Step  6450 | Avg Loss: 1.2380 | LR: 1.43e-05
+  Step  6500 | Avg Loss: 1.2367 | LR: 1.40e-05
+  Step  6550 | Avg Loss: 1.1660 | LR: 1.38e-05
+  Step  6600 | Avg Loss: 1.3241 | LR: 1.35e-05
+  Step  6650 | Avg Loss: 1.2058 | LR: 1.32e-05
+  Step  6700 | Avg Loss: 1.1977 | LR: 1.29e-05
+  Step  6750 | Avg Loss: 1.2604 | LR: 1.26e-05
+  Step  6800 | Avg Loss: 1.2430 | LR: 1.24e-05
+  Step  6850 | Avg Loss: 1.2345 | LR: 1.21e-05
+  Step  6900 | Avg Loss: 1.1781 | LR: 1.18e-05
+  Step  6950 | Avg Loss: 1.1852 | LR: 1.15e-05
+  Step  7000 | Avg Loss: 1.2319 | LR: 1.12e-05
+  [Checkpoint] Saved periodic state at global step 7000
+  Step  7050 | Avg Loss: 1.2224 | LR: 1.10e-05
+  Step  7100 | Avg Loss: 1.2712 | LR: 1.07e-05
+  Step  7150 | Avg Loss: 1.3018 | LR: 1.04e-05
+  Step  7200 | Avg Loss: 1.2044 | LR: 1.01e-05
+  Step  7250 | Avg Loss: 1.1729 | LR: 9.83e-06
+  Step  7300 | Avg Loss: 1.2386 | LR: 9.55e-06
+  Step  7350 | Avg Loss: 1.3224 | LR: 9.27e-06
+  Step  7400 | Avg Loss: 1.1819 | LR: 8.99e-06
+  Step  7450 | Avg Loss: 1.2285 | LR: 8.71e-06
+  Step  7500 | Avg Loss: 1.1898 | LR: 8.43e-06
+  Step  7550 | Avg Loss: 1.2098 | LR: 8.15e-06
+  Step  7600 | Avg Loss: 1.1872 | LR: 7.87e-06
+  Step  7650 | Avg Loss: 1.2549 | LR: 7.58e-06
+  Step  7700 | Avg Loss: 1.1707 | LR: 7.30e-06
+  Step  7750 | Avg Loss: 1.2003 | LR: 7.02e-06
+  Step  7800 | Avg Loss: 1.2226 | LR: 6.74e-06
+  Step  7850 | Avg Loss: 1.1233 | LR: 6.46e-06
+  Step  7900 | Avg Loss: 1.2484 | LR: 6.18e-06
+  Step  7950 | Avg Loss: 1.1538 | LR: 5.90e-06
+  Step  8000 | Avg Loss: 1.2433 | LR: 5.62e-06
+  [Checkpoint] Saved periodic state at global step 8000
+  Step  8050 | Avg Loss: 1.1793 | LR: 5.34e-06
+  Step  8100 | Avg Loss: 1.1850 | LR: 5.06e-06
+  Step  8150 | Avg Loss: 1.1491 | LR: 4.78e-06
+  Step  8200 | Avg Loss: 1.1898 | LR: 4.49e-06
+  Step  8250 | Avg Loss: 1.1977 | LR: 4.21e-06
+  Step  8300 | Avg Loss: 1.2476 | LR: 3.93e-06
+  Step  8350 | Avg Loss: 1.2712 | LR: 3.65e-06
+  Step  8400 | Avg Loss: 1.2050 | LR: 3.37e-06
+  Step  8450 | Avg Loss: 1.1827 | LR: 3.09e-06
+  Step  8500 | Avg Loss: 1.1823 | LR: 2.81e-06
+  Step  8550 | Avg Loss: 1.2056 | LR: 2.53e-06
+  Step  8600 | Avg Loss: 1.2340 | LR: 2.25e-06
+  Step  8650 | Avg Loss: 1.1860 | LR: 1.97e-06
+  Step  8700 | Avg Loss: 1.2310 | LR: 1.69e-06
+  Step  8750 | Avg Loss: 1.1762 | LR: 1.40e-06
+  Step  8800 | Avg Loss: 1.1291 | LR: 1.12e-06
+  Step  8850 | Avg Loss: 1.2057 | LR: 8.43e-07
+  Step  8900 | Avg Loss: 1.2106 | LR: 5.62e-07
+  Step  8950 | Avg Loss: 1.2642 | LR: 2.81e-07
+  Step  9000 | Avg Loss: 1.1757 | LR: 0.00e+00
+  [Checkpoint] Saved periodic state at global step 9000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 3 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 3 Summary:
+  Val Loss         : 1.4966
+  Val Accuracy     : 0.4778
+  Val Balanced Acc : 0.5094
+  Val Macro-F1     : 0.4861
+  Elapsed Time     : 10878.1s
+
+Training complete. Summary saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/training_summary.json

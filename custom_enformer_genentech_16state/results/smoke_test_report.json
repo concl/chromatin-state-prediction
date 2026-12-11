@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27 18:13:16",
+  "timestamp": "2026-12-01 23:51:54",
   "all_passed": true,
   "device": "cuda",
   "checks": {
@@ -49,7 +49,7 @@
     },
     "check_9_gradients": {
       "passed": true,
-      "loss": 2.921875
+      "loss": 2.583984375
     },
     "check_10_checkpoint_roundtrip": {
       "passed": true

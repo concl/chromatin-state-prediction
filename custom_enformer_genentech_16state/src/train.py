@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -68,15 +69,22 @@ def main():
     parser.add_argument("--warmup_steps", type=int, default=100)
     parser.add_argument("--grad_clip_norm", type=float, default=1.0)
     parser.add_argument("--max_steps_per_epoch", type=int, default=None)
+    parser.add_argument("--save_steps", type=int, default=1000)
     parser.add_argument("--mixed_precision", type=str, default="fp16", choices=["no", "fp16", "bf16"])
-    parser.add_argument("--num_workers", type=int, default=2)
+    parser.add_argument("--num_workers", type=int, default=4)
+    parser.add_argument("--prefetch_factor", type=int, default=4)
+    parser.add_argument("--val_batch_size", type=int, default=None)
     parser.add_argument("--checkpoint_dir", type=str, default=str(EXPERIMENT_ROOT / "checkpoints"))
     parser.add_argument("--resume_from", type=str, default=None)
     parser.add_argument("--max_train_samples", type=int, default=None)
     parser.add_argument("--max_val_samples", type=int, default=None)
     parser.add_argument("--log_file", type=str, default=str(EXPERIMENT_ROOT / "logs" / "training.log"))
+    parser.add_argument("--summary_path", type=str, default=str(EXPERIMENT_ROOT / "results" / "training_summary.json"))
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
+
+    if torch.cuda.is_available():
+        torch.backends.cudnn.benchmark = True
 
     # Load configuration
     with open(args.config) as f:
@@ -110,9 +118,12 @@ def main():
         print(f"  Effective batch   : {args.batch_size * args.gradient_accumulation_steps}")
         print(f"  Learning rate     : {args.lr}")
         print(f"  Warmup steps      : {args.warmup_steps}")
+        print(f"  Max steps/epoch   : {args.max_steps_per_epoch or 'uncapped'}")
+        print(f"  Max val samples   : {args.max_val_samples or 'all'}")
+        print(f"  Save every steps  : {args.save_steps}")
         print(f"  Mixed precision   : {args.mixed_precision}")
         print(f"  Checkpoint dir    : {checkpoint_dir}")
-        print("=" * 78)
+        print("=" * 78, flush=True)
 
     # State mapping and class weights
     state_to_idx, idx_to_state = load_state_mapping(EXPERIMENT_ROOT / cfg["state_mapping_file"])
@@ -137,17 +148,29 @@ def main():
 
     # Resume from checkpoint if requested
     start_epoch = 0
+    resume_epoch_steps = 0
+    global_step = 0
     best_val_bal_acc = 0.0
+    train_state_file = None
     if args.resume_from and Path(args.resume_from).exists():
         if accelerator.is_main_process:
-            print(f"\nResuming from checkpoint: {args.resume_from}")
+            print(f"\nResuming from checkpoint: {args.resume_from}", flush=True)
         model = CustomEnformer16State.load_checkpoint(args.resume_from, device=accelerator.device)
         meta_file = Path(args.resume_from).with_suffix(".meta.json")
         if meta_file.exists():
             with open(meta_file) as f:
                 meta = json.load(f)
-            start_epoch = meta.get("epoch", 0) + 1
+            if meta.get("completed_epoch", True):
+                start_epoch = meta.get("epoch", 0) + 1
+                resume_epoch_steps = 0
+            else:
+                start_epoch = meta.get("epoch", 0)
+                resume_epoch_steps = meta.get("epoch_steps", 0)
+            global_step = meta.get("global_step", 0)
             best_val_bal_acc = meta.get("best_val_bal_acc", 0.0)
+        candidate_ts = Path(args.resume_from).with_suffix(".train_state.pt")
+        if candidate_ts.exists():
+            train_state_file = candidate_ts
 
     # Optimizer
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=cfg["training_params"]["weight_decay"])
@@ -169,23 +192,34 @@ def main():
         max_samples=args.max_val_samples,
     )
 
+    loader_kwargs = {
+        "num_workers": args.num_workers,
+        "pin_memory": torch.cuda.is_available(),
+    }
+    if args.num_workers > 0:
+        loader_kwargs["persistent_workers"] = True
+        loader_kwargs["prefetch_factor"] = args.prefetch_factor
+
+    val_batch_size = args.val_batch_size or max(args.batch_size, 4)
+
     train_loader = DataLoader(
         train_dataset,
         batch_size=args.batch_size,
         shuffle=True,
-        num_workers=args.num_workers,
-        pin_memory=torch.cuda.is_available(),
+        **loader_kwargs,
     )
     val_loader = DataLoader(
         val_dataset,
-        batch_size=args.batch_size,
+        batch_size=val_batch_size,
         shuffle=False,
-        num_workers=args.num_workers,
-        pin_memory=torch.cuda.is_available(),
+        **loader_kwargs,
     )
 
     # LR Scheduler
-    total_opt_steps = (len(train_loader) // args.gradient_accumulation_steps) * args.epochs
+    steps_per_epoch = max(1, len(train_loader) // args.gradient_accumulation_steps)
+    if args.max_steps_per_epoch:
+        steps_per_epoch = min(steps_per_epoch, args.max_steps_per_epoch)
+    total_opt_steps = max(1, steps_per_epoch * args.epochs)
     warmup_steps = min(args.warmup_steps, max(1, total_opt_steps // 10))
 
     def _lr_lambda(current_step: int) -> float:
@@ -201,21 +235,59 @@ def main():
         model, optimizer, train_loader, val_loader, lr_scheduler
     )
 
+    if train_state_file is not None:
+        ts = torch.load(train_state_file, map_location="cpu", weights_only=False)
+        if "optimizer" in ts:
+            optimizer.load_state_dict(ts["optimizer"])
+        if "lr_scheduler" in ts:
+            lr_scheduler.load_state_dict(ts["lr_scheduler"])
+
+    if start_epoch >= args.epochs:
+        if accelerator.is_main_process:
+            print(f"\nCheckpoint already completed epoch {start_epoch}/{args.epochs}; nothing left to train.", flush=True)
+        return
+
+    def _save_last_checkpoint(epoch_idx: int, ep_steps: int, completed_epoch: bool, metadata: dict) -> None:
+        last_path = checkpoint_dir / "last.ckpt"
+        unwrapped_model = accelerator.unwrap_model(model)
+        unwrapped_model.save_checkpoint(last_path, metadata=metadata)
+        meta_path = last_path.with_suffix(".meta.json")
+        meta_path.write_text(json.dumps({
+            "epoch": epoch_idx,
+            "epoch_steps": ep_steps,
+            "global_step": global_step,
+            "best_val_bal_acc": best_val_bal_acc,
+            "completed_epoch": completed_epoch,
+            **metadata,
+        }, indent=2))
+        torch.save({
+            "optimizer": optimizer.state_dict(),
+            "lr_scheduler": lr_scheduler.state_dict(),
+        }, last_path.with_suffix(".train_state.pt"))
+
     # Training Loop
-    global_step = 0
     training_history = []
 
     for epoch in range(start_epoch, args.epochs):
         model.train()
         epoch_loss = 0.0
-        step_loss = 0.0
+        valid_loss_sum = 0.0
+        valid_loss_count = 0
+        nan_loss_count = 0
         t0 = time.time()
 
         if accelerator.is_main_process:
-            print(f"\n--- Epoch {epoch + 1}/{args.epochs} ---")
+            print(f"\n--- Epoch {epoch + 1}/{args.epochs} ---", flush=True)
 
-        epoch_steps = 0
+        epoch_steps = resume_epoch_steps if epoch == start_epoch else 0
+        resume_epoch_steps = 0
+
         for step, (inputs, targets) in enumerate(train_loader):
+            if args.max_steps_per_epoch and epoch_steps >= args.max_steps_per_epoch:
+                if accelerator.is_main_process:
+                    print(f"  Reached max_steps_per_epoch ({args.max_steps_per_epoch}); ending epoch early.", flush=True)
+                break
+
             with accelerator.accumulate(model):
                 with accelerator.autocast():
                     unwrapped_model = accelerator.unwrap_model(model)
@@ -232,21 +304,33 @@ def main():
                 lr_scheduler.step()
                 optimizer.zero_grad()
 
-                epoch_loss += loss.item()
-                step_loss += loss.item()
+                loss_val = loss.item()
+                if math.isfinite(loss_val):
+                    epoch_loss += loss_val
+                    valid_loss_sum += loss_val
+                    valid_loss_count += 1
+                else:
+                    nan_loss_count += 1
 
             if accelerator.sync_gradients:
                 global_step += 1
                 epoch_steps += 1
                 if global_step % 50 == 0 and accelerator.is_main_process:
-                    avg_loss = step_loss / 50.0
+                    avg_loss = (valid_loss_sum / valid_loss_count) if valid_loss_count > 0 else float("nan")
                     current_lr = lr_scheduler.get_last_lr()[0]
-                    print(f"  Step {global_step:5d} | Avg Loss: {avg_loss:.4f} | LR: {current_lr:.2e}")
-                    step_loss = 0.0
+                    nan_note = f" | NaN microbatches: {nan_loss_count}" if nan_loss_count > 0 else ""
+                    print(f"  Step {global_step:5d} | Avg Loss: {avg_loss:.4f} | LR: {current_lr:.2e}{nan_note}", flush=True)
+                    valid_loss_sum = 0.0
+                    valid_loss_count = 0
+                    nan_loss_count = 0
+
+                if args.save_steps and args.save_steps > 0 and (global_step % args.save_steps == 0) and accelerator.is_main_process:
+                    _save_last_checkpoint(epoch, epoch_steps, completed_epoch=False, metadata={"step": global_step})
+                    print(f"  [Checkpoint] Saved periodic state at global step {global_step}", flush=True)
 
                 if args.max_steps_per_epoch and epoch_steps >= args.max_steps_per_epoch:
                     if accelerator.is_main_process:
-                        print(f"  Reached max_steps_per_epoch ({args.max_steps_per_epoch}); ending epoch early.")
+                        print(f"  Reached max_steps_per_epoch ({args.max_steps_per_epoch}); ending epoch early.", flush=True)
                     break
 
         # Epoch Validation
@@ -256,11 +340,17 @@ def main():
         val_targets = []
 
         if accelerator.is_main_process:
-            print(f"\nRunning validation for epoch {epoch + 1}...")
+            print(f"\nRunning validation for epoch {epoch + 1} ({len(val_dataset):,} intervals)...", flush=True)
 
         with torch.no_grad():
             for inputs, targets in val_loader:
-                with accelerator.autocast():
+                # Avoid FP16 autocast overflow during unscaled validation; run FP32 when trainer uses fp16.
+                val_ctx = (
+                    torch.amp.autocast("cuda", enabled=False)
+                    if accelerator.mixed_precision == "fp16"
+                    else accelerator.autocast()
+                )
+                with val_ctx:
                     unwrapped_model = accelerator.unwrap_model(model)
                     binned_logits = model(inputs)
                     interval_logits = binned_logits[:, unwrapped_model.interval_bin_start:unwrapped_model.interval_bin_end, :].mean(dim=1)
@@ -285,7 +375,7 @@ def main():
             print(f"  Val Accuracy     : {val_metrics['accuracy']:.4f}")
             print(f"  Val Balanced Acc : {val_metrics['balanced_accuracy']:.4f}")
             print(f"  Val Macro-F1     : {val_metrics['macro_f1']:.4f}")
-            print(f"  Elapsed Time     : {val_metrics['epoch_time_s']:.1f}s")
+            print(f"  Elapsed Time     : {val_metrics['epoch_time_s']:.1f}s", flush=True)
 
             training_history.append(val_metrics)
 
@@ -297,16 +387,15 @@ def main():
                 unwrapped_model.save_checkpoint(best_path, metadata=val_metrics)
                 meta_path = checkpoint_dir / "best.best.json"
                 meta_path.write_text(json.dumps(val_metrics, indent=2))
-                print(f"  >>> New best validation balanced accuracy: {best_val_bal_acc:.4f}! Saved to {best_path}")
+                print(f"  >>> New best validation balanced accuracy: {best_val_bal_acc:.4f}! Saved to {best_path}", flush=True)
 
             # Save last checkpoint
-            last_path = checkpoint_dir / "last.ckpt"
-            unwrapped_model = accelerator.unwrap_model(model)
-            unwrapped_model.save_checkpoint(last_path, metadata=val_metrics)
+            _save_last_checkpoint(epoch, epoch_steps, completed_epoch=True, metadata=val_metrics)
 
     # Save training history
     if accelerator.is_main_process:
-        history_path = EXPERIMENT_ROOT / "results" / "training_summary.json"
+        history_path = Path(args.summary_path)
+        history_path.parent.mkdir(parents=True, exist_ok=True)
         history_path.write_text(json.dumps({
             "history": training_history,
             "best_val_balanced_acc": best_val_bal_acc,

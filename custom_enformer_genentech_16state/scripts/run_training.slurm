@@ -1,13 +1,13 @@
 #!/bin/bash
 #SBATCH --job-name=custom-enformer-16state
 #SBATCH --account=pi_ernst
-#SBATCH --time=48:00:00
+#SBATCH --time=24:00:00
 #SBATCH --mem=32G
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --gres=gpu:1
-#SBATCH --constraint=V100
-#SBATCH --output=custom_enformer_genentech_16state/logs/slurm_%j.out
+#SBATCH --constraint=V100|A100|L40S|H100|H200|A6000
+#SBATCH --output=/u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/slurm_%j.out
 
 # =============================================================================
 # run_training.slurm
@@ -73,10 +73,14 @@ SMOKE_ONLY=0
 
 EPOCHS=3
 LEARNING_RATE=5e-5
-BATCH_SIZE=1
-GRAD_ACCUM=10
-MIXED_PRECISION="fp16"
-MAX_STEPS_PER_EPOCH=""
+BATCH_SIZE=2
+GRAD_ACCUM=5
+MIXED_PRECISION="auto"
+MAX_STEPS_PER_EPOCH=3000
+MAX_VAL_SAMPLES=5000
+SAVE_STEPS=1000
+EVAL_BATCH_SIZE=8
+INFER_BATCH_SIZE=8
 
 # Parse CLI flags
 while [[ $# -gt 0 ]]; do
@@ -122,12 +126,39 @@ while [[ $# -gt 0 ]]; do
             MAX_STEPS_PER_EPOCH="$2"
             shift 2
             ;;
+        --max-val-samples)
+            MAX_VAL_SAMPLES="$2"
+            shift 2
+            ;;
+        --save-steps)
+            SAVE_STEPS="$2"
+            shift 2
+            ;;
+        --eval-batch-size)
+            EVAL_BATCH_SIZE="$2"
+            shift 2
+            ;;
+        --infer-batch-size)
+            INFER_BATCH_SIZE="$2"
+            shift 2
+            ;;
         *)
             echo "Unknown option: $1" >&2
             exit 1
             ;;
     esac
 done
+
+# Resolve mixed precision automatically from GPU compute capability (>=8.0 -> bf16, else fp16)
+if [[ "$MIXED_PRECISION" == "auto" ]]; then
+    GPU_CC_MAJOR=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -n1 | cut -d. -f1 || echo "7")
+    if [[ "${GPU_CC_MAJOR:-}" =~ ^[0-9]+$ && "$GPU_CC_MAJOR" -ge 8 ]]; then
+        MIXED_PRECISION="bf16"
+    else
+        MIXED_PRECISION="fp16"
+    fi
+fi
+echo "Resolved config: epochs=$EPOCHS batch_size=$BATCH_SIZE grad_accum=$GRAD_ACCUM mixed_precision=$MIXED_PRECISION max_steps_per_epoch=$MAX_STEPS_PER_EPOCH max_val_samples=$MAX_VAL_SAMPLES"
 
 should_run_stage() {
     local stage="$1"
@@ -158,7 +189,11 @@ fi
 if should_run_stage 2; then
     echo ""
     echo ">>> STAGE 2: Dataset Preparation and Integrity Audit"
-    bash scripts/prepare_dataset.sh 2>&1 | tee logs/prepare_dataset.log
+    if [[ "$ONLY_STAGE" != "2" && -s "data/split_information/train_intervals.parquet" && -s "data/split_information/val_intervals.parquet" && -s "data/split_information/test_intervals.parquet" ]]; then
+        echo "Existing train/val/test interval parquets found; skipping regeneration."
+    else
+        bash scripts/prepare_dataset.sh 2>&1 | tee logs/prepare_dataset.log
+    fi
     echo "Stage 2 completed at $(date)"
 fi
 
@@ -175,8 +210,13 @@ if should_run_stage 3; then
     fi
 
     MAX_STEPS_FLAG=""
-    if [[ -n "$MAX_STEPS_PER_EPOCH" ]]; then
+    if [[ -n "$MAX_STEPS_PER_EPOCH" && "$MAX_STEPS_PER_EPOCH" != "0" && "$MAX_STEPS_PER_EPOCH" != "none" ]]; then
         MAX_STEPS_FLAG="--max_steps_per_epoch $MAX_STEPS_PER_EPOCH"
+    fi
+
+    MAX_VAL_FLAG=""
+    if [[ -n "$MAX_VAL_SAMPLES" && "$MAX_VAL_SAMPLES" != "0" && "$MAX_VAL_SAMPLES" != "none" ]]; then
+        MAX_VAL_FLAG="--max_val_samples $MAX_VAL_SAMPLES"
     fi
 
     python src/train.py \
@@ -185,7 +225,10 @@ if should_run_stage 3; then
         --batch_size "$BATCH_SIZE" \
         --gradient_accumulation_steps "$GRAD_ACCUM" \
         --mixed_precision "$MIXED_PRECISION" \
+        --save_steps "$SAVE_STEPS" \
+        --num_workers 4 \
         $MAX_STEPS_FLAG \
+        $MAX_VAL_FLAG \
         $RESUME_FLAG 2>&1 | tee -a logs/training.log
     echo "Stage 3 completed at $(date)"
 fi
@@ -197,14 +240,28 @@ if should_run_stage 4; then
     echo ""
     echo ">>> STAGE 4: Test Evaluation on Held-Out Intervals"
 
-    echo "Evaluating Custom Enformer..."
+    EVAL_CKPT="checkpoints/best.ckpt"
+    if [[ ! -s "$EVAL_CKPT" ]]; then
+        EVAL_CKPT="checkpoints/last.ckpt"
+    fi
+
+    echo "Evaluating Custom Enformer ($EVAL_CKPT)..."
     python src/evaluate.py \
         --model_type custom \
-        --model_path checkpoints/best.ckpt 2>&1 | tee logs/evaluation_custom.log
+        --model_path "$EVAL_CKPT" \
+        --batch_size "$EVAL_BATCH_SIZE" \
+        --mixed_precision "$MIXED_PRECISION" \
+        --num_workers 4 2>&1 | tee logs/evaluation_custom.log
 
-    echo "Evaluating Genentech Baseline..."
-    python src/evaluate.py \
-        --model_type genentech 2>&1 | tee logs/evaluation_genentech.log
+    if [[ "$ONLY_STAGE" == "4" || ! -s "results/genentech_enformer_16state_metrics.json" ]]; then
+        echo "Evaluating Genentech Baseline..."
+        python src/evaluate.py \
+            --model_type genentech \
+            --mixed_precision "$MIXED_PRECISION" \
+            --num_workers 4 2>&1 | tee logs/evaluation_genentech.log
+    else
+        echo "Existing Genentech baseline results found at results/genentech_enformer_16state_metrics.json; reusing."
+    fi
 
     echo "Stage 4 completed at $(date)"
 fi
@@ -228,8 +285,14 @@ fi
 if should_run_stage 6; then
     echo ""
     echo ">>> STAGE 6: Genome-Wide Inference"
+    INFER_CKPT="checkpoints/best.ckpt"
+    if [[ ! -s "$INFER_CKPT" ]]; then
+        INFER_CKPT="checkpoints/last.ckpt"
+    fi
     python src/inference.py \
-        --model_path checkpoints/best.ckpt \
+        --model_path "$INFER_CKPT" \
+        --batch_size "$INFER_BATCH_SIZE" \
+        --mixed_precision "$MIXED_PRECISION" \
         --output_file predictions/custom_enformer_16state_predictions.bed.gz 2>&1 | tee logs/inference.log
     echo "Stage 6 completed at $(date)"
 fi
