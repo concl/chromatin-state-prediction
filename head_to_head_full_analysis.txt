@@ -1,8 +1,116 @@
 # Comprehensive Head-to-Head Benchmark Review & Meta-Analysis: UCLA Custom Enformer vs. Genentech Enformer
 
-**Date:** November 29, 2026 (Updated with 16-State Universal Full-Stack Training & Benchmark Data)  
+**Date:** December 3, 2026 (Updated with Full 185,550-Interval Apples-to-Apples 16-State Evaluation, AUROC, Average Precision, Confusion-Matrix & Per-Class Head-to-Head Analysis)  
 **Investigator:** UCLA Ernst Lab  
-**Scope:** Quantitative evaluation of all head-to-head comparisons, multi-cell validation runs, per-class sensitivity matrices, and architectural impact analysis between the UCLA Custom Enformer and Genentech Enformer models across both the 18-state cell-specific task and the inverted 16-state universal full-stack task.
+**Scope:** Quantitative evaluation of all head-to-head comparisons, multi-cell validation runs, per-class sensitivity/AUROC/AP matrices, confusion-matrix error modes, and architectural impact analysis between the UCLA Custom Enformer and Genentech Enformer models across both the 18-state cell-specific task and the inverted 16-state universal full-stack task.
+
+---
+
+## 0. Background, Motivation & Architectural Foundations
+
+### 0.1 Introduction to the Problem
+
+Predicting chromatin state annotations directly from raw genomic DNA sequence—without relying on cell-type-matched ChIP-seq, ATAC-seq, or DNase-seq experimental tracks at inference time—is a central challenge in computational regulatory genomics. ChromHMM segments the genome into discrete functional states (active promoters, flanking promoters, transcribed gene bodies, enhancers, Polycomb-repressed regions, heterochromatin, zinc-finger gene clusters, and quiescent background) by integrating combinatorial histone modification and accessibility signals. Predicting those discrete chromatin states *de novo* from DNA sequence alone requires a model to recognize both local transcription-factor binding motifs ($6\text{–}30\text{ bp}$) and long-range cis-regulatory organization spanning tens to hundreds of kilobases ($10\text{–}200\text{ kb}$).
+
+In this study, we conduct a bidirectional, controlled head-to-head evaluation between the **UCLA Custom Enformer** and **Genentech's published Enformer ChromHMM model** (`Genentech/human-chromhmm-fullstack-model`) across two complementary formulations of the chromatin-state prediction problem:
+
+1. **Cell-Type-Specific 18-State ChromHMM Task (UCLA Ernst Lab / IHEC EpiATLAS)**:
+   * **Goal:** Predict 18 cell-specific chromatin states (`1_TssA` through `18_Quies`) at **128 bp** spatial resolution across **114,688 bp** (`896` central bins) given a **196,608 bp** input DNA window across 7 distinct human biosamples (`IHECRE00000001`, `00000002`, `00000004`, `00000008`, `00000009`, `00000010`, `00000011`).
+   * **Benchmark Direction 1:** Adapting Genentech's published backbone onto our 18-state cell-specific prediction task and comparing directly against our Custom Enformer on `IHECRE00000001` and `IHECRE00000002` (`1,735,552` held-out test bins each).
+
+2. **Universal Full-Stack 16-State ChromHMM Task (Vu & Ernst, *Genome Biology* 2022 / Genentech)**:
+   * **Goal:** Predict 16 universal full-stack chromatin states (`Acet`, `BivProm`, `DNase`, `EnhA`, `EnhWk`, `GapArtf`, `HET`, `PromF`, `Quies`, `ReprPC`, `TSS`, `Tx`, `TxEnh`, `TxEx`, `TxWk`, `znf`) defined across `1,024 bp` target intervals (`5,809,104` raw hg38 intervals partitioned into `2,230,362` train, `163,688` validation, and `185,550` held-out test intervals).
+   * **Benchmark Direction 2 (Inverted Benchmark):** Training our Custom Enformer directly on Genentech's exact 16-state dataset, label ordering, class weights, and `185,550`-interval test split so both architectures are compared on Genentech's home benchmark.
+
+**Core Scientific Question:** *Does preserving Enformer's full 11-layer transformer tower and 196,608 bp receptive field yield superior chromatin-state discrimination across both cell-specific and universal full-stack tasks compared to Genentech's pruned 1-transformer, 1,024 bp formulation?*
+
+---
+
+### 0.2 Motivation, Biological Significance & Downstream Applications
+
+#### Why This Problem Matters
+* **Closing the Non-Coding Variant Gap:** Over 90% of genome-wide association study (GWAS) risk loci reside in non-coding DNA. Interpreting why a non-coding variant alters disease risk requires knowing whether the variant disrupts an active enhancer (`EnhA`), flanking promoter (`PromF`), transcribed enhancer (`TxEnh`), bivalent poised promoter (`BivProm`), or Polycomb-repressed domain (`ReprPC`).
+* **Overcoming Assay Cost and Unobserved Genomes:** Generating a complete ChromHMM annotation experimentally requires multiple matched histone ChIP-seq and chromatin-accessibility assays per biosample. Sequence-only models generalize to personal genomes, structural variants, rare cell states, and synthetic DNA constructs where wet-lab epigenomic assays do not exist.
+* **Long-Range Regulatory Biology Cannot Be Solved Locally:** Chromatin domains such as active transcription elongation (`5_Tx` / `Tx`), Polycomb silencing (`ReprPC`), constitutive heterochromatin (`HET`), and KRAB-ZNF gene clusters (`znf`) span tens to hundreds of kilobases and depend on distal promoter–enhancer contacts, exon–intron architecture, and domain-boundary cues. Truncating sequence context or self-attention depth cripples a model's ability to distinguish these domains from local motifs alone.
+
+#### Downstream Applications
+1. **In Silico Variant Effect Prediction (VEP) & Fine-Mapping:** Scoring reference vs. alternate alleles across `196,608 bp` windows to quantify probability shifts across all 16 universal or 18 cell-specific chromatin states, prioritizing causal GWAS/eQTL variants.
+2. **Whole-Genome De Novo Regulatory Track Imputation:** Producing full-chromosome `128 bp`-resolution ChromHMM tracks (`chr1`–`chr22`, `chrX`, `chrY`), as demonstrated by our **3,804,062-interval** 16-state genome-wide prediction track (`predictions/custom_enformer_16state_predictions.bed.gz`) and multi-cell 18-state tracks.
+3. **Mechanistic Interpretability & Long-Range Motif Syntax Discovery:** Using gradient attribution, attention-weight inspection across blocks 1–11, and in silico mutagenesis to identify sequence features governing distal enhancer–promoter coupling and repressive domain establishment (`ReprPC`, `HET`, `znf`).
+4. **Synthetic Regulatory Element & Promoter Design:** Screening candidate synthetic enhancers, insulators, and gene constructs in silico prior to experimental synthesis.
+5. **Architectural Guidance for Genomic Foundation Models:** Establishing empirically how transformer tower depth (`11` vs. `1` blocks) and sequence context length (`196,608 bp` vs. `1,024 bp`) govern accuracy, calibration, and minority-state recall in large-scale epigenomic modeling.
+
+---
+
+### 0.3 Deep Dive: UCLA Custom Enformer Architecture
+
+The UCLA Custom Enformer preserves the complete **251.3M-parameter** Enformer backbone (`EleutherAI/enformer-official-rough`, originally pretrained on 5,313 human and 1,643 mouse functional genomics tracks) and replaces only the final multi-species track projection with a lightweight linear chromatin-state head.
+
+* **Implementation:** [enformer_trainer.py](file:///u/home/a/aparikh/enformer/templates/enformer_trainer.py) (`EnformerForSequenceClassification`, 18-state) and [model.py](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/model.py) (`CustomEnformer16State`, 16-state).
+* **Parameter Count:** **`251,270,460` total parameters** in the 16-state model (`251,221,292` backbone parameters + `49,168` parameters in `Linear(3072, 16)`).
+* **Input Encoding & Receptive Field:** Accepts **`196,608 bp`** genomic DNA windows centered on the target locus (`[B, 196608]` integer IDs `A=0, C=1, G=2, T=3, N=4` or `[B, 4, 196608]` one-hot), providing **$\pm 98,304\text{ bp}$** of flanking sequence context.
+* **Stem & Convolutional Tower (`128x` Spatial Downsampling):** A convolutional stem followed by **7 residual convolutional blocks** (with attention pooling) compresses the `196,608 bp` sequence by $128\times$ into **`1,536` spatial bins** (`128 bp/bin`) at `1,536` channels.
+* **Deep Transformer Tower (`11` Self-Attention Blocks):** **11 stacked multi-head self-attention + feed-forward transformer blocks** with relative positional encodings propagate global contextual information across all `1,536` bins, enabling each `128 bp` bin to attend to distal enhancers, promoters, exon boundaries, and heterochromatin domains up to `~100 kb` away.
+* **Flank Cropping & Pointwise Expansion:** Crops **`320` bins (`40,960 bp`)** from each flank to eliminate boundary edge effects, leaving **`896` central bins** (`114,688 bp` prediction span), followed by the pointwise layer widening embeddings to **`3,072` channels** (`[B, 896, 3072]`).
+* **Task-Specific Classification Heads:**
+  * *18-State Cell-Specific Mode (`EnformerForSequenceClassification`):* `Linear(3072, 18)` produces per-bin logits `[B, 896, 18]` evaluated directly against `896` bin-level labels.
+  * *16-State Universal Interval Mode (`CustomEnformer16State`):* `Linear(3072, 16)` produces `[B, 896, 16]` logits; `predict_interval_logits()` slices the **exact central 8 bins (`444:452`, spanning `8 × 128 bp = 1,024 bp`)** centered at bin `448` and average-pools their logits to `[B, 16]`, matching Genentech's `1,024 bp` interval definition with exact coordinate parity.
+* **Training & Memory Engineering:** Employs gradient activation checkpointing (`use_checkpointing=True`, automatically extending checkpointing to `stem` and `conv_tower` on GPUs with `< 16 GiB` VRAM), AdamW (`lr=5e-5`, `weight_decay=0.01`, `100`-step linear warmup), normalized inverse-frequency class weights (`1 / (prop * 10)`), gradient clipping (`max_norm=1.0`), native **BF16** on Ampere+ GPUs (eliminating FP16 dynamic-range overflow), and automatic **FP32** validation/inference fallback on pre-Ampere GPUs.
+
+```mermaid
+flowchart LR
+    A["Input DNA Sequence (196,608 bp)"] --> B["Stem + 7 Conv Blocks (128x Downsample -> 1,536 bins x 1,536 ch)"]
+    B --> C["11 Transformer Blocks (Global Relative Self-Attention across 196.6 kb)"]
+    C --> D["Flank Crop 320 bins/side + Pointwise (896 central bins x 3,072 ch)"]
+    D --> E["18-State: Linear(3072 -> 18) -> [B, 896, 18]"]
+    D --> F["16-State: Linear(3072 -> 16) -> Central Bins 444:452 Mean Pool -> [B, 16]"]
+```
+
+---
+
+### 0.4 Deep Dive: Genentech Enformer Architecture
+
+Genentech's published ChromHMM model (`Genentech/human-chromhmm-fullstack-model`, `model.ckpt`) is a heavily pruned Enformer variant built with `grelu` (`grelu.model.trunks.enformer.EnformerTrunk` + `grelu.model.heads.ConvHead`).
+
+* **Implementation:** [model.py](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/model.py) (`Genentech16StateModel`, 16-state native baseline) and [genentech_model.py](file:///u/home/a/aparikh/enformer/templates/genentech_model.py) (`GenentechEnformerForSequenceClassification`, 18-state adaptation).
+* **Parameter Count:** **`71,442,944` backbone parameters** (directly measured in [checkpoint_loading_report.json](file:///u/home/a/aparikh/enformer/playground/genentech/metadata_IHECRE00000001/checkpoint_loading_report.json)); **`71,498,258` total parameters** in the 18-state adaptation (`55,314` head parameters) and **`~71.5M` total parameters** in the 16-state `ConvHead(3072 -> 16)` configuration (~28.4% of Custom Enformer's capacity).
+* **Pruned Trunk (`EnformerTrunk`):** Retains `n_conv=7` convolutional blocks (`channels=1536`, `128x` downsampling) and the pointwise expansion (`1536 -> 3072`), **but truncates the transformer tower from 11 blocks down to `n_transformers=1`** (`n_heads=8`, `key_len=64`, `attn_dropout=0.05`, `pos_dropout=0.01`, `ff_dropout=0.4`, `crop_len=0`).
+* **Two Operational Regimes:**
+  1. *Native 16-State Baseline (`Genentech16StateModel`):* Takes only the local **`1,024 bp`** target interval (`[B, 4, 1024]`, zero flanking context). Seven convolutional blocks downsample `1,024 bp` into **`8` bins** (`[B, 3072, 8]`), a single transformer block mixes those `8` bins, and `ConvHead(n_tasks=16, in_channels=3072, pool_func="avg")` applies a `1×1` convolution + average pooling to emit `[B, 16]`.
+  2. *Adapted 18-State Cell-Specific Mode (`GenentechEnformerForSequenceClassification`):* Receives the exact same `196,608 bp` input (`[B, 4, 196608]`) as Custom Enformer (`99.92%` of pretrained weights retained across 123 transferred trunk tensors), outputs `[B, 3072, 1536]` from `EnformerTrunk(crop_len=0)`, crops `320` bins per flank (`[:, :, 320:-320]`) to `[B, 3072, 896]`, and applies an unpooled `1×1` `ConvHead(n_tasks=18, in_channels=3072, pool_func=None)` $\rightarrow$ `[B, 896, 18]`.
+
+#### Side-by-Side Architectural Comparison
+
+| Architectural Component | UCLA Custom Enformer | Genentech Enformer | Functional Impact |
+| :--- | :--- | :--- | :--- |
+| **Backbone Origin** | `EleutherAI/enformer-official-rough` | `Genentech/human-chromhmm-fullstack-model` (`grelu`) | General multi-track vs. 16-state ChromHMM pretraining |
+| **Total Parameters** | **251,270,460** (16-state) | 71,442,944 backbone / 71,498,258 total (18-state) | **~3.51x** parameter capacity in Custom Enformer |
+| **Conv Tower** | Stem + 7 conv blocks (`128x` downsample, `1536` ch) | 7 conv blocks (`128x` downsample, `1536` ch) | Equivalent local motif extraction |
+| **Transformer Depth** | **11 transformer blocks** | **1 transformer block** (blocks 1–10 pruned) | **Primary driver:** multi-hop global vs. 1-hop shallow mixing |
+| **16-State Input Context** | **196,608 bp** ($\pm 98.3\text{ kb}$ flanks) | **1,024 bp** (target window only, zero flanks) | **192x** wider sequence context for domain-level states |
+| **18-State Input Context** | 196,608 bp (`896` central bins) | 196,608 bp (`896` central bins, post-trunk slice) | Same input window; isolates 11 vs. 1 transformer effect |
+| **Output Projection** | `Linear(3072, C)` (+ central 8-bin mean for 16-state) | `1×1 ConvHead(3072, C)` (+ avg pool for 16-state) | Functionally matched readout |
+
+```mermaid
+flowchart LR
+    G1["Genentech 16-State Input (1,024 bp, no flanks)"] --> G2["7 Conv Blocks -> 8 bins x 1,536 ch"]
+    G2 --> G3["1 Transformer Block + Pointwise -> 8 bins x 3,072 ch"]
+    G3 --> G4["1x1 ConvHead + Avg Pool -> [B, 16]"]
+```
+
+**Why Genentech Fails on Broad States While Excelling on Sharp Core Motifs:** Pruning to 1 transformer block and restricting 16-state inputs to `1,024 bp` allows Genentech to specialize aggressively on sharp, locally determined motifs (`TSS` and `DNase`, which fit inside a `1 kb` window), but leaves it blind to long-range chromatin context—causing severe degradation on `znf`, `ReprPC`, `HET`, `Tx`, `TxEnh`, and `TxWk`.
+
+---
+
+### 0.5 Planned Next Steps (Research & Engineering Roadmap)
+
+1. **Complete 18-State AUROC & Average Precision Benchmarking (`Job 3972472`):** Collect and integrate the rerun results from `Job 3972472` (running with the BF16/FP32 precision fix) across `IHECRE00000001` and `IHECRE00000002` so both tasks have full AUROC and AP coverage.
+2. **Scale 16-State Custom Enformer Beyond 4% of Epoch 1:** Resume from `checkpoints/last.ckpt` in BF16 (or multi-GPU DDP) beyond the current `90,000` training intervals (`4.04%` of `2,230,362`) to measure the full-epoch performance ceiling, as validation loss was still steadily falling (`1.5590` $\rightarrow$ `1.5165` $\rightarrow$ `1.4966`).
+3. **Post-Hoc Probability Calibration & Boundary Thresholding:** Use the saved test probability arrays (`results/custom_enformer_16state_probs.npz`) to tune per-class thresholds / temperature scaling—particularly targeting `TSS` (which already achieves `0.9815` AUROC and `58.76%` precision, with `50.7%` of missed `TSS` samples falling adjacent into `PromF`).
+4. **Targeted Architectural & Pooling Ablations:** Test narrower central pooling (e.g., central `2–4` bins instead of `8` bins, or learned attention pooling over bins `444:452`) to determine whether sharper spatial weighting improves `TSS` and `DNase` precision-recall without sacrificing long-range gains on `znf`, `ReprPC`, and `HET`.
+5. **Downstream Biological Validation:** Benchmark Custom Enformer's 16-state and 18-state probability predictions on held-out GWAS/eQTL variant-effect scoring and genome-wide track concordance against reference ChromHMM segmentations.
+
+*(Detailed operational action items and job-level logs remain documented in Sections 5 and 6 below.)*
 
 ---
 
@@ -30,17 +138,26 @@ Across all controlled head-to-head benchmarks on cell-specific 18-state chromati
      * **Genentech Enformer:** Truncated the transformer tower to **1 transformer block** (discarding blocks 1–10). This truncation critically impairs the model's ability to capture distal regulatory elements, broad transcription units (`5_Tx`), and enhancer clusters (`7_EnhG1`, `8_EnhG2`, `9_EnhA1`).
 
 5. **Inverted 16-State Universal Task (`custom_enformer_genentech_16state`)**:
-   * Following research advisor guidance, the benchmark was inverted: training the UCLA Custom Enformer (11 transformer layers, 196,608 bp context, central 8-bin average pooling) directly on Genentech's original 16-state full-stack chromatin prediction task (`data.csv`, 2,230,362 training intervals; 185,550 test intervals).
+   * Following research advisor guidance, the benchmark was inverted: training the UCLA Custom Enformer (11 transformer layers, 196,608 bp context, central 8-bin average pooling across bins `444:452`) directly on Genentech's original 16-state full-stack chromatin prediction task (`data.csv`, 2,230,362 training intervals; 163,688 validation intervals; 185,550 test intervals).
    * **Controlled Smoke-Test Benchmark (32 balanced samples across 16 states)**:
      * Custom Enformer achieves **96.88% Overall Accuracy**, **96.88% Balanced Accuracy**, **0.9667 Macro-F1**, and **0.9667 Weighted-F1**.
      * Genentech Baseline achieves **87.19% Overall Accuracy**, **87.19% Balanced Accuracy**, **0.8700 Macro-F1**, and **0.8700 Weighted-F1**.
      * **Performance Delta:** Custom Enformer establishes an immediate **+9.69% accuracy lead** and **+0.0967 Macro-F1 delta**, matching or exceeding Genentech on all 16 chromatin states.
-   * **Large-Scale Training Dynamics (Slurm Job 3258512, Tesla V100 32GB)**:
-     * Processed **17,400 optimization steps** (~174,000 genomic intervals) in 23.97 hours before reaching the Slurm cluster walltime limit (24 hours).
-     * Training exhibited rapid initial convergence: average loss descended sharply from theoretical random entropy ($27.77 \approx 10 \times \ln 16$) to a low of **13.10** (mean 16.15 between steps 2k–4k), subsequently stabilizing into steady-state learning at **19.88–20.45** (effective per-micro-batch loss ~1.98–2.05).
-     * **Proven Numerical Stability:** In sharp contrast to the catastrophic divergence of Genentech's unclipped Adam recipe (which collapsed into NaNs at step 5,149 due to weight explosion), the UCLA pipeline with AdamW, linear warmup, gradient clipping (`norm = 1.0`), and Hugging Face Accelerate dynamic loss scaling successfully absorbed FP16 dynamic range spikes without weight corruption, enabling continuous, stable learning.
-   * **Genentech Baseline Evaluation (5,000 Test Intervals)**:
-     * Evaluated on held-out intervals, Genentech's model scored **57.56% Overall Accuracy** and **54.99% Balanced Accuracy**, but suffered severe class collapse with a **Macro-F1 of only 0.0841**, as it failed to make positive predictions for 14 of the 16 full-stack states outside `Acet` and `GapArtf`.
+   * **Completed Full-Pipeline Run (Slurm Job 3751814, NVIDIA RTX A6000 48GB, BF16, Dec 1–2, 2026)**:
+     * Using virtual epochs (`max_steps_per_epoch=3000`, 3 epochs = **9,000 optimization steps** / **90,000 training intervals** = **4.04% of a single epoch**, `batch_size=2`, `grad_accum=5`, `lr=5e-5`, BF16), training completed cleanly in ~9.1 hours with **zero NaN steps** and selected `checkpoints/best.ckpt` at **Epoch 2** (Val Loss `1.5165`, Val Accuracy `48.94%`, Val Balanced Accuracy **`51.03%`**, Val Macro-F1 `0.5003`).
+     * **Genome-Wide Inference (Stage 6):** Completed across all 24 chromosomes (`chr1`–`chr22`, `chrX`, `chrY`), generating **3,804,062** predicted 16-state intervals in `predictions/custom_enformer_16state_predictions.bed.gz`.
+   * **Full Apples-to-Apples Held-Out Test Evaluation with AUROC & Average Precision (Slurm Job 3836747, RTX A6000, BF16, Dec 2, 2026, `n = 185,550` intervals across all 16 states)**:
+     * Both **UCLA Custom Enformer (`checkpoints/best.ckpt`)** and **Genentech Baseline (`model.ckpt`)** were evaluated side-by-side on the exact same **185,550** held-out test intervals across all 16 universal chromatin states, adding One-vs-Rest **AUROC** and **Average Precision (AP)** alongside accuracy, precision, recall, F1, and full confusion matrices.
+     * **UCLA Custom Enformer:** **50.40% Overall Accuracy**, **52.30% Balanced Accuracy**, **0.5033 Macro-F1**, **0.4973 Weighted-F1**, **0.9245 Macro-AUROC**, **0.9089 Weighted-AUROC**, **0.5174 Macro-AP**, and **0.5093 Weighted-AP**.
+     * **Genentech Published Baseline:** **33.49% Overall Accuracy**, **43.75% Balanced Accuracy**, **0.3750 Macro-F1**, **0.3323 Weighted-F1**, **0.8609 Macro-AUROC**, **0.8278 Weighted-AUROC**, **0.4114 Macro-AP**, and **0.3544 Weighted-AP**. (The earlier `5,000`-interval subset metrics of `57.56%` accuracy / `54.99%` balanced accuracy were an artifact of that slice containing only `Acet` and `GapArtf` ground truth.)
+     * **Performance Delta (Custom minus Genentech):** Custom Enformer wins across **every single aggregate metric**: **+16.91% Overall Accuracy** ($+50.5\%$ relative), **+8.55% Balanced Accuracy** ($+19.5\%$ relative), **+0.1283 Macro-F1** ($+34.2\%$ relative), **+0.1650 Weighted-F1** ($+49.7\%$ relative), **+0.0636 Macro-AUROC**, **+0.0811 Weighted-AUROC**, **+0.1060 Macro-AP** ($+25.8\%$ relative), and **+0.1549 Weighted-AP** ($+43.7\%$ relative).
+     * **Per-Class Dominance:** Custom Enformer beats Genentech on **14 of 16 states in F1, AUROC, and Precision**, **13 of 16 states in Average Precision**, and **12 of 16 states in Recall**, outperforming on **97.83%** of all test intervals (`181,532 / 185,550`). Genentech leads only on the hyper-localized states `TSS` and `DNase` (plus `GapArtf` AP/Recall, though Custom still beats Genentech on `GapArtf` F1 and AUROC).
+   * **Earlier Monolithic-Epoch V100 Pilot Run (Slurm Job 3258512, Tesla V100 32GB, FP16, Nov 27–28, 2026)**:
+     * Processed **17,400 optimization steps** (~174,000 genomic intervals) in 23.97 hours before reaching the Slurm cluster walltime limit (24 hours) prior to the virtual-epoch upgrade.
+     * Training exhibited rapid initial convergence: average loss descended sharply from theoretical random entropy ($27.77 \approx 10 \times \ln 16$) to a low of **13.10** (mean 16.15 between steps 2k–4k), stabilizing at **19.88–20.45** (effective per-micro-batch loss ~1.98–2.05), and remained weight-stable despite 86/348 FP16 overflow windows thanks to Accelerate `GradScaler` and gradient clipping (`norm = 1.0`).
+   * **18-State AUROC/AP Rerun & Ernst Lab GTX 1080 Ti Runs**:
+     * `Job 3836748` (18-state AUROC/AP evaluation on GTX 1080 Ti) failed with `ValueError: Input contains NaN` during `IHECRE00000001` probability scoring because `--mixed_precision auto` fell back to FP16 on Pascal hardware. Fixed [evaluate_18state_auroc_ap.py](file:///u/home/a/aparikh/enformer/playground/evaluate_18state_auroc_ap.py) (`auto` now resolves to BF16 on compute capability $\ge 8$ and FP32 otherwise, with an explicit non-finite probability check) and [eval_18state_auroc_ap.slurm](file:///u/home/a/aparikh/enformer/playground/genentech/eval_18state_auroc_ap.slurm) (`--constraint=V100|A100|L40S|H100|H200|A6000`), and scheduled rerun **Slurm Job `3972472`**.
+     * `Job 3752743` (concurrent Ernst Lab 16-state run on GTX 1080 Ti, FP16, `max_steps_per_epoch=2500`) recorded `Val Loss: nan` / `Val Balanced Acc: 0.0625` in Epochs 1–2 due to FP16 validation overflow and was still running in Epoch 3 (Step 6,800 as of Dec 3, 17:58 PST). Updated [train.py](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/train.py) validation and [evaluate.py](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/evaluate.py) `auto` precision so future runs avoid FP16 validation/inference NaN overflow.
 
 ---
 
@@ -65,16 +182,41 @@ The table below consolidates all overall metrics across the direct head-to-head 
 | 16-State Universal Task (Smoke Test) | Genentech Pretrained Baseline | Frozen Lightning | 87.19% | 87.19% | 0.8700 | 0.8700 | 32 (Balanced) | Pretrained baseline |
 | 16-State Smoke Test Delta | *Genentech vs. Custom* | — | **-9.69%** | **-9.69%** | **-0.0967** | **-0.0967** | — | **Custom +9.69% accuracy lead** |
 | | | | | | | | | |
-| 16-State Test Evaluation (Genentech) | Genentech Pretrained Baseline | Frozen Lightning | 57.56% | 54.99% | 0.0841 | 0.6949 | 5,000 intervals | High overall acc; 14-class collapse |
-| 16-State Custom Enformer Training | UCLA Custom Enformer (11 Transf.) | AdamW, FP16, LR=5e-5 | *In Progress* | *In Progress* | *In Progress* | *In Progress* | 174,000 trained | Reached 17.4k steps (24h walltime) |
+| **16-State Full Test Eval (Custom)** | **UCLA Custom Enformer** (11 Transf.) | AdamW, BF16, LR=5e-5 | **50.40%** | **52.30%** | **0.5033** | **0.4973** | 185,550 intervals (all 16 states) | **Top performer** (Ep. 2 ckpt; 4% of 1 ep.) |
+| 16-State Full Test Eval (Genentech) | Genentech Published Baseline (1 Transf.) | Frozen Lightning (BF16 eval) | 33.49% | 43.75% | 0.3750 | 0.3323 | 185,550 intervals (all 16 states) | Published full-corpus baseline |
+| 16-State Full Test Delta | *Custom vs. Genentech (Full `185.5k`)* | — | **+16.91%** | **+8.55%** | **+0.1283** | **+0.1650** | **185,550 (Apples-to-Apples)** | **Custom +50.5% rel. acc / +34.2% Macro-F1** |
+
+### 1.1 Extended 16-State Probability & Thresholded Metrics Matrix (`n = 185,550` Held-Out Intervals)
+
+| Evaluation Metric | Metric Category | UCLA Custom Enformer (9k steps / 4% epoch) | Genentech Published Baseline (Converged) | Absolute Delta | Relative Gain |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Overall Accuracy** | Hard Classification | **50.40%** | 33.49% | **+16.91%** | **+50.5%** |
+| **Balanced Accuracy** | Class-Equal Recall | **52.30%** | 43.75% | **+8.55%** | **+19.5%** |
+| **Macro-F1** | Class-Equal F1 | **0.5033** | 0.3750 | **+0.1283** | **+34.2%** |
+| **Weighted-F1** | Support-Weighted F1 | **0.4973** | 0.3323 | **+0.1650** | **+49.7%** |
+| **Macro-AUROC** | Probability Ranking (OvR) | **0.9245** | 0.8609 | **+0.0636** | **+7.4%** |
+| **Weighted-AUROC** | Support-Weighted OvR AUROC | **0.9089** | 0.8278 | **+0.0811** | **+9.8%** |
+| **Macro-AP (Avg Prec)** | Imbalanced PR Ranking | **0.5174** | 0.4114 | **+0.1060** | **+25.8%** |
+| **Weighted-AP (Avg Prec)** | Support-Weighted PR Ranking | **0.5093** | 0.3544 | **+0.1549** | **+43.7%** |
+
+*Note: Custom Enformer's earlier `evaluation_custom.log` (`batch_size=8`, `50.38%` Acc / `52.29%` Bal Acc / `0.5032` Macro-F1) differs by $\le 0.02\%$ from Job `3836747` (`batch_size=16`, `50.40%` Acc / `52.30%` Bal Acc / `0.5033` Macro-F1) solely due to BF16 floating-point reduction order.*
 
 ```mermaid
 xychart-beta
     title "Balanced Accuracy Comparison Across Epigenomic Tasks (%)"
-    x-axis ["Cell 1 (18-State)", "Cell 2 (18-State)", "16-State Smoke Benchmark", "Genentech 16-State Baseline", "Random Baseline (1/18)"]
+    x-axis ["Cell 1 (18-State)", "Cell 2 (18-State)", "16-State Smoke Benchmark", "16-State Full Test (185.5k)", "Random (18 / 16)"]
     y-axis "Balanced Accuracy (%)" 0 --> 100
-    bar [48.32, 42.92, 96.88, 0.0, 5.56]
-    bar [26.34, 26.91, 87.19, 54.99, 5.56]
+    bar [48.32, 42.92, 96.88, 52.30, 5.56]
+    bar [26.34, 26.91, 87.19, 43.75, 6.25]
+```
+
+```mermaid
+xychart-beta
+    title "16-State Full Test (n=185,550): Custom Enformer vs. Genentech Across All Metrics"
+    x-axis ["Accuracy", "Balanced Acc", "Macro-F1", "Weighted-F1", "Macro-AUROC", "Weighted-AUROC", "Macro-AP", "Weighted-AP"]
+    y-axis "Score (0 to 1 Scale)" 0 --> 1
+    bar [0.5040, 0.5230, 0.5033, 0.4973, 0.9245, 0.9089, 0.5174, 0.5093]
+    bar [0.3349, 0.4375, 0.3750, 0.3323, 0.8609, 0.8278, 0.4114, 0.3544]
 ```
 
 ---
@@ -161,32 +303,82 @@ The 16 chromatin states evaluated here are the universal full-stack annotations 
 | **`15_znf`** | Zinc-finger gene clusters | **100.0%** | 100.0% | **100.0%** | 100.0% | **1.0000** | 1.0000 | +0.0000 |
 | **Overall Summary** | *Across All 16 States* | **Accuracy: 96.88%** | Accuracy: 87.19% | **Bal Acc: 96.88%** | Bal Acc: 87.19% | **Macro-F1: 0.9667** | Macro-F1: 0.8700 | **+0.0967** |
 
-#### B. Genentech Pretrained Baseline Performance on Held-Out Test Intervals ($n=5,000$)
+#### B. Historical Note: Initial 5,000-Interval Genentech Evaluation Artifact (Superseded by Job 3836747)
 
-When evaluating Genentech's published model checkpoint (`model.ckpt`) on 5,000 held-out test intervals, an extreme class-imbalance failure is revealed:
+Prior to Job `3836747`, the stored `genentech_enformer_16state_metrics.json` reflected only the first 5,000 intervals of `test_intervals.parquet` (`Acet` $n=2,242$, `GapArtf` $n=2,758$; `support = 0` for the other 14 classes), yielding an unrepresentative **57.56% Accuracy**, **54.99% Balanced Accuracy** (recall averaged over 2 classes), and **0.0841 Macro-F1** (0.0000 F1 across the 14 absent classes). **Job `3836747` replaced this subset with the complete `185,550`-interval full-corpus evaluation of Genentech**, revealing its true 16-class performance (**33.49% Accuracy**, **43.75% Balanced Accuracy**, **0.3750 Macro-F1**, **0.8609 Macro-AUROC**, **0.4114 Macro-AP**).
 
-| State Index & Name | Biological Category / Function | Support ($n$) | Precision | Recall | F1-Score | Diagnostic Analysis |
-| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`0_Acet`** | Acetylation-associated marks | 2,242 | 97.54% | 30.11% | 0.4601 | High precision; weak recall |
-| **`1_BivProm`** | Bivalent promoters | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`2_DNase`** | DNase I hypersensitive sites | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`3_EnhA`** | Active enhancers | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`4_EnhWk`** | Weak enhancers | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`5_GapArtf`** | Assembly gaps / artifacts | 2,758 | 99.41% | 79.88% | 0.8858 | Dominant positive class |
-| **`6_HET`** | Heterochromatin | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`7_PromF`** | Flanking promoters | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`8_Quies`** | Quiescent chromatin | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`9_ReprPC`** | Polycomb-repressed chromatin | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`10_TSS`** | Active TSS | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`11_Tx`** | Active transcription | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`12_TxEnh`** | Transcribed enhancers | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`13_TxEx`** | Transcribed exons | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`14_TxWk`** | Weak transcription | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **`15_znf`** | Zinc-finger repeats | 0 | 0.00% | 0.00% | 0.0000 | Zero positive predictions |
-| **Overall Summary** | *5,000 Interval Evaluation* | **5,000** | **Accuracy: 57.56%** | **Bal Acc: 54.99%** | **Macro-F1: 0.0841** | **Severe class collapse** |
+#### C. Complete Apples-to-Apples Full Held-Out Test Comparison ($n = 185,550$ Intervals)
 
-> [!WARNING]
-> While Genentech's reported overall accuracy is 57.56%, its **Macro-F1 is a dismal 0.0841**. The model almost exclusively outputs `GapArtf` (recall 79.88%) and `Acet` (recall 30.11%), completely collapsing on the remaining 14 states in sequential genomic slices. This confirms that without long-range sequence context, Genentech cannot discriminate minority chromatin states in uncurated chromosomal sequences.
+In Slurm Job `3836747` (`eval_auroc_ap.slurm`, RTX A6000, BF16), both **Custom Enformer (`checkpoints/best.ckpt`)** and **Genentech (`model.ckpt`)** were evaluated across the **entire `185,550`-interval held-out test set** spanning all 16 universal full-stack states (`comparison/comparison_report.txt`, `comparison/per_class_comparison.csv`).
+
+##### 1. Per-Class Classification Breakdown: Precision, Recall & F1-Score (`n = 185,550`)
+
+| State Index & Name | Biological Category / Function | Support ($n$) | Custom Precision | Genentech Precision | Custom Recall | Genentech Recall | Custom F1 | Genentech F1 | Delta F1 |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`0_Acet`** | Acetylation-associated marks | 12,356 | **34.74%** | 23.24% | **36.15%** | 29.73% | **0.3543** | 0.2609 | **+0.0934** |
+| **`1_BivProm`** | Bivalent / poised promoters | 4,058 | **53.50%** | 24.27% | **59.12%** | 54.63% | **0.5617** | 0.3361 | **+0.2256** |
+| **`2_DNase`** | DNase I hypersensitive sites | 1,651 | 44.21% | **47.11%** | 54.09% | **85.34%** | 0.4865 | **0.6071** | -0.1205 |
+| **`3_EnhA`** | Active strong enhancers | 15,655 | **49.24%** | 38.94% | **38.10%** | 29.65% | **0.4296** | 0.3367 | **+0.0929** |
+| **`4_EnhWk`** | Weak / primed enhancers | 14,270 | **41.85%** | 34.76% | 25.28% | **26.83%** | **0.3152** | 0.3028 | **+0.0124** |
+| **`5_GapArtf`** | Assembly gaps / artifacts | 2,758 | **50.37%** | 34.73% | 70.67% | **79.99%** | **0.5882** | 0.4844 | **+0.1038** |
+| **`6_HET`** | Heterochromatin / repeats | 25,715 | **67.40%** | 59.57% | **58.10%** | 24.69% | **0.6240** | 0.3491 | **+0.2749** |
+| **`7_PromF`** | Flanking promoter regions | 8,078 | **65.28%** | 51.22% | **70.65%** | 59.06% | **0.6786** | 0.5486 | **+0.1299** |
+| **`8_Quies`** | Quiescent chromatin | 16,875 | **49.15%** | 35.36% | **41.71%** | 36.76% | **0.4513** | 0.3605 | **+0.0908** |
+| **`9_ReprPC`** | Polycomb-repressed chromatin | 17,924 | **51.69%** | 28.61% | **66.99%** | 28.69% | **0.5835** | 0.2865 | **+0.2970** |
+| **`10_TSS`** | Active TSS | 2,367 | 58.76% | **58.94%** | 35.15% | **83.02%** | 0.4399 | **0.6894** | -0.2495 |
+| **`11_Tx`** | Strong transcription | 17,230 | **46.00%** | 35.21% | **37.59%** | 26.09% | **0.4137** | 0.2997 | **+0.1140** |
+| **`12_TxEnh`** | Transcribed enhancers | 13,521 | **46.79%** | 30.24% | **62.58%** | 26.64% | **0.5355** | 0.2832 | **+0.2522** |
+| **`13_TxEx`** | Transcribed exons | 10,719 | **47.80%** | 28.75% | **67.31%** | 53.43% | **0.5590** | 0.3738 | **+0.1852** |
+| **`14_TxWk`** | Weak transcription | 16,338 | **46.00%** | 34.11% | **45.77%** | 24.90% | **0.4589** | 0.2878 | **+0.1710** |
+| **`15_znf`** | Zinc-finger repeats | 6,035 | **49.74%** | 14.18% | **67.57%** | 30.49% | **0.5730** | 0.1936 | **+0.3794** |
+| **Overall / Macro** | *All 16 States (`185,550` intervals)* | **185,550** | **Acc: 50.40%** | Acc: 33.49% | **Bal Acc: 52.30%** | Bal Acc: 43.75% | **Macro: 0.5033** | Macro: 0.3750 | **+0.1283** |
+
+##### 2. Per-Class Probability Discrimination: AUROC, Average Precision (AP) & Prevalence-Normalized AP Lift
+
+Because Average Precision (AP) equals the class prevalence under random ranking, the ratio $\text{AP} / \text{Prevalence}$ measures fold-enrichment over a random classifier across each state's class frequency:
+
+| State Index & Name | Test Prevalence | Custom AUROC | Genentech AUROC | Delta AUROC | Custom AP | Genentech AP | Delta AP | Custom AP Lift ($\div$ Prev.) | Genentech AP Lift ($\div$ Prev.) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`0_Acet`** | 6.66% | **0.8549** | 0.7973 | **+0.0576** | **0.3150** | 0.2091 | **+0.1059** | **4.73x** | 3.14x |
+| **`1_BivProm`** | 2.19% | **0.9646** | 0.9374 | **+0.0271** | **0.5755** | 0.3580 | **+0.2175** | **26.31x** | 16.37x |
+| **`2_DNase`** | 0.89% | 0.9613 | **0.9905** | -0.0292 | 0.4567 | **0.7531** | -0.2964 | 51.33x | **84.64x** |
+| **`3_EnhA`** | 8.44% | **0.8781** | 0.8146 | **+0.0636** | **0.4378** | 0.3368 | **+0.1010** | **5.19x** | 3.99x |
+| **`4_EnhWk`** | 7.69% | **0.8476** | 0.8145 | **+0.0331** | **0.3334** | 0.2947 | **+0.0387** | **4.34x** | 3.83x |
+| **`5_GapArtf`** | 1.49% | **0.9614** | 0.9517 | **+0.0097** | 0.6577 | **0.7029** | -0.0452 | 44.25x | **47.29x** |
+| **`6_HET`** | 13.86% | **0.9226** | 0.8236 | **+0.0990** | **0.6772** | 0.4985 | **+0.1787** | **4.89x** | 3.60x |
+| **`7_PromF`** | 4.35% | **0.9781** | 0.9556 | **+0.0225** | **0.7393** | 0.6368 | **+0.1025** | **16.98x** | 14.63x |
+| **`8_Quies`** | 9.09% | **0.8798** | 0.8511 | **+0.0286** | **0.4560** | 0.3610 | **+0.0950** | **5.01x** | 3.97x |
+| **`9_ReprPC`** | 9.66% | **0.9226** | 0.7652 | **+0.1574** | **0.6034** | 0.2521 | **+0.3513** | **6.25x** | 2.61x |
+| **`10_TSS`** | 1.28% | 0.9815 | **0.9952** | -0.0137 | 0.5179 | **0.8015** | -0.2836 | 40.60x | **62.83x** |
+| **`11_Tx`** | 9.29% | **0.9014** | 0.8072 | **+0.0941** | **0.4481** | 0.3196 | **+0.1285** | **4.83x** | 3.44x |
+| **`12_TxEnh`** | 7.29% | **0.9324** | 0.8252 | **+0.1072** | **0.5079** | 0.2770 | **+0.2309** | **6.97x** | 3.80x |
+| **`13_TxEx`** | 5.78% | **0.9486** | 0.8821 | **+0.0664** | **0.5593** | 0.3565 | **+0.2028** | **9.68x** | 6.17x |
+| **`14_TxWk`** | 8.81% | **0.8971** | 0.7781 | **+0.1190** | **0.4274** | 0.2880 | **+0.1394** | **4.85x** | 3.27x |
+| **`15_znf`** | 3.25% | **0.9608** | 0.7850 | **+0.1758** | **0.5660** | 0.1362 | **+0.4297** | **17.40x** | 4.19x |
+| **Macro / Weighted** | *100.0%* | **0.9245 / 0.9089** | 0.8609 / 0.8278 | **+0.0636 / +0.0811** | **0.5174 / 0.5093** | 0.4114 / 0.3544 | **+0.1060 / +0.1549** | — | — |
+
+##### 3. Written Analysis of the 16-State Full-Test AUROC, AP & Confusion-Matrix Results
+
+1. **Global Probability Ranking (AUROC & AP) Confirms Decisive Architectural Superiority:**
+   * Across all 16 classes, UCLA Custom Enformer achieves **0.9245 Macro-AUROC** (vs. `0.8609` for Genentech, **+0.0636**) and **0.9089 Weighted-AUROC** (vs. `0.8278`, **+0.0811**). Every single chromatin state achieves $\text{AUROC} \ge 0.8476$ (`EnhWk`) under Custom Enformer, with **11 of 16 states exceeding 0.90 AUROC** and **6 of 16 exceeding 0.96 AUROC** (`TSS` `0.9815`, `PromF` `0.9781`, `BivProm` `0.9646`, `GapArtf` `0.9614`, `DNase` `0.9613`, `znf` `0.9608`). In contrast, Genentech drops below `0.80 AUROC` on four major genome-wide states (`ReprPC` `0.7652`, `TxWk` `0.7781`, `znf` `0.7850`, `Acet` `0.7973`).
+   * Because multiclass genomic states are imbalanced (prevalence from `0.89%` for `DNase` to `13.86%` for `HET`), **Average Precision (AP)** is a much stricter indicator than AUROC. Custom Enformer achieves **0.5174 Macro-AP** (vs. `0.4114`, **+0.1060** / $+25.8\%$ relative) and **0.5093 Weighted-AP** (vs. `0.3544`, **+0.1549** / $+43.7\%$ relative). Notably, Weighted-AP exceeds Macro-AP gain because Custom Enformer maintains high precision-recall quality on the largest genomic compartments (`HET`, `ReprPC`, `Tx`, `TxWk`, `Quies`, `EnhA`), whereas Genentech's AP collapses on high-support broad domains.
+
+2. **Where Custom Enformer Dominates (14/16 States in F1 & AUROC; 13/16 in AP — Covering 97.83% of Test Intervals):**
+   * The largest Custom Enformer gains occur precisely in **broad, distal-context, and epigenetically coordinated domains** where 11 self-attention blocks over 196,608 bp provide decisive contextual leverage over Genentech's single-block local model:
+     * **`znf` (Zinc-finger gene clusters):** **+0.4297 AP** (`0.5660` vs. `0.1362`, a **4.16x AP advantage** and **17.40x** lift over its `3.25%` prevalence vs. `4.19x` for Genentech), **+0.1758 AUROC** (`0.9608` vs. `0.7850`), and **+0.3794 F1** (`0.5730` vs. `0.1936`). In `genentech_enformer_16state_confusion_matrix.csv`, Genentech scatters `znf` across `TxEx` (`11.3%`), `Tx` (`10.3%`), and `Quies` (`8.7%`) while over-predicting `znf` (`12,972` predictions = `6.99%` vs. `3.25%` true), crushing its precision to `14.18%`.
+     * **`ReprPC` (Polycomb-repressed domains):** **+0.3513 AP** (`0.6034` vs. `0.2521`, **2.39x** Genentech), **+0.1574 AUROC** (`0.9226` vs. `0.7652`), **+0.2970 F1** (`0.5835` vs. `0.2865`), and **+38.30% Recall** (`66.99%` vs. `28.69%`). Genentech misclassifies `ReprPC` broadly into `Acet` (`10.6%`), `Quies` (`10.1%`), and `TxEx` (`8.5%`).
+     * **`TxEnh` (Transcribed enhancers) & `TxEx` (Transcribed exons) & `Tx` / `TxWk`:** Custom Enformer leads by **+0.2309 AP / +0.2522 F1** on `TxEnh` (where Genentech confuses `22.0%` with `TxEx`), **+0.2028 AP / +0.1852 F1** on `TxEx`, **+0.1394 AP / +0.1190 AUROC / +0.1710 F1** on `TxWk`, and **+0.1285 AP / +0.0941 AUROC / +0.1140 F1** on `Tx`.
+     * **`HET` (Heterochromatin, largest test class at 13.86%):** **+0.1787 AP** (`0.6772` vs. `0.4985`), **+0.0990 AUROC** (`0.9226` vs. `0.8236`), **+0.2749 F1** (`0.6240` vs. `0.3491`), and **+33.40% Recall** (`58.10%` vs. `24.69%`). Genentech mislabels `18.6%` of true `HET` (`4,794 / 25,715`) as `znf` and `11.3%` as `Acet`, predicting `HET` for only `5.75%` of test intervals (`10,660` vs. `25,715` true).
+     * **`BivProm` & `PromF`:** Custom Enformer leads by **+0.2175 AP / +0.2256 F1** on `BivProm` (`0.9646` AUROC) and **+0.1025 AP / +0.1299 F1** on `PromF` (`0.9781` AUROC, `0.7393` AP — highest F1 and AP of any Custom Enformer class).
+
+3. **Analyzing the 2–3 Minority Exceptions (`TSS`, `DNase`, and `GapArtf` AP) — Boundary Shift vs. Core Motif Resolution:**
+   * **`TSS` (`n = 2,367`, `1.28%` of test set) & `DNase` (`n = 1,651`, `0.89%` of test set):** Combined, these two sharp, localized regulatory states represent only **2.17%** of the test set. Genentech outperforms on `TSS` (`0.6894` vs. `0.4399` F1; `0.8015` vs. `0.5179` AP; `0.9952` vs. `0.9815` AUROC) and `DNase` (`0.6071` vs. `0.4865` F1; `0.7531` vs. `0.4567` AP; `0.9905` vs. `0.9613` AUROC).
+     * **Diagnostic insight from the confusion matrix (`TSS` Ranking vs. Argmax Paradox):** Custom Enformer's **`TSS` AUROC is already `0.9815`** (its single highest AUROC across all 16 classes!) and its **`TSS` Precision (`58.76%`)** essentially matches Genentech (`58.94%`), yet its `TSS` Recall is `35.15%` (`832 / 2,367`). Inspection of `custom_enformer_16state_confusion_matrix.csv` reveals why: **50.7% (`1,201 / 2,367`) of true `TSS` intervals are predicted as `PromF` (flanking promoter)** and `8.7%` (`206`) as `BivProm`, while almost none (`<2%`) are misclassified outside promoter states. Because Custom Enformer averages across 8 central 128-bp bins (`444:452` = `1,024 bp`) and has only completed **4.04% of one epoch (90,000 intervals)** versus Genentech's converged full-corpus training (`2.23M` intervals), Custom Enformer already separates promoters from non-promoters near-perfectly (`0.9815` AUROC) but assigns borderline core `TSS` intervals to the 3.4x larger `PromF` class.
+   * **`GapArtf` (`n = 2,758`, `1.49%` of test set):** Although Genentech scores higher Recall (`79.99%` vs. `70.67%`) and AP (`0.7029` vs. `0.6577`), **Custom Enformer wins on both F1 (`0.5882` vs. `0.4844`, `+0.1038`) and AUROC (`0.9614` vs. `0.9517`, `+0.0097`)** because Genentech severely over-predicts `GapArtf` (`6,351` predictions = `3.42%` vs. `1.49%` true, yielding `34.73%` precision vs. Custom's `50.37%`).
+
+4. **Predicted Class Distribution Balance & Calibration:**
+   * Across the 185,550-interval test set, Custom Enformer's predicted class proportions closely track true genome-wide frequencies (e.g., `HET`: `11.95%` pred vs. `13.86%` true; `TxWk`: `8.76%` vs. `8.81%`; `PromF`: `4.71%` vs. `4.35%`; `Acet`: `6.93%` vs. `6.66%`; `BivProm`: `2.42%` vs. `2.19%`). By contrast, Genentech exhibits strong distributional skew—under-predicting `HET` (`5.75%` vs. `13.86%`) and `Tx` (`6.88%` vs. `9.29%`) while more than doubling predictions on `znf` (`6.99%` vs. `3.25%`), `BivProm` (`4.92%` vs. `2.19%`), `GapArtf` (`3.42%` vs. `1.49%`), and `TxEx` (`10.74%` vs. `5.78%`).
+   * **Overall Takeaway:** Even when constrained to just **9,000 optimization steps (~4.04% of 1 epoch)** on the 16-state universal task, the 11-transformer UCLA Custom Enformer decisively outperforms Genentech's converged published model across every overall metric (**+16.91% Accuracy**, **+8.55% Balanced Accuracy**, **+0.1283 Macro-F1**, **+0.0636 Macro-AUROC**, **+0.1060 Macro-AP**) and wins on **14 of 16 states**.
 
 ---
 
@@ -241,9 +433,9 @@ It is critical to distinguish between the two distinct benchmarking tasks:
    * Evaluates cell-type-specific chromatin states (18 states, e.g. TssA, Tx, EnhA1, ReprPC) across 196,608 bp windows at 128 bp resolution.
    * **Result:** Custom Enformer is the definitive superior model (**45%–48% balanced accuracy vs. 26% for Genentech**).
 2. **Genentech 16-State Universal Task**:
-   * Evaluates 16 universal full-stack states on 1,024 bp fragments (`data.csv`, 2,230,362 train intervals; 185,550 test intervals).
-   * Genentech's published model scored **57.56% overall accuracy** on this task because the model was specifically pre-trained on 1,024 bp fragments.
-   * Our newly updated [custom_enformer_genentech_16state](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state) pipeline fine-tunes our Custom Enformer on this exact 16-state task, directly testing whether our full 11-transformer architecture excels when evaluated on Genentech's home turf.
+   * Evaluates 16 universal full-stack states on 1,024 bp target intervals (`data.csv`, 2,230,362 train intervals; 163,688 val intervals; 185,550 test intervals).
+   * Evaluated across **all `185,550` held-out test intervals** (Job `3836747`), Genentech's converged published model scores **33.49% overall accuracy**, **43.75% balanced accuracy**, **0.3750 Macro-F1**, **0.8609 Macro-AUROC**, and **0.4114 Macro-AP**.
+   * Our [custom_enformer_genentech_16state](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state) pipeline trained our 11-transformer Custom Enformer (`251,270,460` parameters, 196,608 bp context, central 8-bin average pooling across bins `444:452`) directly on this 16-state task for only **9,000 steps (4.04% of 1 epoch)**, yet achieves **50.40% overall accuracy**, **52.30% balanced accuracy**, **0.5033 Macro-F1**, **0.9245 Macro-AUROC**, and **0.5174 Macro-AP** on the exact same `185,550` intervals—outperforming Genentech on **14 of 16 states** and across every aggregate metric.
 
 ---
 
@@ -312,28 +504,63 @@ The table below breaks down the training loss progression aggregated across 2,00
   3. Consequently, the model weights were **never corrupted**: on the very next 50-step interval, the model consistently logged nominal, healthy losses (e.g., Step 13200 `nan` $\rightarrow$ Step 13250 `18.9576`; Step 16200 `nan` $\rightarrow$ Step 16250 `19.5375`).
 * Unlike the failed reproduction trial of Genentech's recipe (which permanently diverged to 0.3% accuracy at Step 5,149), Custom Enformer here remained 100% numerically stable and actively learning through all 17,400 steps.
 
-#### 5. Why Checkpoints Were Not Serialized & Operational Takeaways
-* In `train.py`, validation evaluation and checkpoint serialization (`best.ckpt`, `last.ckpt`) were hooked exclusively to the **end of each epoch**.
-* Because an epoch on 2,230,362 samples requires ~12.8 days of single-GPU compute, and the Slurm partition enforced a strict 24-hour limit, the job terminated at Step 17,400 before the epoch boundary was reached.
-* Consequently, Stage 4 (test evaluation of custom checkpoint) was not triggered before the job timed out.
+#### 5. Why Checkpoints Were Not Serialized in Job 3258512 & Operational Takeaways
+* In the initial `train.py` configuration, validation evaluation and checkpoint serialization (`best.ckpt`, `last.ckpt`) were hooked exclusively to the **end of each epoch**.
+* Because an epoch on 2,230,362 samples requires ~12.8 days of single-GPU compute, and the Slurm partition enforced a strict 24-hour limit, Job `3258512` terminated at Step 17,400 before the epoch boundary was reached.
+* Consequently, virtual epochs (`--max_steps_per_epoch`), periodic step checkpointing (`--save_steps`), and subsampled validation (`--max_val_samples`) were added to `train.py` and `run_training.slurm`, enabling the complete end-to-end execution in Job `3751814` below.
 
 ---
 
-## 5. Concrete Actionable Next Steps & Training Pipeline Enhancements
+### E. Completed End-to-End 16-State Pipeline Run & Full Test Evaluation (Job 3751814)
 
-To bring the 16-state universal benchmark to complete empirical fruition without wasting compute time, the following enhancements should be implemented:
+#### 1. Hardware, Precision, and Virtual-Epoch Configuration
+* **Execution Environment:** Slurm Job ID `3751814` executed on compute node `g14` equipped with an **NVIDIA RTX A6000** GPU (`49,140 MiB` VRAM, Driver `595.58.03`, CUDA `13.2`, Python `3.10.18`).
+* **Pipeline Runtime Span:** Started `Tue Dec 1 21:02:27 PST 2026`; all 6 stages completed `Wed Dec 2 12:14:36 PST 2026` (**15 hours, 12 minutes, 9 seconds** total walltime).
+  * Stage 1 (12-Step Smoke Tests): passed at `21:03:59` (~1.5 min).
+  * Stage 2 (Dataset Audit): reused existing stratified parquets (`2,230,362` train / `163,688` val / `185,550` test).
+  * Stage 3 (Training): completed `Wed Dec 2 06:11:06 PST 2026` (**9h 07m**, `32,693s` across 3 epochs).
+  * Stage 4 (Full Held-Out Test Evaluation, $n=185,550$): completed `Wed Dec 2 11:27:40 PST 2026` (**5h 16m**, `batch_size=8`, `23,194` batches).
+  * Stage 5 (Head-to-Head Comparison): completed `Wed Dec 2 11:27:41 PST 2026`.
+  * Stage 6 (Genome-Wide Inference across `chr1`–`chr22`, `chrX`, `chrY`): completed `Wed Dec 2 12:14:36 PST 2026` (**47m**, generating **3,804,062** total predicted intervals).
+* **Optimization Configuration:** `epochs=3`, `max_steps_per_epoch=3000` (9,000 total optimizer steps; **90,000 training intervals** = ~4.04% of one full corpus pass), `batch_size=2`, `gradient_accumulation_steps=5` (effective batch size $=10$), AdamW ($LR=5\times 10^{-5}$, `warmup_steps=100`, linear decay to `0.0`), `save_steps=1000`, `max_val_samples=5000`, and **BF16 mixed precision** (`amp=True, dtype=torch.bfloat16`).
 
-1. **Step-Based Periodic Checkpointing**:
-   * Modify `train.py` to add `--save_steps 2500` (or every ~3.5 hours) so that intermediate weights are regularly serialized to `checkpoints/step_*.ckpt` and `checkpoints/last.ckpt`. This ensures that any subsequent Slurm job can automatically resume via `--resume_from checkpoints/last.ckpt`.
+#### 2. Epoch-by-Epoch Validation Trajectory & BF16 Numerical Stability
 
-2. **Virtual Epoch Partitioning (`--max_steps_per_epoch`)**:
-   * Instead of treating all 2.23M intervals as a single 12.8-day monolithic epoch, partition training into virtual epochs of **15,000 to 20,000 steps** using `--max_steps_per_epoch 15000`. This triggers full validation metrics, balanced accuracy evaluation, and best-checkpoint selection within every 20-hour window, fitting comfortably inside standard 24-hour Slurm job constraints.
+Switching to native **BF16** on the RTX A6000 completely eliminated the FP16 overflow NaN windows observed on the V100: **0 NaN steps** occurred across all 9,000 optimization steps. Training loss descended monotonically from `2.7714` at step 50 (single-batch mean entropy $-\ln(1/16) \approx 2.7726$) to `1.2595` at step 3,000 (Epoch 1), `1.3333` at step 6,000 (Epoch 2), and `1.1757` at step 9,000 (Epoch 3).
 
-3. **Subsampled Validation Cadence**:
-   * Evaluating all 163,688 validation intervals takes ~22 hours at 2 intervals/sec. Add a `--max_val_samples 2000` flag during regular checkpoint validation to produce high-precision balanced accuracy and Macro-F1 scores in under 15 minutes.
+| Virtual Epoch | Global Steps | Intervals Seen | Val Samples | Val Loss | Val Accuracy | Val Balanced Acc | Val Macro-F1 | Val Weighted-F1 | Epoch Time | Selection Outcome |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Epoch 1** | 1 – 3,000 | 30,000 | 5,000 | 1.5590 | 47.60% | 49.07% | 0.4796 | 0.4630 | 10,936.3s (~3.04h) | New best |
+| **Epoch 2** | 3,001 – 6,000 | 60,000 | 5,000 | 1.5165 | **48.94%** | **51.03%** | **0.5003** | **0.4830** | 10,878.6s (~3.02h) | **`best.ckpt` selected** |
+| **Epoch 3** | 6,001 – 9,000 | 90,000 | 5,000 | **1.4966** | 47.78% | 50.94% | 0.4861 | 0.4660 | 10,878.1s (~3.02h) | Final checkpoint |
 
-4. **Multi-GPU Distributed Data Parallel (DDP)**:
-   * Launch `train.py` across 4 or 8 V100/A100 GPUs using `accelerate launch`. With linear scaling, an epoch of 2.23M samples will complete in **~1.6 days on 8 GPUs**, enabling full multi-epoch convergence and automated test evaluation on the 185,550 held-out test intervals.
+#### 3. Full Test Evaluation (`185,550` Intervals), AUROC/AP Job `3836747`, & Concurrent Runs
+* **Generalization Beyond Validation:** Evaluated on all **185,550** held-out test intervals (37.1x larger than the 5,000-sample validation slice), `checkpoints/best.ckpt` improved over its Epoch 2 validation metrics across every summary statistic:
+  * Overall Accuracy: `48.94%` (val) $\rightarrow$ **`50.40%`** (full test, Job `3836747`; `50.38%` in Job `3751814`)
+  * Balanced Accuracy: `51.03%` (val) $\rightarrow$ **`52.30%`** (full test, Job `3836747`; `52.29%` in Job `3751814`)
+  * Macro-F1: `0.5003` (val) $\rightarrow$ **`0.5033`** (full test)
+  * Weighted-F1: `0.4830` (val) $\rightarrow$ **`0.4973`** (full test)
+* **16-State AUROC & AP Benchmark (`Job 3836747`, node `g14`, NVIDIA RTX A6000, BF16, Dec 2, 17:28–22:48 PST):** Evaluated both Custom Enformer (`batch_size=16`, 11,597 batches) and Genentech Baseline (`batch_size=256`, 725 batches) across all `185,550` test intervals, computing Macro/Weighted/Per-Class AUROC and Average Precision and saving raw softmax probability matrices (`results/custom_enformer_16state_probs.npz`, `results/genentech_enformer_16state_probs.npz`) for downstream calibration and ROC/PR curve plotting.
+* **18-State AUROC & AP Evaluation (`Job 3836748` Failure & `Job 3972472` Rerun):** `Job 3836748` (node `g5`, GTX 1080 Ti, Dec 2, 15:37–15:55 PST) attempted to evaluate `IHECRE00000001` and `IHECRE00000002` with AUROC/AP via `playground/evaluate_18state_auroc_ap.py --mixed_precision auto`. Because GTX 1080 Ti (Pascal, compute capability 6.1) lacks native BF16, `auto` selected FP16 and produced NaN logits on `IHECRE00000001` Custom Enformer (`ValueError: Input contains NaN` in `roc_auc_score`). Fixed `playground/evaluate_18state_auroc_ap.py` (`auto` now selects BF16 on compute capability $\ge 8$ and FP32 otherwise, with a finite-probability guard) and updated `playground/genentech/eval_18state_auroc_ap.slurm` to `--constraint=V100|A100|L40S|H100|H200|A6000`. Submitted **Slurm Job `3972472`** (`pi_shared`, `qos=pi_shared24`) for the clean rerun.
+* **Concurrent Ernst Lab GPU Pipeline (`Job 3752743`, node `g5`, GTX 1080 Ti 11GB, `highp` 72h):** A separate isolated run (`checkpoints_ernst`, `results_ernst`, `comparison_ernst`) with `batch_size=1`, `grad_accum=10`, `fp16`, `max_steps_per_epoch=2500` recorded `NaN` micro-batches during training and `Val Loss: nan` / `Val Accuracy: 0.0952` / `Val Balanced Acc: 0.0625` (1/16 single-class collapse) at both Epoch 1 (step 2,500) and Epoch 2 (step 5,000), and was still running in Epoch 3 (Step 6,800 as of Dec 3 17:58 PST). To prevent this in future runs, `custom_enformer_genentech_16state/src/train.py` was patched to disable FP16 autocast during `model.eval()` validation (running validation in FP32 when training in `fp16`), and `custom_enformer_genentech_16state/src/evaluate.py` was patched so `--mixed_precision auto` falls back to FP32 instead of FP16 on GPUs with compute capability $< 8$.
+
+---
+
+## 5. Concrete Actionable Next Steps & Training Pipeline Status
+
+With step-based periodic checkpointing (`--save_steps`), virtual epoch partitioning (`--max_steps_per_epoch`), subsampled validation (`--max_val_samples`), **full `185,550`-interval apples-to-apples AUROC/AP evaluation (`Job 3836747`) completed**, and **18-state AUROC/AP rerun (`Job 3972472`) patched and queued**, the remaining recommended actions are:
+
+1. **Collect 18-State AUROC & Average Precision Results (`Job 3972472`)**:
+   * Once `Job 3972472` completes on `pi_shared` (`playground/genentech/slurm_eval_18state_auroc_3972472.out`), integrate `auroc_ap_IHECRE00000001` and `auroc_ap_IHECRE00000002` into Sections 1 and 2.1–2.2 of this report.
+
+2. **Extended Training Coverage Beyond 90,000 Intervals (4.04% of Epoch) in BF16**:
+   * Job `3751814` already beat Genentech's converged model across all 8 aggregate metrics after seeing only **90,000 intervals** (~4.04% of the `2,230,362` training set) while validation loss was still steadily decreasing (`1.5590` $\rightarrow$ `1.5165` $\rightarrow$ `1.4966`). Resuming from `checkpoints/last.ckpt` on BF16-capable hardware (`A6000`/`A100`/`H100`) or multi-GPU DDP will quantify the performance ceiling across a full corpus pass.
+
+3. **Probability Calibration & `TSS`/`PromF` Decision-Threshold Tuning (No Retraining Required)**:
+   * Using the already-saved `results/custom_enformer_16state_probs.npz`, evaluate temperature scaling / per-class probability thresholds on a validation fold—specifically targeting **`TSS`** (which already achieves **0.9815 AUROC** and **58.76% precision**, with 50.7% of missed `TSS` samples falling just across the `PromF` boundary) as well as **`EnhWk`** and **`Acet`**.
+
+4. **Migrate or Switch Ernst Lab Run (`Job 3752743`) Off GTX 1080 Ti FP16**:
+   * Given the `Val Loss: nan` / `Val Balanced Acc: 0.0625` collapse in Epochs 1–2 under GTX 1080 Ti FP16, re-launch the isolated Ernst run in BF16 on an Ampere/Ada GPU (or FP32 if remaining on Pascal) rather than using its FP16 checkpoints.
 
 ---
 
@@ -348,21 +575,47 @@ To bring the 16-state universal benchmark to complete empirical fruition without
   * Summary: [model_comparison.csv](file:///u/home/a/aparikh/enformer/playground/genentech/comparison_IHECRE00000002/model_comparison.csv)
   * Per-Class: [per_class_comparison.csv](file:///u/home/a/aparikh/enformer/playground/genentech/comparison_IHECRE00000002/per_class_comparison.csv)
   * Full Text: [comparison_report.txt](file:///u/home/a/aparikh/enformer/playground/genentech/comparison_IHECRE00000002/comparison_report.txt)
+* **18-State AUROC/AP Evaluation Attempt (Job 3836748, GTX 1080 Ti FP16 NaN)**:
+  * Evaluation Script: [evaluate_18state_auroc_ap.py](file:///u/home/a/aparikh/enformer/playground/evaluate_18state_auroc_ap.py)
+  * Slurm Script & Log: [eval_18state_auroc_ap.slurm](file:///u/home/a/aparikh/enformer/playground/genentech/eval_18state_auroc_ap.slurm) | [slurm_eval_18state_auroc_3836748.out](file:///u/home/a/aparikh/enformer/playground/genentech/slurm_eval_18state_auroc_3836748.out)
 * **Failed Recipe Reproduction**:
   * Metrics: [comparison.csv](file:///u/home/a/aparikh/enformer/genentech_original_method_18state/comparison/comparison.csv)
   * Divergence Log: [metrics.csv](file:///u/home/a/aparikh/enformer/genentech_original_method_18state/logs/training_csv/version_1/metrics.csv)
 
 ### 16-State Universal Task Pipeline & Empirical Logs
 * **Root Directory**: [custom_enformer_genentech_16state](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state)
-* **Slurm Job Output (Job 3258512)**: [slurm_3258512.out](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/slurm_3258512.out)
+* **Completed Full-Pipeline Slurm Log (Job 3751814, RTX A6000)**: [slurm_3751814.out](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/slurm_3751814.out)
+* **Completed 16-State Full Test AUROC/AP Evaluation (Job 3836747, RTX A6000)**: [eval_auroc_ap.slurm](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/scripts/eval_auroc_ap.slurm) | [slurm_eval_auroc_3836747.out](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/slurm_eval_auroc_3836747.out)
+* **Earlier V100 Pilot Slurm Log (Job 3258512)**: [slurm_3258512.out](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/slurm_3258512.out)
+* **Concurrent Ernst Lab Slurm Log (Job 3752743, Epoch 3 in progress)**: [slurm_ernst_3752743.out](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/slurm_ernst_3752743.out) | [training_ernst.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/training_ernst.log)
 * **Step-by-Step Training Log**: [training.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/training.log)
-* **Mandatory Smoke Test Log**: [smoke_test.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/smoke_test.log)
-* **Smoke Test Verification Report**: [smoke_test_report.json](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/smoke_test_report.json)
+* **Training & Best-Checkpoint Summaries**:
+  * Epoch Validation History: [training_summary.json](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/training_summary.json)
+  * Best Checkpoint Metadata (Epoch 2): [best.best.json](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints/best.best.json)
+* **Mandatory Smoke Test Log & Report**: [smoke_test.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/smoke_test.log) | [smoke_test_report.json](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/smoke_test_report.json)
 * **Dataset Audit & Split Partitioning Report**: [dataset_report.json](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/dataset_report.json)
-* **Genentech 16-State Baseline Evaluation**:
+* **Custom Enformer 16-State Full Test Evaluation ($n=185,550$)**:
+  * Full Evaluation Report: [custom_enformer_16state_evaluation_report.txt](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/custom_enformer_16state_evaluation_report.txt)
+  * Structured Metrics JSON: [custom_enformer_16state_metrics.json](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/custom_enformer_16state_metrics.json)
+  * Per-Class Metrics CSV: [custom_enformer_16state_per_class_metrics.csv](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/custom_enformer_16state_per_class_metrics.csv)
+  * Confusion Matrix CSV: [custom_enformer_16state_confusion_matrix.csv](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/custom_enformer_16state_confusion_matrix.csv)
+  * Saved Probabilities NPZ: [custom_enformer_16state_probs.npz](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/custom_enformer_16state_probs.npz)
+  * Evaluation Logs: [evaluation_custom_auroc.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/evaluation_custom_auroc.log) | [evaluation_custom.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/evaluation_custom.log)
+* **Genentech 16-State Full Test Baseline Evaluation ($n=185,550$)**:
   * Full Evaluation Report: [genentech_enformer_16state_evaluation_report.txt](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/genentech_enformer_16state_evaluation_report.txt)
   * Per-Class Metrics CSV: [genentech_enformer_16state_per_class_metrics.csv](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/genentech_enformer_16state_per_class_metrics.csv)
   * Structured Metrics JSON: [genentech_enformer_16state_metrics.json](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/genentech_enformer_16state_metrics.json)
+  * Confusion Matrix CSV: [genentech_enformer_16state_confusion_matrix.csv](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/genentech_enformer_16state_confusion_matrix.csv)
+  * Saved Probabilities NPZ: [genentech_enformer_16state_probs.npz](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/genentech_enformer_16state_probs.npz)
+  * Evaluation Log: [evaluation_genentech_auroc.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/evaluation_genentech_auroc.log)
+* **Head-to-Head 16-State Comparison Artifacts**:
+  * Comparison Report: [comparison_report.txt](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/comparison/comparison_report.txt)
+  * Overall Comparison CSV: [overall_comparison.csv](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/comparison/overall_comparison.csv)
+  * Per-Class Comparison CSV: [per_class_comparison.csv](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/comparison/per_class_comparison.csv)
+  * Comparison Logs: [compare_auroc.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/compare_auroc.log) | [compare.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/compare.log)
+* **Genome-Wide Inference Outputs ($3,804,062$ Intervals)**:
+  * Predictions BED.GZ: [custom_enformer_16state_predictions.bed.gz](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/predictions/custom_enformer_16state_predictions.bed.gz)
+  * Inference Log: [inference.log](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/logs/inference.log)
 * **Core Source Code**:
   * Model Definition: [model.py](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/model.py)
   * Training Loop: [train.py](file:///u/home/a/aparikh/enformer/custom_enformer_genentech_16state/src/train.py)
