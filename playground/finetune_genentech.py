@@ -54,7 +54,10 @@ if str(_PROJECT_ROOT) not in sys.path:
 from templates.enformer_dataset import ShardedChromatinDataset
 from templates.enformer_trainer import EnformerTrainer
 from templates.genentech_model import (
+    BACKBONE_N_TRANSFORMERS,
     GenentechEnformerForSequenceClassification,
+    add_genentech_backbone_args,
+    format_genentech_parameter_summary,
     save_checkpoint_loading_report,
 )
 
@@ -171,8 +174,10 @@ def main() -> None:
     )
     parser.add_argument(
         "--genentech_ckpt_path", type=str, default=None,
-        help="Path to Genentech pretrained model.ckpt (downloads from HuggingFace if omitted)",
+        help="Path to pretrained checkpoint (model.ckpt for genentech_pruned or "
+             "human_state_dict.h5 for full_enformer; auto-resolves scratch/HF cache if omitted)",
     )
+    add_genentech_backbone_args(parser, track_explicit=False, include_checkpointing=True)
 
     # Optimization arguments
     parser.add_argument("--batch_size", type=int, default=1)
@@ -281,12 +286,19 @@ def main() -> None:
     # Configuration banner
     if accelerator.is_main_process:
         windows_per_step = args.batch_size * args.gradient_accumulation_steps
+        default_ckpt_desc = (
+            "Genentech/enformer-model (human_state_dict.h5)"
+            if args.backbone == "full_enformer"
+            else "Genentech/human-chromhmm-fullstack-model (model.ckpt)"
+        )
         print("=" * 78)
         print("finetune_genentech.py configuration")
         print("=" * 78)
         for key, value in [
-            ("model architecture", "Genentech Pretrained Enformer (18-class adapted head)"),
-            ("pretrained checkpoint", args.genentech_ckpt_path or "Genentech/human-chromhmm-fullstack-model"),
+            ("model architecture", "Genentech gReLU Enformer (18-class ConvHead)"),
+            ("backbone", f"{args.backbone} ({BACKBONE_N_TRANSFORMERS[args.backbone]} transformer layer(s))"),
+            ("gradient_checkpointing", args.gradient_checkpointing),
+            ("pretrained checkpoint", args.genentech_ckpt_path or default_ckpt_desc),
             ("train data_dir", str(train_path)),
             ("val_data_dir", str(args.val_data_dir) if args.val_data_dir else "(none)"),
             ("epochs", args.epochs),
@@ -315,14 +327,26 @@ def main() -> None:
 
     # Load Genentech model with pretrained weights and newly initialized 18-class head
     if accelerator.is_main_process:
-        print("Initializing Genentech Enformer model and transferring pretrained backbone...")
+        print(
+            f"Initializing Genentech gReLU Enformer (backbone={args.backbone}) "
+            "and transferring pretrained backbone..."
+        )
     model, transfer_report = GenentechEnformerForSequenceClassification.load_from_genentech_checkpoint(
         ckpt_path=args.genentech_ckpt_path,
         num_labels=18,
         crop_len=320,  # 896 central prediction bins matching existing dataset
         map_location="cpu",
         verbose=accelerator.is_main_process,
+        backbone=args.backbone,
+        gradient_checkpointing=args.gradient_checkpointing,
     )
+    param_summary = model.parameter_summary()
+    if accelerator.is_main_process:
+        for line in format_genentech_parameter_summary(
+            param_summary, model.backbone, model.n_transformers
+        ):
+            print(line)
+        print()
 
     # Save weight transfer report and environment metadata
     if accelerator.is_main_process:
@@ -418,14 +442,21 @@ def main() -> None:
         summary_path = output_dir.with_suffix(".train_summary.json")
         summary_payload = {
             "model_type": "GenentechEnformerForSequenceClassification",
+            "backbone": model.backbone,
+            "n_transformers": int(model.n_transformers),
             "config": vars(args),
+            "parameter_summary": param_summary,
             "train_data_dir": str(train_path),
             "class_weight_dir": str(weight_path),
             "class_weights": [float(w) for w in raw_weights],
             "pretrained_transfer_summary": {
+                "backbone": model.backbone,
+                "n_transformers": int(model.n_transformers),
                 "backbone_parameters": transfer_report["backbone_parameters"],
                 "head_parameters": transfer_report["head_parameters"],
                 "total_parameters": transfer_report["total_parameters"],
+                "active_parameters": transfer_report["active_parameters"],
+                "source_checkpoint_parameters": transfer_report["source_checkpoint_parameters"],
                 "retained_pct": transfer_report["pretrained_parameter_retained_pct"],
             },
             **summary,

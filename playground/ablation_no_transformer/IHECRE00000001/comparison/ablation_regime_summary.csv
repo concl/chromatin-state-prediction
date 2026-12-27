@@ -1,0 +1,5 @@
+regime_group,mean_recall_11t,mean_recall_1t,mean_recall_0t,delta_mean_recall_0t_minus_11t,mean_f1_11t,mean_f1_1t,mean_f1_0t,delta_mean_f1_0t_minus_11t
+Localized Motif / Core Regulatory (8 states),0.4920,0.3460,0.2847,-0.2073,0.2069,0.0895,0.0976,-0.1093
+"Spotlight Localized (1_TssA, 9_EnhA1)",0.6699,0.3782,0.2458,-0.4242,0.3783,0.2116,0.2017,-0.1766
+Broad / Distal Chromatin Domains (10 states),0.4759,0.1974,0.1681,-0.3077,0.3490,0.1609,0.1358,-0.2131
+"Spotlight Broad/Distal (5_Tx, 12_ZNF, 13_Het, 16_ReprPC, 17_ReprPCWk)",0.4298,0.2006,0.1574,-0.2723,0.3639,0.1621,0.1226,-0.2413

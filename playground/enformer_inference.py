@@ -40,15 +40,32 @@ from templates.data import (
     merge_bed_intervals,
 )
 from templates.enformer_multitask import load_split_checkpoint, resolve_head_path
-from templates.enformer_trainer import EnformerForSequenceClassification
+from templates.enformer_trainer import (
+    EnformerForSequenceClassification,
+    add_backbone_arg,
+    add_transformer_ablation_args,
+    format_parameter_summary,
+    load_enformer_checkpoint,
+    resolve_num_transformer_layers,
+    resolve_requested_backbone,
+)
 
 
-def build_model(model_path: str | Path, device: torch.device) -> torch.nn.Module:
+def build_model(
+    model_path: str | Path,
+    device: torch.device,
+    num_transformer_layers: int | None = None,
+    backbone: str | None = None,
+) -> torch.nn.Module:
     """Load the finetuned Enformer classifier from a single-file checkpoint.
 
     Args:
-        model_path: Path to the ``.pt`` state-dict checkpoint.
+        model_path: Path to the ``.pt`` state-dict (or metadata-wrapped) checkpoint.
         device: Torch device to load the model onto.
+        num_transformer_layers: Optional explicit layer count check. If ``None``,
+            reconstructs from checkpoint metadata or state_dict keys.
+        backbone: Optional explicit backbone check (``custom_enformer`` or
+            ``genentech_grelu``). If ``None``, reconstructs from metadata/keys.
 
     Returns:
         The model in evaluation mode.
@@ -58,17 +75,36 @@ def build_model(model_path: str | Path, device: torch.device) -> torch.nn.Module
         raise FileNotFoundError(f"Model checkpoint not found: {model_path}")
 
     print(f"Loading model from {model_path} ...")
-    model = EnformerForSequenceClassification(num_labels=18)
-    state_dict = torch.load(model_path, map_location=device, weights_only=True)
-    model.load_state_dict(state_dict)
+    model, ckpt_info = load_enformer_checkpoint(
+        model_path,
+        backbone=backbone,
+        num_labels=18,
+        num_transformer_layers=num_transformer_layers,
+        map_location=device,
+        use_checkpointing=False,
+    )
+    resolved_backbone = ckpt_info["backbone"]
+    src = "checkpoint metadata" if ckpt_info["from_metadata"] else "state_dict keys"
+    print(
+        f"  Reconstructed {resolved_backbone} with "
+        f"num_transformer_layers={model.num_transformer_layers} (from {src})."
+    )
+    for line in format_parameter_summary(
+        model.parameter_summary(), model.num_transformer_layers, backbone=resolved_backbone
+    ):
+        print("  " + line)
     model.to(device)
     model.eval()
     print("  Model loaded successfully.")
     return model
 
 
-def build_model_from_split(trunk_path: str | Path, head_path: str | Path,
-                           device: torch.device) -> torch.nn.Module:
+def build_model_from_split(
+    trunk_path: str | Path,
+    head_path: str | Path,
+    device: torch.device,
+    num_transformer_layers: int | None = None,
+) -> torch.nn.Module:
     """Load a multitask shared trunk plus one cell type's head.
 
     A (trunk, head) pair is an ``EnformerForSequenceClassification`` split
@@ -83,7 +119,15 @@ def build_model_from_split(trunk_path: str | Path, head_path: str | Path,
 
     print(f"Loading shared trunk from {trunk_path} ...")
     print(f"Loading cell-type head from {head_path} ...")
-    model = load_split_checkpoint(trunk_path, head_path, num_labels=18, map_location=device)
+    model = load_split_checkpoint(
+        trunk_path,
+        head_path,
+        num_labels=18,
+        map_location=device,
+        num_transformer_layers=num_transformer_layers,
+    )
+    for line in format_parameter_summary(model.parameter_summary(), model.num_transformer_layers):
+        print("  " + line)
     model.to(device)
     model.eval()
     print("  Model loaded successfully (shared trunk + per-cell-type head).")
@@ -140,8 +184,13 @@ def predict_on_chromosome(
         ids = [mapping.get(base, 4) for base in chunk]
         tensor = torch.tensor(ids, dtype=torch.long, device=device).unsqueeze(0)  # [1, 196608]
 
+        device_type = "cuda" if device.type == "cuda" else "cpu"
         with torch.no_grad():
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=mixed_precision):
+            with torch.amp.autocast(
+                device_type=device_type,
+                dtype=torch.bfloat16,
+                enabled=mixed_precision and device.type == "cuda",
+            ):
                 logits = model(tensor)  # [1, 896, 18]
             preds = logits.argmax(dim=-1).squeeze(0)  # [896]
 
@@ -298,12 +347,19 @@ def main():
         "--device", type=str, default="cuda",
         help="Device for inference (cuda or cpu)",
     )
+    add_backbone_arg(parser)
+    add_transformer_ablation_args(parser)
     args = parser.parse_args()
+
+    requested_layers = resolve_num_transformer_layers(args, parser)
+    requested_backbone = resolve_requested_backbone(args)
 
     if args.trunk_path and not (args.cell_type_tag or args.head_path):
         parser.error("--trunk_path requires --cell_type_tag (or --head_path)")
     if (args.cell_type_tag or args.head_path) and not args.trunk_path:
         parser.error("--cell_type_tag/--head_path require --trunk_path")
+    if args.trunk_path and requested_backbone == "genentech_grelu":
+        parser.error("--backbone genentech_grelu is only supported with single-file --model_path checkpoints.")
 
     # Resolve paths relative to the script's directory
     base = Path(__file__).resolve().parent
@@ -342,8 +398,10 @@ def main():
         ("output_file", output_path),
         ("chromosomes", chromosomes),
         ("device", str(device)),
+        ("backbone", requested_backbone or "auto (from checkpoint)"),
+        ("num_transformer_layers", requested_layers if requested_layers is not None else "auto (from checkpoint)"),
     ]:
-        print(f"  {key:<20s}: {value}")
+        print(f"  {key:<24s}: {value}")
     print("=" * 78)
     print()
     print(f"Using device: {device}")
@@ -352,9 +410,16 @@ def main():
 
     # Build model
     if trunk_path:
-        model = build_model_from_split(trunk_path, head_path, device)
+        model = build_model_from_split(
+            trunk_path, head_path, device, num_transformer_layers=requested_layers
+        )
     else:
-        model = build_model(model_path, device)
+        model = build_model(
+            model_path,
+            device,
+            num_transformer_layers=requested_layers,
+            backbone=requested_backbone,
+        )
 
     # Run inference
     result_df = run_genome_inference(model, chromosomes, genome_dir, device)

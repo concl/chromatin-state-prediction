@@ -1,0 +1,5 @@
+cell,model,backbone_capacity,training_pipeline,overall_acc,balanced_acc,macro_f1,weighted_f1,total_bins,source_path
+C1,Custom Enformer (251.3M) + Our Pipeline,251.3M (11T),Our Pipeline,0.4499,0.4830,0.2858,0.4691,"1,735,552",/u/home/a/aparikh/enformer/playground/genentech/auroc_ap_IHECRE00000001/custom_metrics.json
+C2,Genentech Pruned (71.4M) + Our Pipeline,71.4M (1T),Our Pipeline,PENDING,PENDING,PENDING,PENDING,PENDING,/u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/results
+C3,Custom Enformer (251.3M) + Genentech gReLU Pipeline,251.3M (11T),Genentech gReLU,PENDING,PENDING,PENDING,PENDING,PENDING,/u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/results
+C4,Genentech Pruned (71.4M) + Genentech gReLU Pipeline,71.4M (1T),Genentech gReLU,0.2455,0.2634,0.1291,0.2729,"1,735,552",/u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001/metrics.json

@@ -39,15 +39,29 @@ from templates.data import (
     decompress_chromosome,
     merge_bed_intervals,
 )
-from templates.genentech_model import GenentechEnformerForSequenceClassification
+from templates.genentech_model import (
+    add_genentech_backbone_args,
+    format_genentech_parameter_summary,
+    load_genentech_checkpoint,
+    resolve_explicit_backbone,
+)
 
 
-def build_model(model_path: str | Path, device: torch.device) -> torch.nn.Module:
-    """Load the fine-tuned Genentech Enformer classifier from a state-dict checkpoint.
+def build_model(
+    model_path: str | Path,
+    device: torch.device,
+    backbone: str | None = None,
+) -> torch.nn.Module:
+    """Load the fine-tuned Genentech Enformer classifier from a checkpoint.
+
+    Automatically reconstructs the 1-layer (``genentech_pruned``) or 11-layer
+    (``full_enformer``) Enformer trunk from checkpoint metadata or ``state_dict`` keys
+    unless explicitly constrained by ``backbone``.
 
     Args:
         model_path: Path to the .pt checkpoint.
         device: Torch device.
+        backbone: Optional explicit backbone assertion.
 
     Returns:
         The model in evaluation mode.
@@ -57,13 +71,23 @@ def build_model(model_path: str | Path, device: torch.device) -> torch.nn.Module
         raise FileNotFoundError(f"Model checkpoint not found: {model_path}")
 
     print(f"Loading Genentech Enformer model from {model_path} ...")
-    model = GenentechEnformerForSequenceClassification(num_labels=len(STATE_NAMES), crop_len=320)
-    state_dict = torch.load(model_path, map_location=device, weights_only=False)
-    if "state_dict" in state_dict:
-        state_dict = state_dict["state_dict"]
-    if any(k.startswith("model.") for k in state_dict.keys()):
-        state_dict = {k[6:] if k.startswith("model.") else k: v for k, v in state_dict.items()}
-    model.load_state_dict(state_dict)
+    model, ckpt_info = load_genentech_checkpoint(
+        model_path,
+        backbone=backbone,
+        num_labels=len(STATE_NAMES),
+        crop_len=320,
+        map_location=device,
+        gradient_checkpointing="false",
+    )
+    src = "checkpoint metadata" if ckpt_info["from_metadata"] else "state_dict keys"
+    print(
+        f"  Reconstructed backbone={ckpt_info['backbone']} "
+        f"(n_transformers={ckpt_info['n_transformers']}, from {src})."
+    )
+    for line in format_genentech_parameter_summary(
+        model.parameter_summary(), ckpt_info["backbone"], ckpt_info["n_transformers"]
+    ):
+        print("  " + line)
     model.to(device)
     model.eval()
     print("  Model loaded successfully.")
@@ -213,8 +237,10 @@ def main():
         "--device", type=str, default="cuda",
         help="Device for inference (cuda or cpu)",
     )
+    add_genentech_backbone_args(parser, track_explicit=True)
     args = parser.parse_args()
 
+    requested_backbone = resolve_explicit_backbone(args)
     device = torch.device(args.device if torch.cuda.is_available() and args.device == "cuda" else "cpu")
     genome_dir = Path(args.genome_dir).resolve() if args.genome_dir else DOWNLOAD_PATH
     output_file = Path(args.output_file).resolve()
@@ -224,13 +250,14 @@ def main():
     print("genentech_inference.py configuration")
     print("=" * 78)
     print(f"  model_path : {args.model_path}")
+    print(f"  backbone   : {requested_backbone or 'auto (from checkpoint)'}")
     print(f"  genome_dir : {genome_dir}")
     print(f"  output_file: {output_file}")
     print(f"  chromosomes: {chroms}")
     print(f"  device     : {device}")
     print("=" * 78)
 
-    model = build_model(args.model_path, device)
+    model = build_model(args.model_path, device, backbone=requested_backbone)
     df = run_genome_inference(model, chroms, genome_dir, device)
     write_bed_output(df, output_file)
 

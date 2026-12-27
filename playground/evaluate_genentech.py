@@ -32,10 +32,16 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from templates.enformer_dataset import ShardedChromatinDataset
-from templates.genentech_model import GenentechEnformerForSequenceClassification
+from templates.genentech_model import (
+    add_genentech_backbone_args,
+    format_genentech_parameter_summary,
+    load_genentech_checkpoint,
+    resolve_explicit_backbone,
+)
 from templates.metrics import (
     NUM_CLASSES,
     STATE_NAMES,
+    compute_comprehensive_metrics,
     compute_metrics,
     format_final_report,
     format_progress_report,
@@ -43,69 +49,6 @@ from templates.metrics import (
     plot_confusion_matrix,
     update_confusion,
 )
-
-
-def compute_comprehensive_metrics(confusion: np.ndarray, state_names: list[str]) -> dict:
-    """Compute overall, per-class, macro, and weighted metrics from confusion matrix.
-
-    Args:
-        confusion: [num_classes, num_classes] array where confusion[i, j] is
-            true class i predicted as class j.
-        state_names: List of state names.
-
-    Returns:
-        Dictionary with all scalar and per-class metrics.
-    """
-    num_classes = len(state_names)
-    total_samples = float(confusion.sum())
-    total_per_class = confusion.sum(axis=1)       # true counts (support)
-    pred_per_class = confusion.sum(axis=0)        # predicted counts
-    correct_per_class = np.diag(confusion)        # true positives
-
-    per_class_recall = np.zeros(num_classes, dtype=np.float64)
-    per_class_precision = np.zeros(num_classes, dtype=np.float64)
-    per_class_f1 = np.zeros(num_classes, dtype=np.float64)
-
-    for i in range(num_classes):
-        if total_per_class[i] > 0:
-            per_class_recall[i] = correct_per_class[i] / total_per_class[i]
-        if pred_per_class[i] > 0:
-            per_class_precision[i] = correct_per_class[i] / pred_per_class[i]
-        denom = per_class_precision[i] + per_class_recall[i]
-        if denom > 0:
-            per_class_f1[i] = 2.0 * (per_class_precision[i] * per_class_recall[i]) / denom
-
-    present_mask = total_per_class > 0
-    balanced_acc = float(per_class_recall[present_mask].mean()) if present_mask.any() else 0.0
-    overall_acc = float(correct_per_class.sum() / total_samples) if total_samples > 0 else 0.0
-    macro_f1 = float(per_class_f1[present_mask].mean()) if present_mask.any() else 0.0
-    weighted_f1 = (
-        float((per_class_f1 * total_per_class).sum() / total_samples)
-        if total_samples > 0 else 0.0
-    )
-
-    per_class_records = []
-    for i, name in enumerate(state_names):
-        per_class_records.append({
-            "class_idx": i,
-            "state_name": name,
-            "support": int(total_per_class[i]),
-            "predicted_count": int(pred_per_class[i]),
-            "accuracy": float(per_class_recall[i]),
-            "recall": float(per_class_recall[i]),
-            "precision": float(per_class_precision[i]),
-            "f1_score": float(per_class_f1[i]),
-        })
-
-    return {
-        "overall_acc": overall_acc,
-        "balanced_acc": balanced_acc,
-        "macro_recall": balanced_acc,
-        "macro_f1": macro_f1,
-        "weighted_f1": weighted_f1,
-        "total_bins": int(total_samples),
-        "per_class": per_class_records,
-    }
 
 
 def main():
@@ -128,7 +71,10 @@ def main():
     parser.add_argument(
         "--mixed_precision", type=str, default="bf16", choices=["no", "fp16", "bf16"],
     )
+    add_genentech_backbone_args(parser, track_explicit=True)
     args = parser.parse_args()
+
+    requested_backbone = resolve_explicit_backbone(args)
 
     device = torch.device(args.device if torch.cuda.is_available() and args.device == "cuda" else "cpu")
     model_path = Path(args.model_path).resolve()
@@ -143,6 +89,7 @@ def main():
     print("=" * 78)
     for key, value in [
         ("model_path", str(model_path)),
+        ("backbone", requested_backbone or "auto (from checkpoint)"),
         ("data_dir", str(args.data_dir)),
         ("batch_size", args.batch_size),
         ("print_every", args.print_every),
@@ -156,13 +103,24 @@ def main():
 
     # Load Genentech model architecture and weights
     print(f"Loading Genentech Enformer model from {model_path} ...")
-    model = GenentechEnformerForSequenceClassification(num_labels=NUM_CLASSES, crop_len=320)
-    state_dict = torch.load(model_path, map_location=device, weights_only=False)
-    if "state_dict" in state_dict:
-        state_dict = state_dict["state_dict"]
-    if any(k.startswith("model.") for k in state_dict.keys()):
-        state_dict = {k[6:] if k.startswith("model.") else k: v for k, v in state_dict.items()}
-    model.load_state_dict(state_dict)
+    model, ckpt_info = load_genentech_checkpoint(
+        model_path,
+        backbone=requested_backbone,
+        num_labels=NUM_CLASSES,
+        crop_len=320,
+        map_location=device,
+        gradient_checkpointing="false",
+    )
+    src = "checkpoint metadata" if ckpt_info["from_metadata"] else "state_dict keys"
+    print(
+        f"Reconstructed backbone={ckpt_info['backbone']} "
+        f"(n_transformers={ckpt_info['n_transformers']}, from {src})."
+    )
+    param_summary = model.parameter_summary()
+    for line in format_genentech_parameter_summary(
+        param_summary, ckpt_info["backbone"], ckpt_info["n_transformers"]
+    ):
+        print(line)
     model.to(device)
     model.eval()
     print("Model loaded successfully.")
@@ -212,6 +170,11 @@ def main():
 
     # Final metrics computation
     full_metrics = compute_comprehensive_metrics(confusion, STATE_NAMES)
+    full_metrics["backbone"] = ckpt_info["backbone"]
+    full_metrics["n_transformers"] = int(ckpt_info["n_transformers"])
+    full_metrics["num_transformer_layers"] = int(ckpt_info["n_transformers"])
+    full_metrics["parameter_summary"] = param_summary
+    full_metrics["checkpoint_path"] = str(model_path)
     basic_metrics = compute_metrics(confusion)
 
     # Standard report matching evaluate_enformer.py layout
@@ -254,7 +217,7 @@ def main():
         plot_confusion_matrix(
             confusion,
             STATE_NAMES,
-            f"Confusion Matrix — Genentech Enformer ({total_bins_processed:,} bins)",
+            f"Confusion Matrix — Genentech {ckpt_info['backbone']} ({ckpt_info['n_transformers']}T, {total_bins_processed:,} bins)",
             confusion_png_path,
         )
     except Exception as e:

@@ -35,7 +35,10 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from templates.enformer_dataset import ShardedChromatinDataset
-from templates.enformer_trainer import EnformerForSequenceClassification
+from templates.enformer_trainer import (
+    EnformerForSequenceClassification,
+    load_enformer_checkpoint,
+)
 from templates.genentech_model import GenentechEnformerForSequenceClassification
 from templates.metrics import NUM_CLASSES, STATE_NAMES
 
@@ -123,14 +126,18 @@ def compute_classification_and_prob_metrics(
 
 
 def load_model(model_type: str, ckpt_path: Path, device: torch.device) -> torch.nn.Module:
-    """Load Custom Enformer or Genentech Enformer 18-state checkpoint."""
+    """Load Custom Enformer (any transformer depth) or Genentech Enformer 18-state checkpoint."""
     if not ckpt_path.exists():
         raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
 
-    if model_type == "custom":
-        model = EnformerForSequenceClassification(num_labels=NUM_CLASSES)
-        state_dict = torch.load(ckpt_path, map_location=device, weights_only=True)
-        model.load_state_dict(state_dict)
+    if model_type in ("custom", "ablated"):
+        model, ckpt_info = load_enformer_checkpoint(
+            ckpt_path,
+            num_labels=NUM_CLASSES,
+            map_location=device,
+            use_checkpointing=False,
+        )
+        print(f"  Loaded Custom Enformer (num_transformer_layers={ckpt_info['num_transformer_layers']})", flush=True)
     elif model_type == "genentech":
         model = GenentechEnformerForSequenceClassification(num_labels=NUM_CLASSES, crop_len=320)
         state_dict = torch.load(ckpt_path, map_location=device, weights_only=False)
