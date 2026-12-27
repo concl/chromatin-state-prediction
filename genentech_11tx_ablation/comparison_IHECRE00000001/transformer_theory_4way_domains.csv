@@ -1,0 +1,5 @@
+regime_group,mean_acc_custom_11t,mean_acc_custom_0t,mean_acc_genentech_1t,mean_acc_genentech_11t,delta_acc_gen11t_minus_gen1t,gap_recovered_pct,mean_f1_custom_11t,mean_f1_custom_0t,mean_f1_genentech_1t,mean_f1_genentech_11t
+Localized Motif / Core Regulatory (8 states),0.4920,0.2847,0.3460,PENDING,N/A,N/A,0.2069,0.0976,0.0895,PENDING
+"Spotlight Localized (1_TssA, 9_EnhA1)",0.6699,0.2458,0.3782,PENDING,N/A,N/A,0.3783,0.2017,0.2116,PENDING
+Broad / Distal Chromatin Domains (10 states),0.4759,0.1681,0.1974,PENDING,N/A,N/A,0.3490,0.1358,0.1609,PENDING
+"Spotlight Broad/Distal (5_Tx, 12_ZNF/Rpts, 13_Het, 16_ReprPC, 17_ReprPCWk)",0.4298,0.1574,0.2006,PENDING,N/A,N/A,0.3639,0.1226,0.1621,PENDING

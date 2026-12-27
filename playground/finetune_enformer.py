@@ -78,8 +78,20 @@ from dotenv import load_dotenv
 from huggingface_hub import login
 from torch.utils.data import DataLoader
 
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
 from templates.enformer_dataset import ShardedChromatinDataset
-from templates.enformer_trainer import EnformerForSequenceClassification, EnformerTrainer
+from templates.enformer_trainer import (
+    EnformerForSequenceClassification,
+    EnformerTrainer,
+    add_backbone_arg,
+    add_transformer_ablation_args,
+    build_classification_model,
+    format_parameter_summary,
+    resolve_num_transformer_layers,
+)
 
 
 class _DirectLogStream:
@@ -296,7 +308,22 @@ def main() -> None:
         help="Full (unstratified) train shard directory, used only when "
              "--weight_source raw.",
     )
+    add_backbone_arg(parser)
+    parser.add_argument(
+        "--genentech_ckpt_path", type=str, default=None,
+        help="Optional local path to Genentech model.ckpt (used only with "
+             "--backbone genentech_grelu; auto-resolves scratch/HF cache if omitted).",
+    )
+    add_transformer_ablation_args(parser)
     args = parser.parse_args()
+
+    num_transformer_layers = resolve_num_transformer_layers(args, parser)
+    if args.backbone == "genentech_grelu" and num_transformer_layers not in (None, 1):
+        parser.error(
+            "--backbone genentech_grelu uses the fixed 1-layer pruned transformer "
+            "trunk from Genentech/human-chromhmm-fullstack-model; omit "
+            "--num_transformer_layers/--no_transformer or set --num_transformer_layers 1."
+        )
 
     if args.weight_source == "raw" and not args.raw_data_dir:
         parser.error("--weight_source raw requires --raw_data_dir")
@@ -365,6 +392,8 @@ def main() -> None:
             ("output_dir (final epoch)", (base / args.output_dir).resolve()),
             ("best_model_path", best_model_path.resolve()),
             ("checkpoint_dir", (base / args.checkpoint_dir).resolve()),
+            ("backbone", args.backbone),
+            ("num_transformer_layers", num_transformer_layers if num_transformer_layers is not None else ("1 (Genentech pruned trunk)" if args.backbone == "genentech_grelu" else "11 (default full trunk)")),
             ("num_processes", accelerator.num_processes),
         ]:
             print(f"  {key:<30s}: {value}")
@@ -373,7 +402,20 @@ def main() -> None:
         print(f"Starting distributed training using '{train_path.resolve()}'...")
 
     # ----- Model, optimizer, dataloaders -----
-    model = EnformerForSequenceClassification(num_labels=18, use_checkpointing=not args.no_checkpointing)
+    model = build_classification_model(
+        backbone=args.backbone,
+        num_labels=18,
+        use_checkpointing=not args.no_checkpointing,
+        num_transformer_layers=num_transformer_layers,
+        genentech_ckpt_path=args.genentech_ckpt_path,
+    )
+    param_summary = model.parameter_summary()
+    if accelerator.is_main_process:
+        for line in format_parameter_summary(
+            param_summary, model.num_transformer_layers, backbone=args.backbone
+        ):
+            print(line)
+        print()
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
 
     train_dataset = ShardedChromatinDataset(
@@ -476,7 +518,10 @@ def main() -> None:
         trainer.save_model(base / args.output_dir)
         summary_path = (base / args.output_dir).with_suffix(".train_summary.json")
         summary_path.write_text(json.dumps({
+            "backbone": args.backbone,
             "config": vars(args),
+            "num_transformer_layers": model.num_transformer_layers,
+            "parameter_summary": param_summary,
             "train_data_dir": str(train_path.resolve()),
             "class_weight_dir": str(weight_path.resolve()),
             "class_weights": [float(w) for w in raw_weights],

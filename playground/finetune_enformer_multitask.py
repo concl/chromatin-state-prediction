@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 import torch
@@ -44,6 +45,10 @@ from dotenv import load_dotenv
 from huggingface_hub import login
 from torch.utils.data import DataLoader
 
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
 from templates.enformer_dataset import (
     MultiCellTypeChromatinDataset,
     ShardedChromatinDataset,
@@ -52,6 +57,11 @@ from templates.enformer_multitask import (
     CONDITIONING_MODES,
     EnformerMultiCellType,
     MultiTaskEnformerTrainer,
+)
+from templates.enformer_trainer import (
+    add_transformer_ablation_args,
+    format_parameter_summary,
+    resolve_num_transformer_layers,
 )
 
 
@@ -157,7 +167,10 @@ def main() -> None:
              "--cell_type directory ('stratified') or its --raw_train_dir "
              "('raw', the true genome-wide prior).",
     )
+    add_transformer_ablation_args(parser)
     args = parser.parse_args()
+
+    num_transformer_layers = resolve_num_transformer_layers(args, parser)
 
     train_dirs = _parse_mapping(args.cell_type, "--cell_type")
     val_dirs = _parse_mapping(args.val_dir, "--val_dir")
@@ -276,6 +289,7 @@ def main() -> None:
             ("select_by", f"{args.select_by} (mean across cell types)"),
             ("val_max_windows", args.val_max_windows or "(full split)"),
             ("weight_source", args.weight_source),
+            ("num_transformer_layers", num_transformer_layers if num_transformer_layers is not None else "11 (default full trunk)"),
             ("num_processes", accelerator.num_processes),
             ("output_dir", output_dir),
             ("best_dir", best_dir),
@@ -296,7 +310,13 @@ def main() -> None:
         cell_type_tags=tags,
         num_labels=18,
         conditioning_mode=args.conditioning_mode,
+        num_transformer_layers=num_transformer_layers,
     )
+    param_summary = model.parameter_summary()
+    if accelerator.is_main_process:
+        for line in format_parameter_summary(param_summary, model.num_transformer_layers):
+            print(line)
+        print()
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
 
     # ----- LR scheduler -----
@@ -361,6 +381,8 @@ def main() -> None:
         summary_path = output_dir / "multitask_train_summary.json"
         summary_path.write_text(json.dumps({
             "config": vars(args),
+            "num_transformer_layers": model.num_transformer_layers,
+            "parameter_summary": param_summary,
             "cell_types": tags,
             "train_dirs": {t: str(p) for t, p in train_dirs.items()},
             "val_dirs": {t: str(p) for t, p in val_dirs.items()},

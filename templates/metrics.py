@@ -122,6 +122,76 @@ def macro_recall(metrics: dict) -> float:
     return float(metrics["per_class_acc"][mask].mean()) if mask.any() else 0.0
 
 
+def compute_comprehensive_metrics(
+    confusion: np.ndarray,
+    state_names: list[str] | None = None,
+) -> dict:
+    """Compute overall, per-class, macro, and weighted metrics from a confusion matrix.
+
+    Args:
+        confusion: 2D array ``[num_classes, num_classes]`` where ``confusion[i, j]``
+            is the count of true class ``i`` predicted as class ``j``.
+        state_names: Ordered class labels; defaults to ``STATE_NAMES``.
+
+    Returns:
+        Dict containing ``overall_acc``, ``balanced_acc``, ``macro_recall``,
+        ``macro_f1``, ``weighted_f1``, ``total_bins``, and ``per_class``.
+    """
+    state_names = state_names or STATE_NAMES
+    confusion = np.asarray(confusion)
+    num_classes = len(state_names)
+    total_samples = float(confusion.sum())
+    total_per_class = confusion.sum(axis=1)
+    pred_per_class = confusion.sum(axis=0)
+    correct_per_class = np.diag(confusion)
+
+    per_class_recall = np.zeros(num_classes, dtype=np.float64)
+    per_class_precision = np.zeros(num_classes, dtype=np.float64)
+    per_class_f1 = np.zeros(num_classes, dtype=np.float64)
+
+    for i in range(num_classes):
+        if total_per_class[i] > 0:
+            per_class_recall[i] = correct_per_class[i] / total_per_class[i]
+        if pred_per_class[i] > 0:
+            per_class_precision[i] = correct_per_class[i] / pred_per_class[i]
+        denom = per_class_precision[i] + per_class_recall[i]
+        if denom > 0:
+            per_class_f1[i] = 2.0 * (per_class_precision[i] * per_class_recall[i]) / denom
+
+    present_mask = total_per_class > 0
+    balanced_acc = float(per_class_recall[present_mask].mean()) if present_mask.any() else 0.0
+    overall_acc = float(correct_per_class.sum() / total_samples) if total_samples > 0 else 0.0
+    macro_f1 = float(per_class_f1[present_mask].mean()) if present_mask.any() else 0.0
+    weighted_f1 = (
+        float((per_class_f1 * total_per_class).sum() / total_samples)
+        if total_samples > 0
+        else 0.0
+    )
+
+    per_class_records = []
+    for i, name in enumerate(state_names):
+        per_class_records.append({
+            "class_idx": i,
+            "state_name": name,
+            "support": int(total_per_class[i]),
+            "predicted_count": int(pred_per_class[i]),
+            "accuracy": float(per_class_recall[i]),
+            "recall": float(per_class_recall[i]),
+            "precision": float(per_class_precision[i]),
+            "f1_score": float(per_class_f1[i]),
+        })
+
+    return {
+        "overall_acc": overall_acc,
+        "balanced_acc": balanced_acc,
+        "macro_recall": balanced_acc,
+        "macro_f1": macro_f1,
+        "weighted_f1": weighted_f1,
+        "total_bins": int(total_samples),
+        "per_class": per_class_records,
+    }
+
+
 def format_progress_report(metrics: dict, step: int, total_bins: int,
                            state_names=None) -> str:
     """Format the intermediate per-step report used during evaluation."""

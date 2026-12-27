@@ -38,7 +38,11 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 from templates.enformer_dataset import ShardedChromatinDataset
 from templates.genentech_model import (
+    BACKBONE_N_TRANSFORMERS,
     GenentechEnformerForSequenceClassification,
+    add_genentech_backbone_args,
+    format_genentech_parameter_summary,
+    load_genentech_checkpoint,
     save_checkpoint_loading_report,
 )
 from templates.metrics import compute_metrics, new_confusion, update_confusion
@@ -49,9 +53,11 @@ def run_smoke_test(
     val_data_dir: str | None,
     ckpt_path: str | None,
     device_str: str,
+    backbone: str = "genentech_pruned",
+    gradient_checkpointing: str = "auto",
 ) -> bool:
     print("=" * 78)
-    print("GENENTECH ENFORMER PIPELINE SMOKE TEST")
+    print(f"GENENTECH ENFORMER PIPELINE SMOKE TEST (backbone={backbone})")
     print("=" * 78)
     device = torch.device(device_str if torch.cuda.is_available() and device_str == "cuda" else "cpu")
     print(f"Target device: {device}")
@@ -59,19 +65,31 @@ def run_smoke_test(
     # -------------------------------------------------------------------------
     # Check 1 - 4: Load checkpoint, inspect, adapt head, verify weight transfer
     # -------------------------------------------------------------------------
-    print("\n[Check 1-4] Loading Genentech checkpoint and adapting head to 18 classes...")
+    print(f"\n[Check 1-4] Loading pretrained trunk ({backbone}) and adapting head to 18 classes...")
     model, report = GenentechEnformerForSequenceClassification.load_from_genentech_checkpoint(
         ckpt_path=ckpt_path,
         num_labels=18,
         crop_len=320,
         map_location="cpu",
         verbose=True,
+        backbone=backbone,
+        gradient_checkpointing=gradient_checkpointing,
     )
+    param_summary = model.parameter_summary()
+    for line in format_genentech_parameter_summary(
+        param_summary, model.backbone, model.n_transformers
+    ):
+        print(line)
 
-    assert report["total_parameters"] > 70_000_000, "Unexpected parameter count"
+    expected_layers = BACKBONE_N_TRANSFORMERS[backbone]
+    assert report["n_transformers"] == expected_layers, f"Expected {expected_layers} layers, got {report['n_transformers']}"
+    if backbone == "full_enformer":
+        assert report["total_parameters"] > 220_000_000, f"Unexpected parameter count: {report['total_parameters']}"
+    else:
+        assert report["total_parameters"] > 70_000_000, f"Unexpected parameter count: {report['total_parameters']}"
     assert report["pretrained_parameter_retained_pct"] > 99.0, "Weight retention below 99%"
     assert report["head_parameters"] == 18 * 3072 + 18, f"Head parameter count mismatch: {report['head_parameters']}"
-    assert len(report["transferred_keys"]) == 123, f"Expected 123 backbone keys, got {len(report['transferred_keys'])}"
+    assert len(report["transferred_keys"]) >= 123, f"Expected >=123 backbone keys, got {len(report['transferred_keys'])}"
 
     # Verify report is JSON-serializable
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -146,18 +164,19 @@ def run_smoke_test(
     assert pw_grad is not None, "Pointwise conv has no gradient!"
     assert pw_grad.abs().sum() > 0.0, "Pointwise conv gradient is all zeros!"
 
-    # Check gradients in transformer block
-    if hasattr(model.embedding.transformer_tower.blocks[0].ffn, "dense1"):
-        tf_grad = model.embedding.transformer_tower.blocks[0].ffn.dense1.linear.weight.grad
-    elif hasattr(model.embedding.transformer_tower.blocks[0].ffn, "fn"):
-        tf_grad = model.embedding.transformer_tower.blocks[0].ffn.fn.net[0].weight.grad
-    else:
-        # Fallback to any parameter gradient in the transformer block
-        tf_params_with_grad = [p.grad for p in model.embedding.transformer_tower.blocks[0].parameters() if p.grad is not None]
-        assert tf_params_with_grad, "No gradients found in transformer block!"
-        tf_grad = tf_params_with_grad[0]
-    assert tf_grad is not None, "Transformer FFN layer has no gradient!"
-    assert tf_grad.abs().sum() > 0.0, "Transformer FFN gradient is all zeros!"
+    # Check gradients in transformer block(s) (first and last)
+    for blk_idx in {0, len(model.embedding.transformer_tower.blocks) - 1}:
+        blk = model.embedding.transformer_tower.blocks[blk_idx]
+        if hasattr(blk.ffn, "dense1"):
+            tf_grad = blk.ffn.dense1.linear.weight.grad
+        elif hasattr(blk.ffn, "fn"):
+            tf_grad = blk.ffn.fn.net[0].weight.grad
+        else:
+            tf_params_with_grad = [p.grad for p in blk.parameters() if p.grad is not None]
+            assert tf_params_with_grad, f"No gradients found in transformer block {blk_idx}!"
+            tf_grad = tf_params_with_grad[0]
+        assert tf_grad is not None, f"Transformer block {blk_idx} FFN layer has no gradient!"
+        assert tf_grad.abs().sum() > 0.0, f"Transformer block {blk_idx} FFN gradient is all zeros!"
 
     # Check gradients in early convolutional stem
     stem_grad = model.embedding.conv_tower.blocks[0][0].weight.grad
@@ -178,12 +197,16 @@ def run_smoke_test(
         with torch.no_grad():
             eval_logits = model(inputs)
 
-        torch.save(model.state_dict(), save_path)
+        torch.save({"state_dict": model.state_dict(), "config": model.get_checkpoint_config()}, save_path)
         assert save_path.exists() and save_path.stat().st_size > 0, "Saved checkpoint is empty!"
 
-        reloaded_model = GenentechEnformerForSequenceClassification(num_labels=18, crop_len=320)
-        reloaded_state = torch.load(save_path, map_location=device, weights_only=False)
-        reloaded_model.load_state_dict(reloaded_state)
+        reloaded_model, reload_info = load_genentech_checkpoint(
+            save_path,
+            backbone=None,
+            map_location=device,
+        )
+        assert reload_info["backbone"] == backbone
+        assert reload_info["n_transformers"] == expected_layers
         reloaded_model.to(device)
         reloaded_model.eval()
 
@@ -253,17 +276,16 @@ def main():
         "--device", type=str, default="cuda",
         help="Device to test on (cuda or cpu)",
     )
+    add_genentech_backbone_args(parser, track_explicit=False, include_checkpointing=True)
     args = parser.parse_args()
-
-    ckpt_path = args.ckpt_path
-    if ckpt_path is None and Path("/u/scratch/a/aparikh/enformer/models/model.ckpt").exists():
-        ckpt_path = "/u/scratch/a/aparikh/enformer/models/model.ckpt"
 
     success = run_smoke_test(
         data_dir=args.data_dir,
         val_data_dir=args.val_data_dir,
-        ckpt_path=ckpt_path,
+        ckpt_path=args.ckpt_path,
         device_str=args.device,
+        backbone=args.backbone,
+        gradient_checkpointing=args.gradient_checkpointing,
     )
     sys.exit(0 if success else 1)
 

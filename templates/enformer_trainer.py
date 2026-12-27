@@ -11,11 +11,12 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
+import re
 from pathlib import Path
-from typing import Optional
-
+from typing import Any, Optional
 
 import torch
 import torch.nn as nn
@@ -41,6 +42,243 @@ SELECTION_METRICS = {
     "val_loss": False,
 }
 
+_TRANSFORMER_KEY_RE = re.compile(r"transformer\.(\d+)\.")
+BACKBONE_CHOICES = ("custom_enformer", "genentech_grelu")
+
+
+class _ExplicitFlagAction(argparse.Action):
+    """Argparse action that records whether a defaulted flag was explicitly passed."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        setattr(namespace, self.dest, values)
+        setattr(namespace, f"_{self.dest}_explicit", True)
+
+
+def add_backbone_arg(parser: argparse.ArgumentParser) -> None:
+    """Register the ``--backbone`` CLI flag on training/eval/inference parsers."""
+    parser.add_argument(
+        "--backbone",
+        type=str,
+        default="custom_enformer",
+        choices=list(BACKBONE_CHOICES),
+        action=_ExplicitFlagAction,
+        help="Model backbone architecture: 'custom_enformer' (EleutherAI 251.3M, "
+             "default) or 'genentech_grelu' (Genentech/human-chromhmm-fullstack-model "
+             "~71.4M 1-transformer trunk loaded via grelu.lightning.LightningModel).",
+    )
+
+
+def resolve_requested_backbone(args: argparse.Namespace) -> str | None:
+    """Return explicitly requested ``--backbone`` or ``None`` for checkpoint auto-detection."""
+    if getattr(args, "_backbone_explicit", False):
+        return getattr(args, "backbone", "custom_enformer")
+    return None
+
+
+def infer_backbone_from_state_dict(state_dict: dict[str, Any]) -> str | None:
+    """Infer backbone architecture from ``state_dict`` key prefixes."""
+    keys = list(state_dict.keys())
+    if any(k.startswith("embedding.") for k in keys) and not any(k.startswith("enformer.") for k in keys):
+        return "genentech_grelu"
+    if any(k.startswith("enformer.") for k in keys):
+        return "custom_enformer"
+    return None
+
+
+def infer_transformer_layers_from_state_dict(
+    state_dict: dict[str, Any],
+    prefix: str = "enformer.",
+) -> int:
+    """Infer transformer layer count from ``state_dict`` parameter keys."""
+    if prefix == "embedding.":
+        pattern = re.compile(r"^embedding\.transformer_tower\.blocks\.(\d+)\.")
+    else:
+        pattern = re.compile(rf"^{re.escape(prefix)}transformer\.(\d+)\.")
+    indices = [
+        int(match.group(1))
+        for key in state_dict.keys()
+        if (match := pattern.match(key)) is not None
+    ]
+    return (max(indices) + 1) if indices else 0
+
+
+def configure_enformer_transformer_layers(
+    enformer: nn.Module,
+    num_transformer_layers: int | None,
+) -> int:
+    """Bypass or truncate Enformer's transformer tower in place.
+
+    Updates both ``enformer.transformer`` and ``enformer._trunk[4]`` (because
+    ``enformer_pytorch.Enformer.__init__`` caches a direct reference to the
+    original ``nn.Sequential`` inside ``self._trunk``). When set to ``0``, the
+    transformer tower becomes ``nn.Identity()`` and activation checkpointing on
+    the trunk is disabled because ``checkpoint_sequential`` requires at least one
+    layer.
+
+    Args:
+        enformer: ``enformer_pytorch.Enformer`` instance (or test stand-in).
+        num_transformer_layers: Desired number of transformer blocks to retain
+            (``0`` to bypass all blocks, or ``None`` to keep all blocks intact).
+
+    Returns:
+        The active number of transformer layers after configuration.
+    """
+    if not hasattr(enformer, "transformer"):
+        if num_transformer_layers is not None:
+            raise ValueError("Trunk module does not expose a '.transformer' attribute.")
+        return 0
+
+    if isinstance(enformer.transformer, nn.Identity):
+        existing_layers = 0
+    else:
+        existing_layers = len(list(enformer.transformer.children()))
+
+    if num_transformer_layers is None:
+        target_layers = existing_layers
+    else:
+        target_layers = int(num_transformer_layers)
+        if target_layers < 0 or target_layers > existing_layers:
+            raise ValueError(
+                f"num_transformer_layers must be between 0 and {existing_layers}, "
+                f"got {num_transformer_layers}"
+            )
+
+    if target_layers == 0:
+        enformer.transformer = nn.Identity()
+        if hasattr(enformer, "use_checkpointing"):
+            enformer.use_checkpointing = False
+    elif target_layers < existing_layers:
+        kept_blocks = list(enformer.transformer.children())[:target_layers]
+        enformer.transformer = nn.Sequential(*kept_blocks)
+
+    trunk_seq = getattr(enformer, "_trunk", None)
+    if isinstance(trunk_seq, nn.Sequential) and len(trunk_seq) > 4:
+        trunk_seq[4] = enformer.transformer
+
+    return target_layers
+
+
+def count_enformer_parameters(model: nn.Module) -> dict[str, int]:
+    """Compute total, active forward-path, and component parameter counts."""
+    def _num_params(mod: nn.Module | None) -> int:
+        return sum(p.numel() for p in mod.parameters()) if mod is not None else 0
+
+    total_params = _num_params(model)
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+    if hasattr(model, "embedding"):
+        trunk = model.embedding
+        conv_tower = getattr(trunk, "conv_tower", None)
+        conv_blocks = list(getattr(conv_tower, "blocks", [])) if conv_tower is not None else []
+        stem_params = _num_params(conv_blocks[0]) if conv_blocks else 0
+        conv_tower_params = sum(_num_params(b) for b in conv_blocks[1:]) if len(conv_blocks) > 1 else 0
+        transformer_params = _num_params(getattr(trunk, "transformer_tower", None))
+        final_pointwise_params = _num_params(getattr(trunk, "pointwise_conv", None))
+        unused_pretrain_heads_params = 0
+    else:
+        enformer = getattr(model, "enformer", model)
+        stem_params = _num_params(getattr(enformer, "stem", None))
+        conv_tower_params = _num_params(getattr(enformer, "conv_tower", None))
+        transformer_params = _num_params(getattr(enformer, "transformer", None))
+        final_pointwise_params = _num_params(getattr(enformer, "final_pointwise", None))
+        unused_pretrain_heads_params = _num_params(getattr(enformer, "_heads", None))
+
+    head_module = (
+        getattr(model, "classifier", None)
+        or getattr(model, "heads", None)
+        or getattr(model, "head", None)
+    )
+    head_params = _num_params(head_module)
+    active_params = total_params - unused_pretrain_heads_params
+
+    return {
+        "total_parameters": int(total_params),
+        "trainable_parameters": int(trainable_params),
+        "active_parameters": int(active_params),
+        "stem_parameters": int(stem_params),
+        "conv_tower_parameters": int(conv_tower_params),
+        "transformer_parameters": int(transformer_params),
+        "final_pointwise_parameters": int(final_pointwise_params),
+        "head_parameters": int(head_params),
+        "unused_pretrain_heads_parameters": int(unused_pretrain_heads_params),
+    }
+
+
+def format_parameter_summary(
+    summary: dict[str, int],
+    num_transformer_layers: int,
+    backbone: str = "custom_enformer",
+) -> list[str]:
+    """Format a human-readable startup parameter breakdown."""
+    trunk_params = summary["active_parameters"] - summary["head_parameters"]
+    return [
+        f"Model Architecture Parameter Summary (backbone={backbone}, num_transformer_layers={num_transformer_layers}):",
+        f"  Total model parameters          : {summary['total_parameters']:,} "
+        f"({summary['total_parameters'] / 1e6:.2f}M)",
+        f"  Active forward-path parameters  : {summary['active_parameters']:,} "
+        f"({summary['active_parameters'] / 1e6:.2f}M; trunk={trunk_params:,} / {trunk_params / 1e6:.2f}M, excludes unused pretrained _heads)",
+        f"  Trainable parameters            : {summary['trainable_parameters']:,}",
+        f"    - Conv stem                   : {summary['stem_parameters']:,}",
+        f"    - Conv tower (6 residual blks): {summary['conv_tower_parameters']:,}",
+        f"    - Transformer ({num_transformer_layers:2d} layer(s))     : {summary['transformer_parameters']:,}",
+        f"    - Final pointwise             : {summary['final_pointwise_parameters']:,}",
+        f"    - Task classification head    : {summary['head_parameters']:,}",
+        f"    - Unused pretrained _heads    : {summary['unused_pretrain_heads_parameters']:,}",
+    ]
+
+
+def add_transformer_ablation_args(parser: argparse.ArgumentParser) -> None:
+    """Register ``--num_transformer_layers`` and ``--no_transformer`` CLI flags."""
+    parser.add_argument(
+        "--num_transformer_layers",
+        type=int,
+        default=None,
+        help="Number of Enformer transformer blocks to keep (0..11). "
+             "For training, defaults to all 11 pretrained blocks; for evaluation/"
+             "inference, defaults to auto-detecting from checkpoint metadata/keys. "
+             "Set to 0 to bypass the entire transformer tower (conv-only ablation).",
+    )
+    parser.add_argument(
+        "--no_transformer",
+        action="store_true",
+        default=False,
+        help="Shorthand for --num_transformer_layers 0 (conv-only ablation).",
+    )
+
+
+def resolve_num_transformer_layers(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser | None = None,
+) -> int | None:
+    """Validate and resolve ``--num_transformer_layers`` / ``--no_transformer``."""
+    n_layers = getattr(args, "num_transformer_layers", None)
+    no_transformer = bool(getattr(args, "no_transformer", False))
+
+    if no_transformer:
+        if n_layers is not None and n_layers != 0:
+            msg = "--no_transformer cannot be combined with --num_transformer_layers != 0"
+            if parser is not None:
+                parser.error(msg)
+            raise ValueError(msg)
+        return 0
+
+    if n_layers is not None and n_layers < 0:
+        msg = f"--num_transformer_layers must be >= 0, got {n_layers}"
+        if parser is not None:
+            parser.error(msg)
+        raise ValueError(msg)
+
+    return n_layers
+
+
+def extract_state_dict_and_config(raw_ckpt: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Normalize either a plain ``state_dict`` or a ``{state_dict, config}`` checkpoint."""
+    if isinstance(raw_ckpt, dict) and "state_dict" in raw_ckpt and isinstance(raw_ckpt["state_dict"], dict):
+        cfg = raw_ckpt.get("config") or raw_ckpt.get("metadata") or {}
+        return raw_ckpt["state_dict"], dict(cfg)
+    return raw_ckpt, {}
+
+
 class EnformerForSequenceClassification(nn.Module):
     """Wraps a pretrained Enformer trunk with a linear classification head.
 
@@ -52,24 +290,204 @@ class EnformerForSequenceClassification(nn.Module):
         num_labels: Number of chromatin state classes. Defaults to 18.
         use_checkpointing: Whether to enable activation checkpointing on the
             transformer trunk. Defaults to True to avoid CUDA out-of-memory.
+            Automatically disabled when ``num_transformer_layers == 0``.
+        num_transformer_layers: Optional number of transformer layers to retain
+            (``0`` bypasses the transformer tower with ``nn.Identity()``).
+            Defaults to ``None`` (keeps all 11 pretrained transformer layers).
+        trunk: Optional pre-instantiated Enformer trunk (primarily for tests).
     """
 
-    def __init__(self, num_labels: int = 18, use_checkpointing: bool = True):
+    def __init__(
+        self,
+        num_labels: int = 18,
+        use_checkpointing: bool = True,
+        num_transformer_layers: int | None = None,
+        trunk: nn.Module | None = None,
+    ):
         super().__init__()
-        # Patch Enformer to bypass transformers version conflict
-        from enformer_pytorch import Enformer
+        if trunk is None:
+            # Patch Enformer to bypass transformers version conflict
+            from enformer_pytorch import Enformer
 
-        if not hasattr(Enformer, "all_tied_weights_keys"):
-            Enformer.all_tied_weights_keys = property(lambda self: {})
+            if not hasattr(Enformer, "all_tied_weights_keys"):
+                Enformer.all_tied_weights_keys = property(lambda self: {})
 
-        self.enformer = Enformer.from_pretrained("EleutherAI/enformer-official-rough")
+            self.enformer = Enformer.from_pretrained("EleutherAI/enformer-official-rough")
+        else:
+            self.enformer = trunk
+
         if hasattr(self.enformer, "use_checkpointing"):
             self.enformer.use_checkpointing = use_checkpointing
-        self.classifier = nn.Linear(3072, num_labels)
+
+        self.num_labels = int(num_labels)
+        self.num_transformer_layers = configure_enformer_transformer_layers(
+            self.enformer, num_transformer_layers
+        )
+        # Re-assert disabled checkpointing when 0 transformer layers remain
+        if self.num_transformer_layers == 0 and hasattr(self.enformer, "use_checkpointing"):
+            self.enformer.use_checkpointing = False
+
+        emb_dim = int(getattr(self.enformer, "dim", 1536)) * 2
+        self.classifier = nn.Linear(emb_dim, self.num_labels)
+
+    def get_checkpoint_config(self) -> dict[str, Any]:
+        """Return primitive metadata saved alongside model weights."""
+        return {
+            "model_type": "EnformerForSequenceClassification",
+            "backbone": "custom_enformer",
+            "num_labels": int(self.num_labels),
+            "num_transformer_layers": int(self.num_transformer_layers),
+        }
+
+    def parameter_summary(self) -> dict[str, int]:
+        """Return parameter counts for the configured architecture."""
+        return count_enformer_parameters(self)
 
     def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
         embeddings = self.enformer(input_ids, return_only_embeddings=True)  # [B, 896, 3072]
         return self.classifier(embeddings)  # [B, 896, num_labels]
+
+
+def build_classification_model(
+    *,
+    backbone: str = "custom_enformer",
+    num_labels: int = 18,
+    use_checkpointing: bool = True,
+    num_transformer_layers: int | None = None,
+    genentech_ckpt_path: str | Path | None = None,
+    trunk: nn.Module | None = None,
+) -> nn.Module:
+    """Construct the requested sequence-classification backbone model."""
+    if backbone == "custom_enformer":
+        return EnformerForSequenceClassification(
+            num_labels=num_labels,
+            use_checkpointing=use_checkpointing,
+            num_transformer_layers=num_transformer_layers,
+            trunk=trunk,
+        )
+    if backbone == "genentech_grelu":
+        from templates.genentech_model import GenentechGReluForSequenceClassification
+
+        if trunk is not None:
+            model = GenentechGReluForSequenceClassification(
+                num_labels=num_labels,
+                crop_len=320,
+                use_checkpointing=use_checkpointing,
+                embedding=trunk,
+            )
+        else:
+            model = GenentechGReluForSequenceClassification.from_pretrained(
+                ckpt_path=genentech_ckpt_path,
+                num_labels=num_labels,
+                crop_len=320,
+                verbose=True,
+            )
+        if num_transformer_layers is not None and int(num_transformer_layers) != model.num_transformer_layers:
+            raise ValueError(
+                f"backbone='genentech_grelu' uses {model.num_transformer_layers} transformer layer(s) "
+                f"from Genentech/human-chromhmm-fullstack-model; got --num_transformer_layers={num_transformer_layers}."
+            )
+        return model
+    raise ValueError(f"Unknown backbone {backbone!r}; expected one of {BACKBONE_CHOICES}")
+
+
+def load_enformer_checkpoint(
+    ckpt_path: Path | str,
+    *,
+    backbone: str | None = None,
+    num_labels: int = 18,
+    num_transformer_layers: int | None = None,
+    map_location: str | torch.device = "cpu",
+    use_checkpointing: bool = False,
+    trunk: nn.Module | None = None,
+) -> tuple[nn.Module, dict[str, Any]]:
+    """Load a saved checkpoint and reconstruct ``custom_enformer`` or ``genentech_grelu``.
+
+    Handles legacy plain ``state_dict`` checkpoints as well as metadata-wrapped
+    ``{"state_dict", "config"}`` checkpoints saved by ``EnformerTrainer``.
+    """
+    ckpt_path = Path(ckpt_path)
+    raw = torch.load(ckpt_path, map_location=map_location, weights_only=True)
+    state_dict, ckpt_config = extract_state_dict_and_config(raw)
+
+    meta_backbone = ckpt_config.get("backbone")
+    if meta_backbone is not None:
+        resolved_backbone = str(meta_backbone)
+    elif "GenentechGRelu" in str(ckpt_config.get("model_type", "")):
+        resolved_backbone = "genentech_grelu"
+    else:
+        resolved_backbone = infer_backbone_from_state_dict(state_dict) or backbone or "custom_enformer"
+
+    if resolved_backbone not in BACKBONE_CHOICES:
+        raise ValueError(
+            f"Checkpoint '{ckpt_path}' declares unsupported backbone={resolved_backbone!r}."
+        )
+    if backbone is not None and backbone != resolved_backbone:
+        raise ValueError(
+            f"Requested backbone={backbone!r}, but checkpoint '{ckpt_path}' "
+            f"has backbone={resolved_backbone!r}."
+        )
+
+    prefix = "embedding." if resolved_backbone == "genentech_grelu" else "enformer."
+    inferred_layers = infer_transformer_layers_from_state_dict(state_dict, prefix=prefix)
+    meta_layers = ckpt_config.get("num_transformer_layers")
+
+    if meta_layers is not None:
+        resolved_layers = int(meta_layers)
+        if resolved_layers != inferred_layers:
+            raise ValueError(
+                f"Checkpoint '{ckpt_path}' metadata declares num_transformer_layers={resolved_layers}, "
+                f"but state_dict keys contain {inferred_layers} transformer layer(s)."
+            )
+    else:
+        resolved_layers = inferred_layers
+
+    if num_transformer_layers is not None and int(num_transformer_layers) != resolved_layers:
+        raise ValueError(
+            f"Requested num_transformer_layers={num_transformer_layers}, but checkpoint "
+            f"'{ckpt_path}' has {resolved_layers} transformer layer(s)."
+        )
+
+    resolved_labels = int(
+        ckpt_config.get(
+            "num_labels",
+            state_dict["classifier.weight"].shape[0]
+            if "classifier.weight" in state_dict
+            else num_labels,
+        )
+    )
+
+    if resolved_backbone == "genentech_grelu":
+        from templates.genentech_model import GenentechGReluForSequenceClassification
+
+        model: nn.Module = GenentechGReluForSequenceClassification(
+            num_labels=resolved_labels,
+            crop_len=int(ckpt_config.get("crop_len", 320)),
+            n_transformers=resolved_layers or 1,
+            channels=int(ckpt_config.get("channels", 1536)),
+            n_conv=int(ckpt_config.get("n_conv", 7)),
+            n_heads=int(ckpt_config.get("n_heads", 8)),
+            key_len=int(ckpt_config.get("key_len", 64)),
+            use_checkpointing=use_checkpointing,
+            embedding=trunk,
+            load_pretrained=False,
+        )
+    else:
+        model = EnformerForSequenceClassification(
+            num_labels=resolved_labels,
+            use_checkpointing=use_checkpointing,
+            num_transformer_layers=resolved_layers,
+            trunk=trunk,
+        )
+
+    model.load_state_dict(state_dict, strict=True)
+    return model, {
+        "backbone": resolved_backbone,
+        "num_labels": resolved_labels,
+        "num_transformer_layers": resolved_layers,
+        "from_metadata": meta_layers is not None or meta_backbone is not None,
+        "config": ckpt_config,
+    }
 
 
 class EnformerTrainer:
@@ -345,30 +763,45 @@ class EnformerTrainer:
                 self.save_model(self.best_model_path)
                 self._write_best_metadata()
 
+    def _build_checkpoint_payload(self, unwrapped: nn.Module) -> Any:
+        """Build checkpoint payload, embedding architecture config when available."""
+        state_dict = unwrapped.state_dict()
+        if hasattr(unwrapped, "get_checkpoint_config"):
+            return {
+                "state_dict": state_dict,
+                "config": unwrapped.get_checkpoint_config(),
+            }
+        return state_dict
+
     def _write_best_metadata(self) -> None:
         """Record which epoch produced ``best_model_path`` and why."""
         if self.best_model_path is None:
             return
         meta_path = self.best_model_path.with_suffix(".best.json")
         meta_path.parent.mkdir(parents=True, exist_ok=True)
-        meta_path.write_text(json.dumps({
+        payload: dict[str, Any] = {
             "select_by": self.select_by,
             "best_epoch": self.best_epoch,
             "best_score": self.best_score,
             "checkpoint": str(self.best_model_path),
             "history": self.epoch_history,
-        }, indent=2))
+        }
+        unwrapped = self.accelerator.unwrap_model(self.model)
+        if hasattr(unwrapped, "get_checkpoint_config"):
+            payload["model_config"] = unwrapped.get_checkpoint_config()
+        meta_path.write_text(json.dumps(payload, indent=2))
+
     def save_model(self, path: Path | str) -> None:
-        """Save the unwrapped model state dict.
+        """Save the unwrapped model state dict (plus architecture metadata if supported).
 
         Args:
-            path: File path where the model state dict will be saved.
+            path: File path where the model checkpoint will be saved.
         """
         if self.accelerator.is_main_process:
             path = Path(path)
             path.parent.mkdir(parents=True, exist_ok=True)
             unwrapped = self.accelerator.unwrap_model(self.model)
-            torch.save(unwrapped.state_dict(), path)
+            torch.save(self._build_checkpoint_payload(unwrapped), path)
             print(f"Model saved to {path}")
 
     # ----- Internal helpers -----
@@ -481,7 +914,7 @@ class EnformerTrainer:
         ckpt_path = self.checkpoint_dir / f"enformer_step_{self._global_step}.pt"
         print(f"Saving checkpoint to {ckpt_path}...")
         unwrapped = self.accelerator.unwrap_model(self.model)
-        torch.save(unwrapped.state_dict(), ckpt_path)
+        torch.save(self._build_checkpoint_payload(unwrapped), ckpt_path)
 
         self._saved_checkpoints.append(ckpt_path)
         self._rotate_checkpoints()

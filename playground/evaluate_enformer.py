@@ -19,6 +19,8 @@ Usage:
 """
 
 import argparse
+import csv
+import json
 import sys
 from pathlib import Path
 
@@ -34,11 +36,20 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 from finetune_enformer import EnformerForSequenceClassification, ShardedChromatinDataset
 from templates.enformer_multitask import load_split_checkpoint, resolve_head_path
+from templates.enformer_trainer import (
+    add_backbone_arg,
+    add_transformer_ablation_args,
+    format_parameter_summary,
+    load_enformer_checkpoint,
+    resolve_num_transformer_layers,
+    resolve_requested_backbone,
+)
 
 # Re-exported for backwards compatibility: these names used to be defined in
 # this module, and other scripts may still import them from here.
 from templates.metrics import (  # noqa: F401
     STATE_NAMES,
+    compute_comprehensive_metrics,
     compute_metrics,
     format_final_report,
     format_progress_report,
@@ -71,7 +82,21 @@ def main():
                         help="Print intermediate per-class accuracy every N steps")
     parser.add_argument("--device", type=str, default="cuda",
                         help="Device to run evaluation on (cuda or cpu)")
+    parser.add_argument("--mixed_precision", type=str, default="bf16",
+                        choices=["no", "fp16", "bf16"],
+                        help="Autocast precision on CUDA (default: bf16)")
+    parser.add_argument("--output_dir", type=str, default=None,
+                        help="Optional directory to save metrics.json, "
+                             "per_class_metrics.csv, confusion_matrix.csv, and "
+                             "confusion_matrix.png")
+    add_backbone_arg(parser)
+    add_transformer_ablation_args(parser)
     args = parser.parse_args()
+
+    requested_layers = resolve_num_transformer_layers(args, parser)
+    requested_backbone = resolve_requested_backbone(args)
+    if args.trunk_path and requested_backbone == "genentech_grelu":
+        parser.error("--backbone genentech_grelu is only supported with single-file --model_path checkpoints.")
 
     if not args.model_path and not args.trunk_path:
         parser.error("one of --model_path or --trunk_path is required")
@@ -106,8 +131,12 @@ def main():
         ("batch_size", args.batch_size),
         ("print_every", args.print_every),
         ("device", str(device)),
+        ("mixed_precision", args.mixed_precision),
+        ("backbone", requested_backbone or "auto (from checkpoint)"),
+        ("num_transformer_layers", requested_layers if requested_layers is not None else "auto (from checkpoint)"),
+        ("output_dir", args.output_dir or "(none)"),
     ]:
-        print(f"  {key:<20s}: {value}")
+        print(f"  {key:<24s}: {value}")
     print("=" * 78)
     print()
     print(f"Using device: {device}")
@@ -118,19 +147,43 @@ def main():
             if not path.exists():
                 raise FileNotFoundError(f"Multitask {what} checkpoint not found: {path}")
         print(f"Loading shared trunk from {trunk_path} and head from {head_path}...")
-        model = load_split_checkpoint(trunk_path, head_path, num_labels=18, map_location=device)
+        model = load_split_checkpoint(
+            trunk_path,
+            head_path,
+            num_labels=18,
+            map_location=device,
+            num_transformer_layers=requested_layers,
+        )
         # Name the confusion-matrix PNGs after the cell type, not "trunk", so a
         # multitask pilot's per-cell-type outputs stay distinguishable.
         model_name = f"trunk_{args.cell_type_tag or head_path.stem}"
+        resolved_backbone = "custom_enformer"
     else:
         model_path = Path(args.model_path)
         if not model_path.exists():
             raise FileNotFoundError(f"Model not found at {model_path}")
         print(f"Loading model from {model_path}...")
-        model = EnformerForSequenceClassification(num_labels=18)
-        state_dict = torch.load(model_path, map_location=device, weights_only=True)
-        model.load_state_dict(state_dict)
+        model, ckpt_info = load_enformer_checkpoint(
+            model_path,
+            backbone=requested_backbone,
+            num_labels=18,
+            num_transformer_layers=requested_layers,
+            map_location=device,
+            use_checkpointing=False,
+        )
+        resolved_backbone = ckpt_info["backbone"]
+        src = "checkpoint metadata" if ckpt_info["from_metadata"] else "state_dict keys"
+        print(
+            f"Reconstructed {resolved_backbone} with "
+            f"num_transformer_layers={model.num_transformer_layers} (from {src})."
+        )
         model_name = model_path.stem
+
+    param_summary = model.parameter_summary()
+    for line in format_parameter_summary(
+        param_summary, model.num_transformer_layers, backbone=resolved_backbone
+    ):
+        print(line)
 
     model.to(device)
     model.eval()
@@ -153,6 +206,14 @@ def main():
     temp_dir = Path(__file__).resolve().parent / "temp"
     temp_dir.mkdir(exist_ok=True)
 
+    amp_dtype = (
+        torch.bfloat16 if args.mixed_precision == "bf16"
+        else torch.float16 if args.mixed_precision == "fp16"
+        else torch.float32
+    )
+    amp_enabled = args.mixed_precision in ("bf16", "fp16") and device.type == "cuda"
+    device_type = "cuda" if device.type == "cuda" else "cpu"
+
     print("\n=== Starting evaluation ===\n")
 
     with torch.no_grad():
@@ -160,7 +221,7 @@ def main():
             inputs = inputs.to(device)       # [B, 196608]
             labels = labels.to(device)       # [B, 896] - 0-indexed
 
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+            with torch.amp.autocast(device_type=device_type, dtype=amp_dtype, enabled=amp_enabled):
                 logits = model(inputs)       # [B, 896, 18]
 
             predictions = logits.argmax(dim=-1)  # [B, 896]
@@ -199,6 +260,50 @@ def main():
         f"Confusion Matrix — {model_name}  |  Final ({total_bins_processed:,} bins)",
         cm_path,
     )
+
+    if args.output_dir:
+        out_dir = Path(args.output_dir).resolve()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        full_metrics = compute_comprehensive_metrics(confusion, STATE_NAMES)
+        full_metrics["backbone"] = resolved_backbone
+        full_metrics["num_transformer_layers"] = int(model.num_transformer_layers)
+        full_metrics["parameter_summary"] = param_summary
+        full_metrics["checkpoint_path"] = str(trunk_path or Path(args.model_path).resolve())
+
+        metrics_json_path = out_dir / "metrics.json"
+        metrics_json_path.write_text(json.dumps(full_metrics, indent=2), encoding="utf-8")
+        print(f"Metrics JSON saved to {metrics_json_path}")
+
+        per_class_csv_path = out_dir / "per_class_metrics.csv"
+        with open(per_class_csv_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(
+                f,
+                fieldnames=[
+                    "class_idx",
+                    "state_name",
+                    "support",
+                    "predicted_count",
+                    "accuracy",
+                    "recall",
+                    "precision",
+                    "f1_score",
+                ],
+            )
+            writer.writeheader()
+            writer.writerows(full_metrics["per_class"])
+        print(f"Per-class metrics CSV saved to {per_class_csv_path}")
+
+        confusion_csv_path = out_dir / "confusion_matrix.csv"
+        np.savetxt(confusion_csv_path, confusion, delimiter=",", fmt="%d")
+        print(f"Confusion matrix CSV saved to {confusion_csv_path}")
+
+        out_cm_png = out_dir / "confusion_matrix.png"
+        plot_confusion_matrix(
+            confusion,
+            STATE_NAMES,
+            f"Confusion Matrix — {model_name} ({model.num_transformer_layers}T, {total_bins_processed:,} bins)",
+            out_cm_png,
+        )
 
 
 if __name__ == "__main__":
