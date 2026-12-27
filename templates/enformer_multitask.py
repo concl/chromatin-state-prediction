@@ -60,7 +60,12 @@ import torch
 import torch.nn as nn
 from accelerate import Accelerator
 
-from templates.enformer_trainer import EnformerForSequenceClassification
+from templates.enformer_trainer import (
+    EnformerForSequenceClassification,
+    configure_enformer_transformer_layers,
+    count_enformer_parameters,
+    infer_transformer_layers_from_state_dict,
+)
 from templates.metrics import (
     compute_metrics,
     format_final_report,
@@ -95,6 +100,7 @@ class EnformerMultiCellType(nn.Module):
         conditioning_mode: str = "heads",
         trunk: nn.Module | None = None,
         embedding_dim: int = 32,
+        num_transformer_layers: int | None = None,
     ):
         super().__init__()
         if conditioning_mode not in CONDITIONING_MODES:
@@ -137,10 +143,20 @@ class EnformerMultiCellType(nn.Module):
         if hasattr(trunk, "use_checkpointing"):
             trunk.use_checkpointing = True
         self.enformer = trunk
-
-        self.heads = nn.ModuleDict(
-            {tag: nn.Linear(3072, num_labels) for tag in cell_type_tags}
+        self.num_transformer_layers = configure_enformer_transformer_layers(
+            self.enformer, num_transformer_layers
         )
+        if self.num_transformer_layers == 0 and hasattr(self.enformer, "use_checkpointing"):
+            self.enformer.use_checkpointing = False
+
+        emb_dim = int(getattr(self.enformer, "dim", 1536)) * 2
+        self.heads = nn.ModuleDict(
+            {tag: nn.Linear(emb_dim, num_labels) for tag in cell_type_tags}
+        )
+
+    def parameter_summary(self) -> dict[str, int]:
+        """Return parameter counts for the configured multitask architecture."""
+        return count_enformer_parameters(self)
 
     def trunk_forward(self, input_ids: torch.Tensor) -> torch.Tensor:
         """Shared trunk forward -> embeddings [B, 896, 3072]."""
@@ -188,6 +204,7 @@ class EnformerMultiCellType(nn.Module):
             "cell_type_tags": self.cell_type_tags,
             "num_labels": self.num_labels,
             "conditioning_mode": self.conditioning_mode,
+            "num_transformer_layers": int(self.num_transformer_layers),
             "trunk": "trunk.pt",
             "heads": {tag: f"head_{tag}.pt" for tag in self.cell_type_tags},
         }
@@ -211,10 +228,18 @@ class EnformerMultiCellType(nn.Module):
         return state
 
     def export_monolithic(self, tag: str, path: Path | str) -> Path:
-        """Write the single-file checkpoint for one cell type."""
+        """Write the single-file checkpoint for one cell type with architecture metadata."""
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        torch.save(self.monolithic_state_dict(tag), path)
+        payload = {
+            "state_dict": self.monolithic_state_dict(tag),
+            "config": {
+                "model_type": "EnformerForSequenceClassification",
+                "num_labels": int(self.num_labels),
+                "num_transformer_layers": int(self.num_transformer_layers),
+            },
+        }
+        torch.save(payload, path)
         return path
 
 
@@ -223,6 +248,7 @@ def load_split_checkpoint(
     head_path: Path | str,
     num_labels: int = 18,
     map_location="cpu",
+    num_transformer_layers: int | None = None,
 ) -> EnformerForSequenceClassification:
     """Load a shared trunk + one cell type's head as a standard classifier.
 
@@ -231,9 +257,40 @@ def load_split_checkpoint(
     same ``model(input_ids) -> [B, 896, 18]`` interface regardless of whether
     the weights came from a single-cell-type or a multitask run.
     """
-    model = EnformerForSequenceClassification(num_labels=num_labels)
+    trunk_path = Path(trunk_path)
+    head_path = Path(head_path)
     trunk_state = torch.load(trunk_path, map_location=map_location, weights_only=True)
     head_state = torch.load(head_path, map_location=map_location, weights_only=True)
+
+    inferred_layers = infer_transformer_layers_from_state_dict(trunk_state, prefix="")
+    manifest_layers = None
+    manifest_path = trunk_path.parent / "manifest.json"
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text())
+        if "num_transformer_layers" in manifest and manifest["num_transformer_layers"] is not None:
+            manifest_layers = int(manifest["num_transformer_layers"])
+
+    if manifest_layers is not None:
+        resolved_layers = manifest_layers
+        if resolved_layers != inferred_layers:
+            raise ValueError(
+                f"Split checkpoint manifest '{manifest_path}' declares num_transformer_layers="
+                f"{resolved_layers}, but trunk state_dict has {inferred_layers} layer(s)."
+            )
+    else:
+        resolved_layers = inferred_layers
+
+    if num_transformer_layers is not None and int(num_transformer_layers) != resolved_layers:
+        raise ValueError(
+            f"Requested num_transformer_layers={num_transformer_layers}, but split trunk "
+            f"'{trunk_path}' has {resolved_layers} transformer layer(s)."
+        )
+
+    model = EnformerForSequenceClassification(
+        num_labels=num_labels,
+        use_checkpointing=False,
+        num_transformer_layers=resolved_layers,
+    )
     model.enformer.load_state_dict(trunk_state)
     model.classifier.load_state_dict(head_state)
     return model

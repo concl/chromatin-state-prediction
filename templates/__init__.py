@@ -1,49 +1,56 @@
-from .data import (
-    PATH,
-    DOWNLOAD_PATH,
-    BED_PATH,
-    CHROMOSOMES,
-    BED_FILES,
-    CHROMOSOME_SOURCE,
-    get_all_chromosomes,
-    decompress_chromosome,
-    read_bed_file,
-)
+"""Templates package with lazy exports to avoid eager heavy imports."""
 
-from .enformer_dataset import MultiCellTypeChromatinDataset, ShardedChromatinDataset
-from .enformer_trainer import EnformerForSequenceClassification, EnformerTrainer
-from .enformer_multitask import (
-    EnformerMultiCellType,
-    MultiTaskEnformerTrainer,
-    load_split_checkpoint,
-)
-from .genentech_model import (
-    GenentechEnformerForSequenceClassification,
-    save_checkpoint_loading_report,
-)
+from __future__ import annotations
 
-__all__ = [
+import importlib
+from typing import Any
+
+_EXPORTS: dict[str, tuple[str, str]] = {
     # data
-    "PATH",
-    "DOWNLOAD_PATH",
-    "BED_PATH",
-    "CHROMOSOMES",
-    "BED_FILES",
-    "CHROMOSOME_SOURCE",
-    "get_all_chromosomes",
-    "decompress_chromosome",
-    "read_bed_file",
+    "PATH": (".data", "PATH"),
+    "DOWNLOAD_PATH": (".data", "DOWNLOAD_PATH"),
+    "BED_PATH": (".data", "BED_PATH"),
+    "CHROMOSOMES": (".data", "CHROMOSOMES"),
+    "BED_FILES": (".data", "BED_FILES"),
+    "CHROMOSOME_SOURCE": (".data", "CHROMOSOME_SOURCE"),
+    "get_all_chromosomes": (".data", "get_all_chromosomes"),
+    "decompress_chromosome": (".data", "decompress_chromosome"),
+    "read_bed_file": (".data", "read_bed_file"),
     # enformer dataset
-    "ShardedChromatinDataset",
-    "MultiCellTypeChromatinDataset",
+    "ShardedChromatinDataset": (".enformer_dataset", "ShardedChromatinDataset"),
+    "MultiCellTypeChromatinDataset": (".enformer_dataset", "MultiCellTypeChromatinDataset"),
     # enformer trainer
-    "EnformerForSequenceClassification",
-    "EnformerTrainer",
+    "EnformerForSequenceClassification": (".enformer_trainer", "EnformerForSequenceClassification"),
+    "EnformerTrainer": (".enformer_trainer", "EnformerTrainer"),
+    "load_enformer_checkpoint": (".enformer_trainer", "load_enformer_checkpoint"),
     # multitask (shared trunk, per-cell-type heads)
-    "EnformerMultiCellType",
-    "MultiTaskEnformerTrainer",
-    "load_split_checkpoint",
+    "EnformerMultiCellType": (".enformer_multitask", "EnformerMultiCellType"),
+    "MultiTaskEnformerTrainer": (".enformer_multitask", "MultiTaskEnformerTrainer"),
+    "load_split_checkpoint": (".enformer_multitask", "load_split_checkpoint"),
     # genentech model
-    "GenentechEnformerForSequenceClassification",
-    "save_checkpoint_loading_report",
-]
+    "GenentechEnformerForSequenceClassification": (
+        ".genentech_model",
+        "GenentechEnformerForSequenceClassification",
+    ),
+    "GenentechGReluForSequenceClassification": (
+        ".genentech_model",
+        "GenentechGReluForSequenceClassification",
+    ),
+    "save_checkpoint_loading_report": (".genentech_model", "save_checkpoint_loading_report"),
+}
+
+__all__ = list(_EXPORTS.keys())
+
+
+def __getattr__(name: str) -> Any:
+    if name not in _EXPORTS:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module_name, attr_name = _EXPORTS[name]
+    module = importlib.import_module(module_name, __name__)
+    value = getattr(module, attr_name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))
