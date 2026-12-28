@@ -1,0 +1,204 @@
+{
+  "overall_acc": 0.3841383029721956,
+  "balanced_acc": 0.4505994091872888,
+  "macro_recall": 0.4505994091872888,
+  "macro_f1": 0.25548321419105474,
+  "weighted_f1": 0.4070684980235888,
+  "total_bins": 1735552,
+  "per_class": [
+    {
+      "class_idx": 0,
+      "state_name": "1_TssA",
+      "support": 5128,
+      "predicted_count": 5824,
+      "accuracy": 0.6347503900156006,
+      "recall": 0.6347503900156006,
+      "precision": 0.5588942307692307,
+      "f1_score": 0.5944119795471147
+    },
+    {
+      "class_idx": 1,
+      "state_name": "2_TssFlnk",
+      "support": 11821,
+      "predicted_count": 12950,
+      "accuracy": 0.41637763302597075,
+      "recall": 0.41637763302597075,
+      "precision": 0.38007722007722006,
+      "f1_score": 0.39740018570102137
+    },
+    {
+      "class_idx": 2,
+      "state_name": "3_TssFlnkU",
+      "support": 201,
+      "predicted_count": 6450,
+      "accuracy": 0.4626865671641791,
+      "recall": 0.4626865671641791,
+      "precision": 0.01441860465116279,
+      "f1_score": 0.02796571944068561
+    },
+    {
+      "class_idx": 3,
+      "state_name": "4_TssFlnkD",
+      "support": 2756,
+      "predicted_count": 18148,
+      "accuracy": 0.4372278664731495,
+      "recall": 0.4372278664731495,
+      "precision": 0.0663985012122548,
+      "f1_score": 0.11528893991580559
+    },
+    {
+      "class_idx": 4,
+      "state_name": "5_Tx",
+      "support": 105831,
+      "predicted_count": 144578,
+      "accuracy": 0.7468133155691622,
+      "recall": 0.7468133155691622,
+      "precision": 0.5466668511115107,
+      "f1_score": 0.6312552663841954
+    },
+    {
+      "class_idx": 5,
+      "state_name": "6_TxWk",
+      "support": 197663,
+      "predicted_count": 136851,
+      "accuracy": 0.3287464017039102,
+      "recall": 0.3287464017039102,
+      "precision": 0.4748302898773118,
+      "f1_score": 0.38850989794149127
+    },
+    {
+      "class_idx": 6,
+      "state_name": "7_EnhG1",
+      "support": 7620,
+      "predicted_count": 21372,
+      "accuracy": 0.38832020997375327,
+      "recall": 0.38832020997375327,
+      "precision": 0.13845218042298335,
+      "f1_score": 0.20412527593818985
+    },
+    {
+      "class_idx": 7,
+      "state_name": "8_EnhG2",
+      "support": 171,
+      "predicted_count": 5330,
+      "accuracy": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "precision": 0.021388367729831145,
+      "f1_score": 0.04144700963461189
+    },
+    {
+      "class_idx": 8,
+      "state_name": "9_EnhA1",
+      "support": 1518,
+      "predicted_count": 9900,
+      "accuracy": 0.4525691699604743,
+      "recall": 0.4525691699604743,
+      "precision": 0.0693939393939394,
+      "f1_score": 0.12033631108775618
+    },
+    {
+      "class_idx": 9,
+      "state_name": "10_EnhA2",
+      "support": 1310,
+      "predicted_count": 8073,
+      "accuracy": 0.18473282442748093,
+      "recall": 0.18473282442748093,
+      "precision": 0.029976464759073455,
+      "f1_score": 0.05158264947245018
+    },
+    {
+      "class_idx": 10,
+      "state_name": "11_EnhWk",
+      "support": 53298,
+      "predicted_count": 81883,
+      "accuracy": 0.45504521745656495,
+      "recall": 0.45504521745656495,
+      "precision": 0.2961909065373765,
+      "f1_score": 0.35882261560426393
+    },
+    {
+      "class_idx": 11,
+      "state_name": "12_ZNF/Rpts",
+      "support": 52547,
+      "predicted_count": 82597,
+      "accuracy": 0.3071916569927874,
+      "recall": 0.3071916569927874,
+      "precision": 0.19543082678547646,
+      "f1_score": 0.23888592908305217
+    },
+    {
+      "class_idx": 12,
+      "state_name": "13_Het",
+      "support": 115116,
+      "predicted_count": 114070,
+      "accuracy": 0.25349212967789014,
+      "recall": 0.25349212967789014,
+      "precision": 0.2558166038397475,
+      "f1_score": 0.2546490623336504
+    },
+    {
+      "class_idx": 13,
+      "state_name": "14_TssBiv",
+      "support": 651,
+      "predicted_count": 7208,
+      "accuracy": 0.6774193548387096,
+      "recall": 0.6774193548387096,
+      "precision": 0.06118201997780244,
+      "f1_score": 0.11222801883191245
+    },
+    {
+      "class_idx": 14,
+      "state_name": "15_EnhBiv",
+      "support": 645,
+      "predicted_count": 55804,
+      "accuracy": 0.413953488372093,
+      "recall": 0.413953488372093,
+      "precision": 0.004784603254247007,
+      "f1_score": 0.009459866428103243
+    },
+    {
+      "class_idx": 15,
+      "state_name": "16_ReprPC",
+      "support": 45520,
+      "predicted_count": 186633,
+      "accuracy": 0.5538224956063269,
+      "recall": 0.5538224956063269,
+      "precision": 0.13507793369875637,
+      "f1_score": 0.2171843568680999
+    },
+    {
+      "class_idx": 16,
+      "state_name": "17_ReprPCWk",
+      "support": 473597,
+      "predicted_count": 467801,
+      "accuracy": 0.3690732838256999,
+      "recall": 0.3690732838256999,
+      "precision": 0.3736460589011139,
+      "f1_score": 0.3713455945306874
+    },
+    {
+      "class_idx": 17,
+      "state_name": "18_Quies",
+      "support": 660159,
+      "predicted_count": 370080,
+      "accuracy": 0.36190069362077926,
+      "recall": 0.36190069362077926,
+      "precision": 0.6455685257241678,
+      "f1_score": 0.46379917669589293
+    }
+  ],
+  "backbone": "full_enformer",
+  "n_transformers": 11,
+  "num_transformer_layers": 11,
+  "parameter_summary": {
+    "total_parameters": 229900818,
+    "active_parameters": 229900818,
+    "trainable_parameters": 229900818,
+    "backbone_parameters": 229845504,
+    "conv_tower_parameters": 50877952,
+    "transformer_parameters": 174242816,
+    "pointwise_conv_parameters": 4724736,
+    "head_parameters": 55314
+  },
+  "checkpoint_path": "/u/scratch/a/aparikh/enformer/playground/checkpoints_genentech_IHECRE00000001_full_enformer/genentech_IHECRE00000001_full_enformer_final.pt"
+}
