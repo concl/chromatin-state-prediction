@@ -22,7 +22,7 @@ Genentech Pretrained Weight Transfer & Expansion Report
   New / adapted keys        : 162 keys
   Discarded keys            : 3 (original 16-class head & loss)
 ==========================================================================
-Weight transfer report saved to /work/aparikh/6504062/tmpw3aqkr4k/checkpoint_loading_report.json
+Weight transfer report saved to /work/aparikh/6504063/tmppujlpv8b/checkpoint_loading_report.json
   Check 1-4 PASSED: Pretrained 1T weights preserved; expanded parameter counts verified.
 
 [Check 5] Loading one real batch from existing dataset...
@@ -34,14 +34,14 @@ Weight transfer report saved to /work/aparikh/6504062/tmpw3aqkr4k/checkpoint_loa
   Check 6-7 PASSED.
 
 [Check 8-10] Computing loss and checking gradient propagation across all blocks...
-  Loss: 26.6949
+  Loss: 23.3792
   Check 8-10 PASSED: Gradients reached head, pointwise, last block, block 0, and conv stem.
 
 [Check 11] Testing metadata-wrapped checkpoint save & auto-reconstructing reload...
   Check 11 PASSED.
 
 [Check 12] Running small validation pass (3 batches)...
-  Validation bins: 2,688 | Overall Acc: 0.0446 | Balanced Acc: 0.0307
+  Validation bins: 2,688 | Overall Acc: 0.0465 | Balanced Acc: 0.0644
   Check 12 PASSED.
 
 ==============================================================================

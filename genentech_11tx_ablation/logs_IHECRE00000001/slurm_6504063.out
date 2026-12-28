@@ -1,0 +1,2278 @@
+==============================================================================
+Genentech 11-Layer Transformer Expansion Pipeline
+Job ID   : 6504063
+Hostname : g15
+Start    : Mon Dec 28 02:25:07 PST 2026
+==============================================================================
+Python: /u/home/a/aparikh/.conda/envs/luke/bin/python (Python 3.10.18)
+Mon Dec 28 02:25:07 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.58.03              Driver Version: 595.58.03      CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A100-SXM4-40GB          On  |   00000000:46:00.0 Off |                    0 |
+| N/A   28C    P0             51W /  400W |       0MiB /  40960MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+Pretrained checkpoint: /u/scratch/a/aparikh/enformer/models/model.ckpt
+Cell Tag               : IHECRE00000001
+Transformer Layers     : 11 (init=scratch, ckpt=auto)
+Train Shards (strat)   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified
+Raw Shards (weights)   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards
+Valid Shards           : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards
+Test Shards            : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards
+Scratch Checkpoints    : /u/scratch/a/aparikh/enformer/playground/checkpoints_genentech_IHECRE00000001_11tx
+Playground Symlink     : /u/home/a/aparikh/enformer/playground/checkpoints_genentech_IHECRE00000001_11tx
+Predictions Target     : /u/scratch/a/aparikh/enformer/playground/predictions_genentech_IHECRE00000001_11tx_all_chromosomes.bed.gz
+Results Dir            : /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001
+Comparison Dir         : /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001
+Hyperparameters        : epochs=3, bs=1, accum=10, lr=5e-5, seed=42, weight=raw, select_by=balanced_acc, mp=bf16, freeze_ep=0
+==============================================================================
+
+### Stage 1/5: Smoke Test (1 -> 11 Transformer Expansion) ###
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+GENENTECH 11-LAYER EXPANSION SMOKE TEST (init=scratch)
+==============================================================================
+Target device: cuda
+
+[Check 1-4] Loading 1T baseline & expanding to 11 transformer layers...
+Loading checkpoint from /u/scratch/a/aparikh/enformer/models/model.ckpt ...
+==========================================================================
+Genentech Pretrained Weight Transfer & Expansion Report
+==========================================================================
+  Checkpoint source         : model.ckpt
+  Transformer layers        : 1 -> 11 (init_strategy=scratch)
+  Gradient checkpointing    : auto
+  Pretrained 1T backbone    : 71,442,944 (31.08% of total)
+  Added transformer blocks  : 158,402,560 (10 blocks)
+  New 18-class head         : 55,314
+  Active backbone parameters: 229,845,504 (229.85M)
+  Total active parameters   : 229,900,818 (229.90M)
+  Transferred keys          : 123 keys (conv + block 0 + pointwise)
+  New / adapted keys        : 162 keys
+  Discarded keys            : 3 (original 16-class head & loss)
+==========================================================================
+Weight transfer report saved to /work/aparikh/6504063/tmppujlpv8b/checkpoint_loading_report.json
+  Check 1-4 PASSED: Pretrained 1T weights preserved; expanded parameter counts verified.
+
+[Check 5] Loading one real batch from existing dataset...
+  Input shape: torch.Size([1, 196608]), Labels shape: torch.Size([1, 896])
+  Check 5 PASSED.
+
+[Check 6-7] Running forward pass...
+  Output logits shape: torch.Size([1, 896, 18])
+  Check 6-7 PASSED.
+
+[Check 8-10] Computing loss and checking gradient propagation across all blocks...
+  Loss: 23.3792
+  Check 8-10 PASSED: Gradients reached head, pointwise, last block, block 0, and conv stem.
+
+[Check 11] Testing metadata-wrapped checkpoint save & auto-reconstructing reload...
+  Check 11 PASSED.
+
+[Check 12] Running small validation pass (3 batches)...
+  Validation bins: 2,688 | Overall Acc: 0.0465 | Balanced Acc: 0.0644
+  Check 12 PASSED.
+
+==============================================================================
+ALL 12 SMOKE TEST CHECKS PASSED (11T, init=scratch)!
+==============================================================================
+
+### Stage 2/5: Fine-Tuning Genentech 11T Enformer (IHECRE00000001) ###
+python /u/home/a/aparikh/enformer/genentech_11tx_ablation/finetune_genentech.py --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified --val_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards --raw_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards --weight_source raw --epochs 3 --batch_size 1 --lr 5e-5 --gradient_accumulation_steps 10 --warmup_steps 100 --warmup_freeze_epochs 0 --num_transformer_layers 11 --init_strategy scratch --gradient_checkpointing auto --mixed_precision bf16 --seed 42 --select_by balanced_acc --output_dir /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_raw_final.pt --best_model_path /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_best.pt --checkpoint_dir /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx --metadata_dir /u/home/a/aparikh/enformer/genentech_11tx_ablation/metadata_IHECRE00000001 --log_file /u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/train.direct.log --shuffle_shards --num_workers 4 --prefetch_factor 4 --shuffle_buffer_size 2000 --new_layers_lr_mult 1.0 --genentech_ckpt_path /u/scratch/a/aparikh/enformer/models/model.ckpt
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+genentech_11tx_ablation/finetune_genentech.py configuration
+==============================================================================
+  model architecture              : Genentech Pretrained Enformer (11T, 18-class head)
+  pretrained checkpoint           : /u/scratch/a/aparikh/enformer/models/model.ckpt
+  num_transformer_layers          : 11
+  init_strategy                   : scratch
+  gradient_checkpointing          : auto
+  warmup_freeze_epochs            : 0
+  base lr (backbone)              : 5e-05
+  new_layers lr (1..N-1 + head)   : 5e-05
+  train data_dir                  : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified
+  val_data_dir                    : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards
+  epochs                          : 3
+  batch_size                      : 1
+  gradient_accumulation_steps     : 10
+  windows per optimizer step      : 10
+  max_steps_per_epoch             : (uncapped)
+  shuffle_shards                  : True
+  shuffle_buffer_size             : 2000
+  seed                            : 42
+  warmup_steps                    : 100
+  mixed_precision                 : bf16
+  deterministic                   : False
+  select_by                       : balanced_acc
+  weight_source                   : raw
+  class weights from              : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards
+  output_dir (final)              : /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_raw_final.pt
+  best_model_path                 : /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_best.pt
+  checkpoint_dir                  : /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx
+  metadata_dir                    : /u/home/a/aparikh/enformer/genentech_11tx_ablation/metadata_IHECRE00000001
+==============================================================================
+
+Loading checkpoint from /u/scratch/a/aparikh/enformer/models/model.ckpt ...
+==========================================================================
+Genentech Pretrained Weight Transfer & Expansion Report
+==========================================================================
+  Checkpoint source         : model.ckpt
+  Transformer layers        : 1 -> 11 (init_strategy=scratch)
+  Gradient checkpointing    : auto
+  Pretrained 1T backbone    : 71,442,944 (31.08% of total)
+  Added transformer blocks  : 158,402,560 (10 blocks)
+  New 18-class head         : 55,314
+  Active backbone parameters: 229,845,504 (229.85M)
+  Total active parameters   : 229,900,818 (229.90M)
+  Transferred keys          : 123 keys (conv + block 0 + pointwise)
+  New / adapted keys        : 162 keys
+  Discarded keys            : 3 (original 16-class head & loss)
+==========================================================================
+Genentech Enformer Parameter Summary (num_transformer_layers=11):
+  Total active parameters         : 229,900,818 (229.90M)
+  Backbone parameters             : 229,845,504 (229.85M)
+    - Conv tower (7 blocks)       : 50,877,952
+    - Transformer layer 0 (pretr.): 15,840,256
+    - Transformer layers 1..10    : 158,402,560
+    - Pointwise conv              : 4,724,736
+  18-class ConvHead               : 55,314
+
+Parameter Capacity Jump vs Genentech 1T Baseline: 71,442,944 (71.44M) backbone -> 229,845,504 (229.85M) backbone | 71,498,258 (71.50M) total -> 229,900,818 (229.90M) total
+
+Weight transfer report saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/metadata_IHECRE00000001/checkpoint_loading_report.json
+Computing class weights from dataset...
+Class weights (raw, from /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards): tensor([2.6127e-01, 1.2521e-01, 5.1874e+00, 4.2871e-01, 1.0969e-02, 5.2620e-03,
+        1.0495e-01, 4.6162e+00, 5.8865e-01, 7.8393e-01, 1.6873e-02, 5.8751e-02,
+        2.4953e-02, 2.2711e+00, 3.4774e+00, 3.3793e-02, 3.0711e-03, 1.5815e-03],
+       device='cuda:0')
+Epoch 1 | Step 0 | Loss: 26.5623
+Epoch 1 | Step 10 | Loss: 25.5023
+Epoch 1 | Step 20 | Loss: 24.5691
+Epoch 1 | Step 30 | Loss: 25.5761
+Epoch 1 | Step 40 | Loss: 24.6241
+Epoch 1 | Step 50 | Loss: 22.0644
+Epoch 1 | Step 60 | Loss: 20.7327
+Epoch 1 | Step 70 | Loss: 19.8033
+Epoch 1 | Step 80 | Loss: 18.7809
+Epoch 1 | Step 90 | Loss: 17.6383
+Epoch 1 | Step 100 | Loss: 15.1526
+Epoch 1 | Step 110 | Loss: 15.3215
+Epoch 1 | Step 120 | Loss: 14.3101
+Epoch 1 | Step 130 | Loss: 13.8764
+Epoch 1 | Step 140 | Loss: 12.6903
+Epoch 1 | Step 150 | Loss: 12.2740
+Epoch 1 | Step 160 | Loss: 11.7007
+Epoch 1 | Step 170 | Loss: 10.1273
+Epoch 1 | Step 180 | Loss: 10.0127
+Epoch 1 | Step 190 | Loss: 9.0643
+Epoch 1 | Step 200 | Loss: 8.4172
+Epoch 1 | Step 210 | Loss: 7.9972
+Epoch 1 | Step 220 | Loss: 7.7408
+Epoch 1 | Step 230 | Loss: 7.1155
+Epoch 1 | Step 240 | Loss: 6.9762
+Epoch 1 | Step 250 | Loss: 5.7884
+Epoch 1 | Step 260 | Loss: 5.4790
+Epoch 1 | Step 270 | Loss: 5.0175
+Epoch 1 | Step 280 | Loss: 4.9577
+Epoch 1 | Step 290 | Loss: 4.3030
+Epoch 1 | Step 300 | Loss: 4.3062
+Epoch 1 | Step 310 | Loss: 3.6189
+Epoch 1 | Step 320 | Loss: 3.4609
+Epoch 1 | Step 330 | Loss: 3.0356
+Epoch 1 | Step 340 | Loss: 2.8453
+Epoch 1 | Step 350 | Loss: 2.8246
+Epoch 1 | Step 360 | Loss: 2.7627
+Epoch 1 | Step 370 | Loss: 2.4215
+Epoch 1 | Step 380 | Loss: 2.4087
+Epoch 1 | Step 390 | Loss: 2.4100
+Epoch 1 | Step 400 | Loss: 2.4410
+Epoch 1 | Step 410 | Loss: 2.2879
+Epoch 1 | Step 420 | Loss: 2.3453
+Epoch 1 | Step 430 | Loss: 2.3741
+Epoch 1 | Step 440 | Loss: 2.2539
+Epoch 1 | Step 450 | Loss: 2.1997
+Epoch 1 | Step 460 | Loss: 2.2542
+Epoch 1 | Step 470 | Loss: 2.1076
+Epoch 1 | Step 480 | Loss: 2.5235
+Epoch 1 | Step 490 | Loss: 2.2342
+Epoch 1 | Step 500 | Loss: 2.2112
+Epoch 1 | Step 510 | Loss: 2.1305
+Epoch 1 | Step 520 | Loss: 2.1415
+Epoch 1 | Step 530 | Loss: 2.1761
+Epoch 1 | Step 540 | Loss: 2.0028
+Epoch 1 | Step 550 | Loss: 2.1793
+Epoch 1 | Step 560 | Loss: 2.1547
+Epoch 1 | Step 570 | Loss: 1.9817
+Epoch 1 | Step 580 | Loss: 2.0267
+Epoch 1 | Step 590 | Loss: 2.0630
+Epoch 1 | Step 600 | Loss: 2.0962
+Epoch 1 | Step 610 | Loss: 2.1014
+Epoch 1 | Step 620 | Loss: 2.0370
+Epoch 1 | Step 630 | Loss: 2.0149
+Epoch 1 | Step 640 | Loss: 2.0197
+Epoch 1 | Step 650 | Loss: 1.9257
+Epoch 1 | Step 660 | Loss: 2.0923
+Epoch 1 | Step 670 | Loss: 1.9819
+Epoch 1 | Step 680 | Loss: 1.9062
+Epoch 1 | Step 690 | Loss: 1.9539
+Epoch 1 | Step 700 | Loss: 2.0383
+Epoch 1 | Step 710 | Loss: 1.9381
+Epoch 1 | Step 720 | Loss: 1.9272
+Epoch 1 | Step 730 | Loss: 2.0442
+Epoch 1 | Step 740 | Loss: 1.9322
+Epoch 1 | Step 750 | Loss: 1.9046
+Epoch 1 | Step 760 | Loss: 2.0635
+Epoch 1 | Step 770 | Loss: 1.9538
+Epoch 1 | Step 780 | Loss: 1.9965
+Epoch 1 | Step 790 | Loss: 1.8897
+Epoch 1 | Step 800 | Loss: 1.9803
+Epoch 1 | Step 810 | Loss: 1.8049
+Epoch 1 | Step 820 | Loss: 1.8969
+Epoch 1 | Step 830 | Loss: 1.7895
+Epoch 1 | Step 840 | Loss: 1.9507
+Epoch 1 | Step 850 | Loss: 1.7387
+Epoch 1 | Step 860 | Loss: 1.8139
+Epoch 1 | Step 870 | Loss: 2.0015
+Epoch 1 | Step 880 | Loss: 1.9155
+Epoch 1 | Step 890 | Loss: 1.8506
+Epoch 1 | Step 900 | Loss: 1.7464
+Epoch 1 | Step 910 | Loss: 1.8606
+Epoch 1 | Step 920 | Loss: 1.8352
+Epoch 1 | Step 930 | Loss: 1.7444
+Epoch 1 | Step 940 | Loss: 1.8965
+Epoch 1 | Step 950 | Loss: 1.7554
+Epoch 1 | Step 960 | Loss: 1.9283
+Epoch 1 | Step 970 | Loss: 1.8486
+Epoch 1 | Step 980 | Loss: 1.7853
+Epoch 1 | Step 990 | Loss: 1.8105
+--- Epoch 1 Validation Loss: 1.9982 ---
+
+============================================================
+EPOCH 1 VALIDATION METRICS
+============================================================
+Total bins evaluated: 1,981,952
+Overall Accuracy:     0.2736
+Balanced Accuracy:    0.2816
+
+Per-class breakdown (sorted by accuracy):
+       14_TssBiv: 0.6381  (n=898)
+        11_EnhWk: 0.5223  (n=55,724)
+          1_TssA: 0.5195  (n=3,442)
+       15_EnhBiv: 0.4890  (n=908)
+      3_TssFlnkU: 0.4607  (n=178)
+        18_Quies: 0.3889  (n=800,740)
+       16_ReprPC: 0.3696  (n=61,187)
+         9_EnhA1: 0.2267  (n=1,654)
+          6_TxWk: 0.2101  (n=191,437)
+       2_TssFlnk: 0.1998  (n=8,720)
+      4_TssFlnkD: 0.1635  (n=1,982)
+     17_ReprPCWk: 0.1617  (n=607,413)
+     12_ZNF/Rpts: 0.1555  (n=33,046)
+          13_Het: 0.1551  (n=106,676)
+        10_EnhA2: 0.1550  (n=1,439)
+            5_Tx: 0.1316  (n=98,093)
+         7_EnhG1: 0.0620  (n=8,263)
+         8_EnhG2: 0.0592  (n=152)
+--- Epoch 1 balanced_acc: 0.2816 (new best) ---
+Model saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_best.pt
+Epoch 2 | Step 1000 | Loss: 1.6684
+Saving checkpoint to /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/enformer_step_1000.pt...
+Epoch 2 | Step 1010 | Loss: 1.7357
+Epoch 2 | Step 1020 | Loss: 1.7174
+Epoch 2 | Step 1030 | Loss: 1.8335
+Epoch 2 | Step 1040 | Loss: 1.8107
+Epoch 2 | Step 1050 | Loss: 1.7961
+Epoch 2 | Step 1060 | Loss: 1.7868
+Epoch 2 | Step 1070 | Loss: 1.7629
+Epoch 2 | Step 1080 | Loss: 1.8349
+Epoch 2 | Step 1090 | Loss: 1.8186
+Epoch 2 | Step 1100 | Loss: 1.7843
+Epoch 2 | Step 1110 | Loss: 1.6996
+Epoch 2 | Step 1120 | Loss: 1.6973
+Epoch 2 | Step 1130 | Loss: 1.9103
+Epoch 2 | Step 1140 | Loss: 1.7801
+Epoch 2 | Step 1150 | Loss: 1.8234
+Epoch 2 | Step 1160 | Loss: 1.9157
+Epoch 2 | Step 1170 | Loss: 1.6868
+Epoch 2 | Step 1180 | Loss: 1.7961
+Epoch 2 | Step 1190 | Loss: 1.7710
+Epoch 2 | Step 1200 | Loss: 1.9098
+Epoch 2 | Step 1210 | Loss: 1.8086
+Epoch 2 | Step 1220 | Loss: 1.7206
+Epoch 2 | Step 1230 | Loss: 1.7191
+Epoch 2 | Step 1240 | Loss: 1.6919
+Epoch 2 | Step 1250 | Loss: 1.8688
+Epoch 2 | Step 1260 | Loss: 1.8036
+Epoch 2 | Step 1270 | Loss: 1.5953
+Epoch 2 | Step 1280 | Loss: 1.7993
+Epoch 2 | Step 1290 | Loss: 1.8093
+Epoch 2 | Step 1300 | Loss: 1.8248
+Epoch 2 | Step 1310 | Loss: 1.8367
+Epoch 2 | Step 1320 | Loss: 1.7549
+Epoch 2 | Step 1330 | Loss: 1.8042
+Epoch 2 | Step 1340 | Loss: 1.7652
+Epoch 2 | Step 1350 | Loss: 1.8388
+Epoch 2 | Step 1360 | Loss: 1.7274
+Epoch 2 | Step 1370 | Loss: 1.7825
+Epoch 2 | Step 1380 | Loss: 1.8378
+Epoch 2 | Step 1390 | Loss: 1.7383
+Epoch 2 | Step 1400 | Loss: 1.8093
+Epoch 2 | Step 1410 | Loss: 1.7852
+Epoch 2 | Step 1420 | Loss: 1.7874
+Epoch 2 | Step 1430 | Loss: 1.7589
+Epoch 2 | Step 1440 | Loss: 1.7650
+Epoch 2 | Step 1450 | Loss: 1.7141
+Epoch 2 | Step 1460 | Loss: 1.7685
+Epoch 2 | Step 1470 | Loss: 1.7926
+Epoch 2 | Step 1480 | Loss: 1.7561
+Epoch 2 | Step 1490 | Loss: 1.7020
+Epoch 2 | Step 1500 | Loss: 1.7887
+Epoch 2 | Step 1510 | Loss: 1.7316
+Epoch 2 | Step 1520 | Loss: 1.7476
+Epoch 2 | Step 1530 | Loss: 1.6530
+Epoch 2 | Step 1540 | Loss: 1.7497
+Epoch 2 | Step 1550 | Loss: 1.6150
+Epoch 2 | Step 1560 | Loss: 1.6967
+Epoch 2 | Step 1570 | Loss: 1.7660
+Epoch 2 | Step 1580 | Loss: 1.6477
+Epoch 2 | Step 1590 | Loss: 1.6198
+Epoch 2 | Step 1600 | Loss: 1.5914
+Epoch 2 | Step 1610 | Loss: 1.6859
+Epoch 2 | Step 1620 | Loss: 1.6151
+Epoch 2 | Step 1630 | Loss: 1.6431
+Epoch 2 | Step 1640 | Loss: 1.6536
+Epoch 2 | Step 1650 | Loss: 1.7456
+Epoch 2 | Step 1660 | Loss: 1.5619
+Epoch 2 | Step 1670 | Loss: 1.7018
+Epoch 2 | Step 1680 | Loss: 1.6331
+Epoch 2 | Step 1690 | Loss: 1.6698
+Epoch 2 | Step 1700 | Loss: 1.5813
+Epoch 2 | Step 1710 | Loss: 1.6223
+Epoch 2 | Step 1720 | Loss: 1.6328
+Epoch 2 | Step 1730 | Loss: 1.5933
+Epoch 2 | Step 1740 | Loss: 1.5420
+Epoch 2 | Step 1750 | Loss: 1.7789
+Epoch 2 | Step 1760 | Loss: 1.6962
+Epoch 2 | Step 1770 | Loss: 1.6145
+Epoch 2 | Step 1780 | Loss: 1.6519
+Epoch 2 | Step 1790 | Loss: 1.6797
+Epoch 2 | Step 1800 | Loss: 1.7068
+Epoch 2 | Step 1810 | Loss: 1.6048
+Epoch 2 | Step 1820 | Loss: 1.6712
+Epoch 2 | Step 1830 | Loss: 1.8259
+Epoch 2 | Step 1840 | Loss: 1.7946
+Epoch 2 | Step 1850 | Loss: 1.6801
+Epoch 2 | Step 1860 | Loss: 1.7834
+Epoch 2 | Step 1870 | Loss: 1.6114
+Epoch 2 | Step 1880 | Loss: 1.5838
+Epoch 2 | Step 1890 | Loss: 1.6455
+Epoch 2 | Step 1900 | Loss: 1.6425
+Epoch 2 | Step 1910 | Loss: 1.5891
+Epoch 2 | Step 1920 | Loss: 1.6831
+Epoch 2 | Step 1930 | Loss: 1.6582
+Epoch 2 | Step 1940 | Loss: 1.7297
+Epoch 2 | Step 1950 | Loss: 1.7080
+Epoch 2 | Step 1960 | Loss: 1.6741
+Epoch 2 | Step 1970 | Loss: 1.6684
+Epoch 2 | Step 1980 | Loss: 1.6677
+Epoch 2 | Step 1990 | Loss: 1.6427
+--- Epoch 2 Validation Loss: 1.9141 ---
+
+============================================================
+EPOCH 2 VALIDATION METRICS
+============================================================
+Total bins evaluated: 1,981,952
+Overall Accuracy:     0.2306
+Balanced Accuracy:    0.3404
+
+Per-class breakdown (sorted by accuracy):
+          1_TssA: 0.6595  (n=3,442)
+       15_EnhBiv: 0.5617  (n=908)
+       14_TssBiv: 0.5490  (n=898)
+         9_EnhA1: 0.5459  (n=1,654)
+      3_TssFlnkU: 0.5112  (n=178)
+       16_ReprPC: 0.4788  (n=61,187)
+         8_EnhG2: 0.3816  (n=152)
+        11_EnhWk: 0.3287  (n=55,724)
+          6_TxWk: 0.2826  (n=191,437)
+            5_Tx: 0.2650  (n=98,093)
+       2_TssFlnk: 0.2394  (n=8,720)
+     12_ZNF/Rpts: 0.2295  (n=33,046)
+        18_Quies: 0.2276  (n=800,740)
+        10_EnhA2: 0.2154  (n=1,439)
+          13_Het: 0.1843  (n=106,676)
+     17_ReprPCWk: 0.1842  (n=607,413)
+      4_TssFlnkD: 0.1690  (n=1,982)
+         7_EnhG1: 0.1133  (n=8,263)
+--- Epoch 2 balanced_acc: 0.3404 (new best) ---
+Model saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_best.pt
+Epoch 3 | Step 2000 | Loss: 1.8684
+Saving checkpoint to /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/enformer_step_2000.pt...
+Epoch 3 | Step 2010 | Loss: 1.6266
+Epoch 3 | Step 2020 | Loss: 1.6918
+Epoch 3 | Step 2030 | Loss: 1.6710
+Epoch 3 | Step 2040 | Loss: 1.6567
+Epoch 3 | Step 2050 | Loss: 1.6102
+Epoch 3 | Step 2060 | Loss: 1.5928
+Epoch 3 | Step 2070 | Loss: 1.5994
+Epoch 3 | Step 2080 | Loss: 1.6773
+Epoch 3 | Step 2090 | Loss: 1.4671
+Epoch 3 | Step 2100 | Loss: 1.5396
+Epoch 3 | Step 2110 | Loss: 1.6031
+Epoch 3 | Step 2120 | Loss: 1.5815
+Epoch 3 | Step 2130 | Loss: 1.6200
+Epoch 3 | Step 2140 | Loss: 1.6791
+Epoch 3 | Step 2150 | Loss: 1.6321
+Epoch 3 | Step 2160 | Loss: 1.6080
+Epoch 3 | Step 2170 | Loss: 1.6434
+Epoch 3 | Step 2180 | Loss: 1.5023
+Epoch 3 | Step 2190 | Loss: 1.6469
+Epoch 3 | Step 2200 | Loss: 1.5637
+Epoch 3 | Step 2210 | Loss: 1.6450
+Epoch 3 | Step 2220 | Loss: 1.5432
+Epoch 3 | Step 2230 | Loss: 1.6096
+Epoch 3 | Step 2240 | Loss: 1.6781
+Epoch 3 | Step 2250 | Loss: 1.5169
+Epoch 3 | Step 2260 | Loss: 1.5736
+Epoch 3 | Step 2270 | Loss: 1.6378
+Epoch 3 | Step 2280 | Loss: 1.5634
+Epoch 3 | Step 2290 | Loss: 1.5829
+Epoch 3 | Step 2300 | Loss: 1.5289
+Epoch 3 | Step 2310 | Loss: 1.6274
+Epoch 3 | Step 2320 | Loss: 1.5312
+Epoch 3 | Step 2330 | Loss: 1.5460
+Epoch 3 | Step 2340 | Loss: 1.6047
+Epoch 3 | Step 2350 | Loss: 1.4468
+Epoch 3 | Step 2360 | Loss: 1.6476
+Epoch 3 | Step 2370 | Loss: 1.6107
+Epoch 3 | Step 2380 | Loss: 1.5360
+Epoch 3 | Step 2390 | Loss: 1.6167
+Epoch 3 | Step 2400 | Loss: 1.6527
+Epoch 3 | Step 2410 | Loss: 1.6048
+Epoch 3 | Step 2420 | Loss: 1.6586
+Epoch 3 | Step 2430 | Loss: 1.6006
+Epoch 3 | Step 2440 | Loss: 1.5208
+Epoch 3 | Step 2450 | Loss: 1.6912
+Epoch 3 | Step 2460 | Loss: 1.5675
+Epoch 3 | Step 2470 | Loss: 1.5729
+Epoch 3 | Step 2480 | Loss: 1.5050
+Epoch 3 | Step 2490 | Loss: 1.5665
+Epoch 3 | Step 2500 | Loss: 1.5965
+Epoch 3 | Step 2510 | Loss: 1.5767
+Epoch 3 | Step 2520 | Loss: 1.5852
+Epoch 3 | Step 2530 | Loss: 1.5903
+Epoch 3 | Step 2540 | Loss: 1.5643
+Epoch 3 | Step 2550 | Loss: 1.6174
+Epoch 3 | Step 2560 | Loss: 1.5570
+Epoch 3 | Step 2570 | Loss: 1.6010
+Epoch 3 | Step 2580 | Loss: 1.5368
+Epoch 3 | Step 2590 | Loss: 1.6010
+Epoch 3 | Step 2600 | Loss: 1.6187
+Epoch 3 | Step 2610 | Loss: 1.5250
+Epoch 3 | Step 2620 | Loss: 1.6734
+Epoch 3 | Step 2630 | Loss: 1.5634
+Epoch 3 | Step 2640 | Loss: 1.5770
+Epoch 3 | Step 2650 | Loss: 1.5817
+Epoch 3 | Step 2660 | Loss: 1.5153
+Epoch 3 | Step 2670 | Loss: 1.6121
+Epoch 3 | Step 2680 | Loss: 1.4762
+Epoch 3 | Step 2690 | Loss: 1.5431
+Epoch 3 | Step 2700 | Loss: 1.5183
+Epoch 3 | Step 2710 | Loss: 1.6299
+Epoch 3 | Step 2720 | Loss: 1.5620
+Epoch 3 | Step 2730 | Loss: 1.5608
+Epoch 3 | Step 2740 | Loss: 1.4807
+Epoch 3 | Step 2750 | Loss: 1.5636
+Epoch 3 | Step 2760 | Loss: 1.4766
+Epoch 3 | Step 2770 | Loss: 1.6493
+Epoch 3 | Step 2780 | Loss: 1.5279
+Epoch 3 | Step 2790 | Loss: 1.5781
+Epoch 3 | Step 2800 | Loss: 1.5777
+Epoch 3 | Step 2810 | Loss: 1.6348
+Epoch 3 | Step 2820 | Loss: 1.5417
+Epoch 3 | Step 2830 | Loss: 1.5746
+Epoch 3 | Step 2840 | Loss: 1.5148
+Epoch 3 | Step 2850 | Loss: 1.5294
+Epoch 3 | Step 2860 | Loss: 1.5690
+Epoch 3 | Step 2870 | Loss: 1.5516
+Epoch 3 | Step 2880 | Loss: 1.5098
+Epoch 3 | Step 2890 | Loss: 1.4748
+Epoch 3 | Step 2900 | Loss: 1.6473
+Epoch 3 | Step 2910 | Loss: 1.7006
+Epoch 3 | Step 2920 | Loss: 1.5193
+Epoch 3 | Step 2930 | Loss: 1.5382
+Epoch 3 | Step 2940 | Loss: 1.4735
+Epoch 3 | Step 2950 | Loss: 1.6057
+Epoch 3 | Step 2960 | Loss: 1.5958
+Epoch 3 | Step 2970 | Loss: 1.6039
+Epoch 3 | Step 2980 | Loss: 1.6391
+Epoch 3 | Step 2990 | Loss: 1.5521
+--- Epoch 3 Validation Loss: 1.8193 ---
+
+============================================================
+EPOCH 3 VALIDATION METRICS
+============================================================
+Total bins evaluated: 1,981,952
+Overall Accuracy:     0.2728
+Balanced Accuracy:    0.3473
+
+Per-class breakdown (sorted by accuracy):
+          1_TssA: 0.6505  (n=3,442)
+      3_TssFlnkU: 0.6011  (n=178)
+         9_EnhA1: 0.5242  (n=1,654)
+       14_TssBiv: 0.5234  (n=898)
+       16_ReprPC: 0.5222  (n=61,187)
+        11_EnhWk: 0.4339  (n=55,724)
+       15_EnhBiv: 0.4020  (n=908)
+     17_ReprPCWk: 0.3446  (n=607,413)
+       2_TssFlnk: 0.3063  (n=8,720)
+          6_TxWk: 0.2847  (n=191,437)
+     12_ZNF/Rpts: 0.2735  (n=33,046)
+            5_Tx: 0.2669  (n=98,093)
+         8_EnhG2: 0.2434  (n=152)
+      4_TssFlnkD: 0.2089  (n=1,982)
+        18_Quies: 0.1990  (n=800,740)
+        10_EnhA2: 0.1974  (n=1,439)
+          13_Het: 0.1669  (n=106,676)
+         7_EnhG1: 0.1023  (n=8,263)
+--- Epoch 3 balanced_acc: 0.3473 (new best) ---
+Model saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_best.pt
+
+Best epoch by balanced_acc: epoch 3 (0.3473)
+Model saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_raw_final.pt
+Training summary saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_raw_final.train_summary.json
+Expanded Genentech Enformer fine-tuning complete.
+
+### Stage 3/5: Best Checkpoint Selection (IHECRE00000001) ###
+Selected checkpoint: /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_best.pt -> /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_final.pt
+
+### Stage 3b/5: Held-Out Test Evaluation (IHECRE00000001) ###
+python /u/home/a/aparikh/enformer/genentech_11tx_ablation/evaluate_genentech.py --model_path /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_final.pt --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards --batch_size 1 --print_every 50 --device cuda --mixed_precision bf16 --output_dir /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+genentech_11tx_ablation/evaluate_genentech.py configuration
+==============================================================================
+  model_path              : /u/scratch/a/aparikh/enformer/playground/checkpoints_genentech_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_final.pt
+  data_dir                : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards
+  batch_size              : 1
+  print_every             : 50
+  device                  : cuda
+  mixed_precision         : bf16
+  num_transformer_layers  : auto (from checkpoint)
+  init_strategy           : auto (from checkpoint)
+  output_dir              : /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001
+==============================================================================
+
+Loading Genentech Enformer model from /u/scratch/a/aparikh/enformer/playground/checkpoints_genentech_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_final.pt ...
+Reconstructed Genentech Enformer: num_transformer_layers=11, init_strategy=scratch (from checkpoint metadata).
+Genentech Enformer Parameter Summary (num_transformer_layers=11):
+  Total active parameters         : 229,900,818 (229.90M)
+  Backbone parameters             : 229,845,504 (229.85M)
+    - Conv tower (7 blocks)       : 50,877,952
+    - Transformer layer 0 (pretr.): 15,840,256
+    - Transformer layers 1..10    : 158,402,560
+    - Pointwise conv              : 4,724,736
+  18-class ConvHead               : 55,314
+
+Loading dataset from /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards ...
+Found 19 parquet file(s) in evaluation directory.
+
+=== Starting Genentech Enformer Evaluation ===
+
+--- Step 50 (44,800 bins processed) ---
+  Overall Accuracy:  0.2847
+  Balanced Accuracy: 0.3749
+  Per-class accuracy:
+            1_TssA: 0.5439  (n=171)
+         2_TssFlnk: 0.2949  (n=156)
+        3_TssFlnkU: 0.6429  (n=14)
+        4_TssFlnkD: 0.1892  (n=74)
+              5_Tx: 0.2822  (n=2,619)
+            6_TxWk: 0.2878  (n=4,125)
+           7_EnhG1: 0.1344  (n=387)
+           8_EnhG2:  N/A  (no samples)
+           9_EnhA1: 0.5897  (n=39)
+          10_EnhA2: 0.3333  (n=15)
+          11_EnhWk: 0.3901  (n=1,938)
+       12_ZNF/Rpts: 0.2974  (n=854)
+            13_Het: 0.2094  (n=2,694)
+         14_TssBiv:  N/A  (no samples)
+         15_EnhBiv: 0.6986  (n=73)
+         16_ReprPC: 0.5222  (n=1,509)
+       17_ReprPCWk: 0.3928  (n=12,143)
+          18_Quies: 0.1893  (n=17,989)
+
+--- Step 100 (89,600 bins processed) ---
+  Overall Accuracy:  0.2726
+  Balanced Accuracy: 0.3907
+  Per-class accuracy:
+            1_TssA: 0.5774  (n=265)
+         2_TssFlnk: 0.2934  (n=334)
+        3_TssFlnkU: 0.5294  (n=17)
+        4_TssFlnkD: 0.1509  (n=106)
+              5_Tx: 0.2709  (n=5,179)
+            6_TxWk: 0.3110  (n=9,383)
+           7_EnhG1: 0.1061  (n=660)
+           8_EnhG2: 0.3500  (n=20)
+           9_EnhA1: 0.5469  (n=64)
+          10_EnhA2: 0.2826  (n=46)
+          11_EnhWk: 0.4189  (n=3,347)
+       12_ZNF/Rpts: 0.3087  (n=1,137)
+            13_Het: 0.2220  (n=3,676)
+         14_TssBiv: 0.9608  (n=51)
+         15_EnhBiv: 0.6623  (n=77)
+         16_ReprPC: 0.4901  (n=2,124)
+       17_ReprPCWk: 0.3565  (n=22,777)
+          18_Quies: 0.1952  (n=40,337)
+
+--- Step 150 (134,400 bins processed) ---
+  Overall Accuracy:  0.2649
+  Balanced Accuracy: 0.3936
+  Per-class accuracy:
+            1_TssA: 0.5892  (n=353)
+         2_TssFlnk: 0.3246  (n=499)
+        3_TssFlnkU: 0.5000  (n=18)
+        4_TssFlnkD: 0.1364  (n=132)
+              5_Tx: 0.2721  (n=7,247)
+            6_TxWk: 0.3085  (n=16,102)
+           7_EnhG1: 0.1026  (n=819)
+           8_EnhG2: 0.3500  (n=20)
+           9_EnhA1: 0.5584  (n=77)
+          10_EnhA2: 0.3286  (n=70)
+          11_EnhWk: 0.4359  (n=4,841)
+       12_ZNF/Rpts: 0.3408  (n=1,435)
+            13_Het: 0.2264  (n=4,841)
+         14_TssBiv: 0.9333  (n=60)
+         15_EnhBiv: 0.6742  (n=89)
+         16_ReprPC: 0.4777  (n=3,004)
+       17_ReprPCWk: 0.3346  (n=32,549)
+          18_Quies: 0.1924  (n=62,244)
+
+--- Step 200 (179,200 bins processed) ---
+  Overall Accuracy:  0.2617
+  Balanced Accuracy: 0.3902
+  Per-class accuracy:
+            1_TssA: 0.6083  (n=411)
+         2_TssFlnk: 0.2942  (n=656)
+        3_TssFlnkU: 0.5000  (n=18)
+        4_TssFlnkD: 0.1384  (n=159)
+              5_Tx: 0.2868  (n=10,073)
+            6_TxWk: 0.3078  (n=20,383)
+           7_EnhG1: 0.0959  (n=918)
+           8_EnhG2: 0.3500  (n=20)
+           9_EnhA1: 0.4655  (n=116)
+          10_EnhA2: 0.3103  (n=87)
+          11_EnhWk: 0.4380  (n=6,198)
+       12_ZNF/Rpts: 0.3659  (n=1,678)
+            13_Het: 0.2371  (n=5,807)
+         14_TssBiv: 0.9365  (n=63)
+         15_EnhBiv: 0.6771  (n=96)
+         16_ReprPC: 0.4835  (n=3,419)
+       17_ReprPCWk: 0.3400  (n=41,544)
+          18_Quies: 0.1881  (n=87,554)
+
+--- Step 250 (224,000 bins processed) ---
+  Overall Accuracy:  0.2520
+  Balanced Accuracy: 0.3715
+  Per-class accuracy:
+            1_TssA: 0.5938  (n=512)
+         2_TssFlnk: 0.3075  (n=982)
+        3_TssFlnkU: 0.4500  (n=20)
+        4_TssFlnkD: 0.1708  (n=240)
+              5_Tx: 0.2651  (n=13,205)
+            6_TxWk: 0.2989  (n=25,202)
+           7_EnhG1: 0.0776  (n=1,198)
+           8_EnhG2: 0.2121  (n=33)
+           9_EnhA1: 0.4762  (n=147)
+          10_EnhA2: 0.2957  (n=115)
+          11_EnhWk: 0.4442  (n=7,308)
+       12_ZNF/Rpts: 0.3553  (n=3,701)
+            13_Het: 0.2390  (n=8,439)
+         14_TssBiv: 0.8765  (n=81)
+         15_EnhBiv: 0.6768  (n=99)
+         16_ReprPC: 0.4371  (n=5,079)
+       17_ReprPCWk: 0.3299  (n=48,190)
+          18_Quies: 0.1802  (n=109,449)
+
+--- Step 300 (268,800 bins processed) ---
+  Overall Accuracy:  0.2549
+  Balanced Accuracy: 0.3747
+  Per-class accuracy:
+            1_TssA: 0.6211  (n=681)
+         2_TssFlnk: 0.2914  (n=1,390)
+        3_TssFlnkU: 0.4828  (n=29)
+        4_TssFlnkD: 0.1831  (n=344)
+              5_Tx: 0.2726  (n=17,815)
+            6_TxWk: 0.3080  (n=31,961)
+           7_EnhG1: 0.0794  (n=1,448)
+           8_EnhG2: 0.2121  (n=33)
+           9_EnhA1: 0.4620  (n=171)
+          10_EnhA2: 0.3221  (n=149)
+          11_EnhWk: 0.4229  (n=8,728)
+       12_ZNF/Rpts: 0.3551  (n=3,943)
+            13_Het: 0.2340  (n=9,648)
+         14_TssBiv: 0.8690  (n=84)
+         15_EnhBiv: 0.6602  (n=103)
+         16_ReprPC: 0.4612  (n=6,041)
+       17_ReprPCWk: 0.3263  (n=59,464)
+          18_Quies: 0.1812  (n=126,768)
+
+--- Step 350 (313,600 bins processed) ---
+  Overall Accuracy:  0.2582
+  Balanced Accuracy: 0.3824
+  Per-class accuracy:
+            1_TssA: 0.6091  (n=834)
+         2_TssFlnk: 0.3054  (n=1,575)
+        3_TssFlnkU: 0.5526  (n=38)
+        4_TssFlnkD: 0.1750  (n=400)
+              5_Tx: 0.2791  (n=20,165)
+            6_TxWk: 0.3073  (n=37,593)
+           7_EnhG1: 0.0816  (n=1,556)
+           8_EnhG2: 0.3095  (n=42)
+           9_EnhA1: 0.4507  (n=304)
+          10_EnhA2: 0.2652  (n=230)
+          11_EnhWk: 0.4240  (n=10,660)
+       12_ZNF/Rpts: 0.3777  (n=4,549)
+            13_Het: 0.2379  (n=10,419)
+         14_TssBiv: 0.8587  (n=92)
+         15_EnhBiv: 0.6522  (n=115)
+         16_ReprPC: 0.4838  (n=7,410)
+       17_ReprPCWk: 0.3356  (n=71,031)
+          18_Quies: 0.1780  (n=146,587)
+
+--- Step 400 (358,400 bins processed) ---
+  Overall Accuracy:  0.2615
+  Balanced Accuracy: 0.3881
+  Per-class accuracy:
+            1_TssA: 0.6195  (n=975)
+         2_TssFlnk: 0.3094  (n=1,852)
+        3_TssFlnkU: 0.5349  (n=43)
+        4_TssFlnkD: 0.1822  (n=505)
+              5_Tx: 0.2736  (n=23,655)
+            6_TxWk: 0.3072  (n=44,142)
+           7_EnhG1: 0.0767  (n=1,759)
+           8_EnhG2: 0.3830  (n=47)
+           9_EnhA1: 0.4611  (n=321)
+          10_EnhA2: 0.2656  (n=241)
+          11_EnhWk: 0.4268  (n=12,561)
+       12_ZNF/Rpts: 0.3858  (n=5,215)
+            13_Het: 0.2365  (n=11,540)
+         14_TssBiv: 0.8713  (n=101)
+         15_EnhBiv: 0.6581  (n=117)
+         16_ReprPC: 0.4785  (n=8,721)
+       17_ReprPCWk: 0.3358  (n=84,222)
+          18_Quies: 0.1805  (n=162,383)
+
+--- Step 450 (403,200 bins processed) ---
+  Overall Accuracy:  0.2628
+  Balanced Accuracy: 0.3930
+  Per-class accuracy:
+            1_TssA: 0.6309  (n=1,081)
+         2_TssFlnk: 0.3071  (n=1,970)
+        3_TssFlnkU: 0.6038  (n=53)
+        4_TssFlnkD: 0.1801  (n=544)
+              5_Tx: 0.2798  (n=25,729)
+            6_TxWk: 0.3071  (n=49,794)
+           7_EnhG1: 0.0770  (n=1,908)
+           8_EnhG2: 0.3830  (n=47)
+           9_EnhA1: 0.4435  (n=372)
+          10_EnhA2: 0.2659  (n=267)
+          11_EnhWk: 0.4278  (n=14,146)
+       12_ZNF/Rpts: 0.3910  (n=5,442)
+            13_Het: 0.2362  (n=12,484)
+         14_TssBiv: 0.8837  (n=129)
+         15_EnhBiv: 0.6585  (n=123)
+         16_ReprPC: 0.4788  (n=9,441)
+       17_ReprPCWk: 0.3394  (n=95,890)
+          18_Quies: 0.1810  (n=183,780)
+
+--- Step 500 (448,000 bins processed) ---
+  Overall Accuracy:  0.2635
+  Balanced Accuracy: 0.3937
+  Per-class accuracy:
+            1_TssA: 0.6386  (n=1,212)
+         2_TssFlnk: 0.3072  (n=2,256)
+        3_TssFlnkU: 0.5789  (n=57)
+        4_TssFlnkD: 0.1948  (n=611)
+              5_Tx: 0.2788  (n=29,686)
+            6_TxWk: 0.3082  (n=54,983)
+           7_EnhG1: 0.0804  (n=2,189)
+           8_EnhG2: 0.3673  (n=49)
+           9_EnhA1: 0.4560  (n=386)
+          10_EnhA2: 0.2739  (n=314)
+          11_EnhWk: 0.4226  (n=15,666)
+       12_ZNF/Rpts: 0.3929  (n=5,709)
+            13_Het: 0.2339  (n=13,684)
+         14_TssBiv: 0.8889  (n=135)
+         15_EnhBiv: 0.6585  (n=123)
+         16_ReprPC: 0.4854  (n=10,042)
+       17_ReprPCWk: 0.3401  (n=108,925)
+          18_Quies: 0.1811  (n=201,973)
+
+--- Step 550 (492,800 bins processed) ---
+  Overall Accuracy:  0.2636
+  Balanced Accuracy: 0.3912
+  Per-class accuracy:
+            1_TssA: 0.6383  (n=1,341)
+         2_TssFlnk: 0.3034  (n=2,449)
+        3_TssFlnkU: 0.6061  (n=66)
+        4_TssFlnkD: 0.1931  (n=663)
+              5_Tx: 0.2775  (n=32,051)
+            6_TxWk: 0.3149  (n=60,156)
+           7_EnhG1: 0.0815  (n=2,541)
+           8_EnhG2: 0.3600  (n=50)
+           9_EnhA1: 0.4386  (n=440)
+          10_EnhA2: 0.2546  (n=377)
+          11_EnhWk: 0.4224  (n=17,404)
+       12_ZNF/Rpts: 0.3973  (n=5,938)
+            13_Het: 0.2368  (n=14,396)
+         14_TssBiv: 0.8611  (n=144)
+         15_EnhBiv: 0.6458  (n=144)
+         16_ReprPC: 0.4905  (n=10,590)
+       17_ReprPCWk: 0.3379  (n=119,918)
+          18_Quies: 0.1819  (n=224,132)
+
+--- Step 600 (537,600 bins processed) ---
+  Overall Accuracy:  0.2639
+  Balanced Accuracy: 0.3869
+  Per-class accuracy:
+            1_TssA: 0.6341  (n=1,514)
+         2_TssFlnk: 0.2978  (n=2,888)
+        3_TssFlnkU: 0.6176  (n=68)
+        4_TssFlnkD: 0.2204  (n=835)
+              5_Tx: 0.2698  (n=34,657)
+            6_TxWk: 0.3149  (n=68,202)
+           7_EnhG1: 0.0859  (n=2,758)
+           8_EnhG2: 0.2687  (n=67)
+           9_EnhA1: 0.4421  (n=484)
+          10_EnhA2: 0.2494  (n=401)
+          11_EnhWk: 0.4100  (n=19,578)
+       12_ZNF/Rpts: 0.3968  (n=6,160)
+            13_Het: 0.2381  (n=15,345)
+         14_TssBiv: 0.8726  (n=157)
+         15_EnhBiv: 0.6370  (n=146)
+         16_ReprPC: 0.4884  (n=11,640)
+       17_ReprPCWk: 0.3411  (n=131,536)
+          18_Quies: 0.1804  (n=241,164)
+
+--- Step 650 (582,400 bins processed) ---
+  Overall Accuracy:  0.2627
+  Balanced Accuracy: 0.3895
+  Per-class accuracy:
+            1_TssA: 0.6372  (n=1,618)
+         2_TssFlnk: 0.2940  (n=3,105)
+        3_TssFlnkU: 0.6176  (n=68)
+        4_TssFlnkD: 0.2174  (n=906)
+              5_Tx: 0.2694  (n=37,325)
+            6_TxWk: 0.3174  (n=76,752)
+           7_EnhG1: 0.0849  (n=2,874)
+           8_EnhG2: 0.2687  (n=67)
+           9_EnhA1: 0.4783  (n=552)
+          10_EnhA2: 0.2425  (n=433)
+          11_EnhWk: 0.4143  (n=21,620)
+       12_ZNF/Rpts: 0.4004  (n=6,366)
+            13_Het: 0.2383  (n=15,966)
+         14_TssBiv: 0.8837  (n=172)
+         15_EnhBiv: 0.6370  (n=146)
+         16_ReprPC: 0.4937  (n=12,554)
+       17_ReprPCWk: 0.3375  (n=139,402)
+          18_Quies: 0.1789  (n=262,474)
+
+--- Step 700 (627,200 bins processed) ---
+  Overall Accuracy:  0.2631
+  Balanced Accuracy: 0.3917
+  Per-class accuracy:
+            1_TssA: 0.6424  (n=1,703)
+         2_TssFlnk: 0.2974  (n=3,282)
+        3_TssFlnkU: 0.5867  (n=75)
+        4_TssFlnkD: 0.2160  (n=935)
+              5_Tx: 0.2779  (n=41,940)
+            6_TxWk: 0.3141  (n=84,114)
+           7_EnhG1: 0.0874  (n=3,262)
+           8_EnhG2: 0.2778  (n=72)
+           9_EnhA1: 0.4836  (n=579)
+          10_EnhA2: 0.2617  (n=470)
+          11_EnhWk: 0.4197  (n=23,307)
+       12_ZNF/Rpts: 0.4046  (n=6,592)
+            13_Het: 0.2403  (n=16,698)
+         14_TssBiv: 0.8969  (n=194)
+         15_EnhBiv: 0.6275  (n=153)
+         16_ReprPC: 0.5017  (n=13,246)
+       17_ReprPCWk: 0.3363  (n=148,448)
+          18_Quies: 0.1795  (n=282,130)
+
+--- Step 750 (672,000 bins processed) ---
+  Overall Accuracy:  0.2651
+  Balanced Accuracy: 0.3947
+  Per-class accuracy:
+            1_TssA: 0.6500  (n=1,817)
+         2_TssFlnk: 0.2997  (n=3,513)
+        3_TssFlnkU: 0.5949  (n=79)
+        4_TssFlnkD: 0.2146  (n=983)
+              5_Tx: 0.2772  (n=45,323)
+            6_TxWk: 0.3174  (n=91,444)
+           7_EnhG1: 0.0887  (n=3,463)
+           8_EnhG2: 0.2800  (n=75)
+           9_EnhA1: 0.5105  (n=621)
+          10_EnhA2: 0.2500  (n=524)
+          11_EnhWk: 0.4239  (n=25,010)
+       12_ZNF/Rpts: 0.4059  (n=6,852)
+            13_Het: 0.2392  (n=17,948)
+         14_TssBiv: 0.9014  (n=213)
+         15_EnhBiv: 0.6266  (n=158)
+         16_ReprPC: 0.5036  (n=13,863)
+       17_ReprPCWk: 0.3396  (n=157,120)
+          18_Quies: 0.1814  (n=302,994)
+
+--- Step 800 (716,800 bins processed) ---
+  Overall Accuracy:  0.2634
+  Balanced Accuracy: 0.3956
+  Per-class accuracy:
+            1_TssA: 0.6605  (n=1,932)
+         2_TssFlnk: 0.2953  (n=3,918)
+        3_TssFlnkU: 0.5854  (n=82)
+        4_TssFlnkD: 0.2199  (n=1,137)
+              5_Tx: 0.2766  (n=47,153)
+            6_TxWk: 0.3151  (n=98,534)
+           7_EnhG1: 0.0978  (n=3,794)
+           8_EnhG2: 0.2800  (n=75)
+           9_EnhA1: 0.5092  (n=654)
+          10_EnhA2: 0.2541  (n=543)
+          11_EnhWk: 0.4178  (n=27,350)
+       12_ZNF/Rpts: 0.4043  (n=7,356)
+            13_Het: 0.2402  (n=18,943)
+         14_TssBiv: 0.9114  (n=237)
+         15_EnhBiv: 0.6312  (n=160)
+         16_ReprPC: 0.5047  (n=14,633)
+       17_ReprPCWk: 0.3365  (n=166,249)
+          18_Quies: 0.1806  (n=324,050)
+
+--- Step 850 (761,600 bins processed) ---
+  Overall Accuracy:  0.2627
+  Balanced Accuracy: 0.3915
+  Per-class accuracy:
+            1_TssA: 0.6662  (n=2,094)
+         2_TssFlnk: 0.2951  (n=4,290)
+        3_TssFlnkU: 0.5376  (n=93)
+        4_TssFlnkD: 0.2201  (n=1,245)
+              5_Tx: 0.2825  (n=51,150)
+            6_TxWk: 0.3153  (n=104,913)
+           7_EnhG1: 0.0952  (n=4,087)
+           8_EnhG2: 0.2800  (n=75)
+           9_EnhA1: 0.4926  (n=678)
+          10_EnhA2: 0.2422  (n=611)
+          11_EnhWk: 0.4120  (n=29,058)
+       12_ZNF/Rpts: 0.4076  (n=7,584)
+            13_Het: 0.2455  (n=19,505)
+         14_TssBiv: 0.9095  (n=243)
+         15_EnhBiv: 0.6307  (n=176)
+         16_ReprPC: 0.5014  (n=15,403)
+       17_ReprPCWk: 0.3347  (n=176,229)
+          18_Quies: 0.1795  (n=344,166)
+
+--- Step 900 (806,400 bins processed) ---
+  Overall Accuracy:  0.2615
+  Balanced Accuracy: 0.3890
+  Per-class accuracy:
+            1_TssA: 0.6600  (n=2,212)
+         2_TssFlnk: 0.2929  (n=4,581)
+        3_TssFlnkU: 0.5248  (n=101)
+        4_TssFlnkD: 0.2161  (n=1,305)
+              5_Tx: 0.2817  (n=53,943)
+            6_TxWk: 0.3128  (n=110,711)
+           7_EnhG1: 0.0943  (n=4,285)
+           8_EnhG2: 0.2800  (n=75)
+           9_EnhA1: 0.4838  (n=740)
+          10_EnhA2: 0.2336  (n=642)
+          11_EnhWk: 0.4115  (n=30,977)
+       12_ZNF/Rpts: 0.4083  (n=7,804)
+            13_Het: 0.2419  (n=20,441)
+         14_TssBiv: 0.9098  (n=244)
+         15_EnhBiv: 0.6389  (n=180)
+         16_ReprPC: 0.4992  (n=16,165)
+       17_ReprPCWk: 0.3335  (n=186,619)
+          18_Quies: 0.1791  (n=365,375)
+
+--- Step 950 (851,200 bins processed) ---
+  Overall Accuracy:  0.2614
+  Balanced Accuracy: 0.3892
+  Per-class accuracy:
+            1_TssA: 0.6580  (n=2,339)
+         2_TssFlnk: 0.2942  (n=4,826)
+        3_TssFlnkU: 0.5248  (n=101)
+        4_TssFlnkD: 0.2127  (n=1,354)
+              5_Tx: 0.2812  (n=57,322)
+            6_TxWk: 0.3159  (n=118,077)
+           7_EnhG1: 0.0992  (n=4,486)
+           8_EnhG2: 0.2987  (n=77)
+           9_EnhA1: 0.4765  (n=808)
+          10_EnhA2: 0.2238  (n=688)
+          11_EnhWk: 0.4102  (n=32,651)
+       12_ZNF/Rpts: 0.4079  (n=8,104)
+            13_Het: 0.2389  (n=21,784)
+         14_TssBiv: 0.9154  (n=260)
+         15_EnhBiv: 0.6324  (n=185)
+         16_ReprPC: 0.5057  (n=17,113)
+       17_ReprPCWk: 0.3320  (n=196,118)
+          18_Quies: 0.1786  (n=384,907)
+
+--- Step 1000 (896,000 bins processed) ---
+  Overall Accuracy:  0.2608
+  Balanced Accuracy: 0.3891
+  Per-class accuracy:
+            1_TssA: 0.6642  (n=2,409)
+         2_TssFlnk: 0.2950  (n=4,987)
+        3_TssFlnkU: 0.5248  (n=101)
+        4_TssFlnkD: 0.2114  (n=1,400)
+              5_Tx: 0.2817  (n=60,087)
+            6_TxWk: 0.3161  (n=123,017)
+           7_EnhG1: 0.0997  (n=4,573)
+           8_EnhG2: 0.2987  (n=77)
+           9_EnhA1: 0.4791  (n=887)
+          10_EnhA2: 0.2272  (n=713)
+          11_EnhWk: 0.4128  (n=34,330)
+       12_ZNF/Rpts: 0.3922  (n=8,596)
+            13_Het: 0.2280  (n=23,858)
+         14_TssBiv: 0.9200  (n=275)
+         15_EnhBiv: 0.6344  (n=186)
+         16_ReprPC: 0.5088  (n=17,979)
+       17_ReprPCWk: 0.3311  (n=206,329)
+          18_Quies: 0.1785  (n=406,196)
+
+--- Step 1050 (940,800 bins processed) ---
+  Overall Accuracy:  0.2596
+  Balanced Accuracy: 0.3806
+  Per-class accuracy:
+            1_TssA: 0.6659  (n=2,460)
+         2_TssFlnk: 0.2988  (n=5,051)
+        3_TssFlnkU: 0.5248  (n=101)
+        4_TssFlnkD: 0.2128  (n=1,424)
+              5_Tx: 0.2857  (n=62,052)
+            6_TxWk: 0.3152  (n=124,418)
+           7_EnhG1: 0.0976  (n=4,691)
+           8_EnhG2: 0.2987  (n=77)
+           9_EnhA1: 0.4782  (n=893)
+          10_EnhA2: 0.2319  (n=720)
+          11_EnhWk: 0.4121  (n=34,700)
+       12_ZNF/Rpts: 0.2698  (n=15,907)
+            13_Het: 0.1850  (n=36,966)
+         14_TssBiv: 0.9126  (n=286)
+         15_EnhBiv: 0.6364  (n=187)
+         16_ReprPC: 0.5109  (n=18,803)
+       17_ReprPCWk: 0.3357  (n=216,425)
+          18_Quies: 0.1797  (n=415,639)
+
+--- Step 1100 (985,600 bins processed) ---
+  Overall Accuracy:  0.2577
+  Balanced Accuracy: 0.3729
+  Per-class accuracy:
+            1_TssA: 0.6591  (n=2,807)
+         2_TssFlnk: 0.3151  (n=5,801)
+        3_TssFlnkU: 0.5045  (n=111)
+        4_TssFlnkD: 0.2098  (n=1,578)
+              5_Tx: 0.2682  (n=67,930)
+            6_TxWk: 0.3104  (n=130,091)
+           7_EnhG1: 0.0908  (n=5,174)
+           8_EnhG2: 0.2949  (n=78)
+           9_EnhA1: 0.4683  (n=961)
+          10_EnhA2: 0.2246  (n=797)
+          11_EnhWk: 0.4036  (n=35,962)
+       12_ZNF/Rpts: 0.2539  (n=20,143)
+            13_Het: 0.1846  (n=44,437)
+         14_TssBiv: 0.8940  (n=302)
+         15_EnhBiv: 0.6049  (n=205)
+         16_ReprPC: 0.5125  (n=21,447)
+       17_ReprPCWk: 0.3340  (n=226,889)
+          18_Quies: 0.1788  (n=420,887)
+
+--- Step 1150 (1,030,400 bins processed) ---
+  Overall Accuracy:  0.2568
+  Balanced Accuracy: 0.3805
+  Per-class accuracy:
+            1_TssA: 0.6584  (n=3,167)
+         2_TssFlnk: 0.3458  (n=6,824)
+        3_TssFlnkU: 0.5124  (n=121)
+        4_TssFlnkD: 0.2188  (n=1,824)
+              5_Tx: 0.2597  (n=72,115)
+            6_TxWk: 0.3050  (n=136,785)
+           7_EnhG1: 0.0886  (n=5,462)
+           8_EnhG2: 0.4412  (n=102)
+           9_EnhA1: 0.4711  (n=985)
+          10_EnhA2: 0.2255  (n=816)
+          11_EnhWk: 0.3978  (n=36,912)
+       12_ZNF/Rpts: 0.2460  (n=24,593)
+            13_Het: 0.1871  (n=52,291)
+         14_TssBiv: 0.8665  (n=322)
+         15_EnhBiv: 0.6019  (n=216)
+         16_ReprPC: 0.5148  (n=23,715)
+       17_ReprPCWk: 0.3302  (n=240,177)
+          18_Quies: 0.1783  (n=423,973)
+
+--- Step 1200 (1,075,200 bins processed) ---
+  Overall Accuracy:  0.2544
+  Balanced Accuracy: 0.3788
+  Per-class accuracy:
+            1_TssA: 0.6437  (n=3,449)
+         2_TssFlnk: 0.3527  (n=7,712)
+        3_TssFlnkU: 0.5479  (n=146)
+        4_TssFlnkD: 0.2286  (n=2,030)
+              5_Tx: 0.2515  (n=77,088)
+            6_TxWk: 0.3012  (n=141,483)
+           7_EnhG1: 0.0853  (n=5,700)
+           8_EnhG2: 0.4537  (n=108)
+           9_EnhA1: 0.4695  (n=1,033)
+          10_EnhA2: 0.2249  (n=867)
+          11_EnhWk: 0.3924  (n=37,904)
+       12_ZNF/Rpts: 0.2277  (n=29,806)
+            13_Het: 0.1824  (n=60,988)
+         14_TssBiv: 0.8612  (n=353)
+         15_EnhBiv: 0.5746  (n=228)
+         16_ReprPC: 0.5155  (n=24,957)
+       17_ReprPCWk: 0.3281  (n=250,654)
+          18_Quies: 0.1776  (n=430,694)
+
+--- Step 1250 (1,120,000 bins processed) ---
+  Overall Accuracy:  0.2524
+  Balanced Accuracy: 0.3699
+  Per-class accuracy:
+            1_TssA: 0.6373  (n=3,711)
+         2_TssFlnk: 0.3569  (n=8,549)
+        3_TssFlnkU: 0.5629  (n=151)
+        4_TssFlnkD: 0.2260  (n=2,159)
+              5_Tx: 0.2452  (n=82,585)
+            6_TxWk: 0.2975  (n=146,394)
+           7_EnhG1: 0.0822  (n=5,950)
+           8_EnhG2: 0.3577  (n=137)
+           9_EnhA1: 0.4614  (n=1,062)
+          10_EnhA2: 0.2292  (n=912)
+          11_EnhWk: 0.3862  (n=38,879)
+       12_ZNF/Rpts: 0.2157  (n=35,496)
+            13_Het: 0.1774  (n=67,533)
+         14_TssBiv: 0.8599  (n=357)
+         15_EnhBiv: 0.5458  (n=251)
+         16_ReprPC: 0.5154  (n=26,725)
+       17_ReprPCWk: 0.3249  (n=262,504)
+          18_Quies: 0.1774  (n=436,645)
+
+--- Step 1300 (1,164,800 bins processed) ---
+  Overall Accuracy:  0.2521
+  Balanced Accuracy: 0.3723
+  Per-class accuracy:
+            1_TssA: 0.6479  (n=4,098)
+         2_TssFlnk: 0.3626  (n=9,390)
+        3_TssFlnkU: 0.5583  (n=163)
+        4_TssFlnkD: 0.2284  (n=2,312)
+              5_Tx: 0.2396  (n=87,343)
+            6_TxWk: 0.2935  (n=152,512)
+           7_EnhG1: 0.0788  (n=6,207)
+           8_EnhG2: 0.4013  (n=152)
+           9_EnhA1: 0.4605  (n=1,088)
+          10_EnhA2: 0.2321  (n=948)
+          11_EnhWk: 0.3816  (n=39,728)
+       12_ZNF/Rpts: 0.2183  (n=39,002)
+            13_Het: 0.1796  (n=73,893)
+         14_TssBiv: 0.8538  (n=383)
+         15_EnhBiv: 0.5483  (n=259)
+         16_ReprPC: 0.5168  (n=29,054)
+       17_ReprPCWk: 0.3240  (n=276,072)
+          18_Quies: 0.1767  (n=442,196)
+
+--- Step 1350 (1,209,600 bins processed) ---
+  Overall Accuracy:  0.2505
+  Balanced Accuracy: 0.3712
+  Per-class accuracy:
+            1_TssA: 0.6479  (n=4,172)
+         2_TssFlnk: 0.3625  (n=9,633)
+        3_TssFlnkU: 0.5542  (n=166)
+        4_TssFlnkD: 0.2286  (n=2,384)
+              5_Tx: 0.2387  (n=88,795)
+            6_TxWk: 0.2903  (n=155,824)
+           7_EnhG1: 0.0786  (n=6,249)
+           8_EnhG2: 0.4013  (n=152)
+           9_EnhA1: 0.4624  (n=1,118)
+          10_EnhA2: 0.2275  (n=967)
+          11_EnhWk: 0.3827  (n=40,579)
+       12_ZNF/Rpts: 0.2136  (n=40,782)
+            13_Het: 0.1775  (n=77,388)
+         14_TssBiv: 0.8538  (n=383)
+         15_EnhBiv: 0.5420  (n=262)
+         16_ReprPC: 0.5194  (n=29,705)
+       17_ReprPCWk: 0.3239  (n=283,239)
+          18_Quies: 0.1771  (n=467,802)
+
+--- Step 1400 (1,254,400 bins processed) ---
+  Overall Accuracy:  0.2501
+  Balanced Accuracy: 0.3712
+  Per-class accuracy:
+            1_TssA: 0.6474  (n=4,458)
+         2_TssFlnk: 0.3612  (n=10,118)
+        3_TssFlnkU: 0.5497  (n=171)
+        4_TssFlnkD: 0.2289  (n=2,486)
+              5_Tx: 0.2383  (n=94,108)
+            6_TxWk: 0.2923  (n=167,617)
+           7_EnhG1: 0.0782  (n=6,678)
+           8_EnhG2: 0.4013  (n=152)
+           9_EnhA1: 0.4673  (n=1,209)
+          10_EnhA2: 0.2230  (n=1,018)
+          11_EnhWk: 0.3874  (n=43,354)
+       12_ZNF/Rpts: 0.2147  (n=40,937)
+            13_Het: 0.1785  (n=77,738)
+         14_TssBiv: 0.8539  (n=397)
+         15_EnhBiv: 0.5420  (n=262)
+         16_ReprPC: 0.5200  (n=30,133)
+       17_ReprPCWk: 0.3223  (n=290,136)
+          18_Quies: 0.1749  (n=483,428)
+
+--- Step 1450 (1,299,200 bins processed) ---
+  Overall Accuracy:  0.2493
+  Balanced Accuracy: 0.3730
+  Per-class accuracy:
+            1_TssA: 0.6455  (n=4,626)
+         2_TssFlnk: 0.3585  (n=10,455)
+        3_TssFlnkU: 0.5500  (n=180)
+        4_TssFlnkD: 0.2286  (n=2,594)
+              5_Tx: 0.2417  (n=97,390)
+            6_TxWk: 0.2916  (n=174,442)
+           7_EnhG1: 0.0808  (n=7,052)
+           8_EnhG2: 0.4241  (n=158)
+           9_EnhA1: 0.4729  (n=1,275)
+          10_EnhA2: 0.2239  (n=1,103)
+          11_EnhWk: 0.3893  (n=45,511)
+       12_ZNF/Rpts: 0.2159  (n=41,143)
+            13_Het: 0.1801  (n=78,358)
+         14_TssBiv: 0.8595  (n=420)
+         15_EnhBiv: 0.5376  (n=266)
+         16_ReprPC: 0.5199  (n=30,611)
+       17_ReprPCWk: 0.3205  (n=300,714)
+          18_Quies: 0.1730  (n=502,902)
+
+--- Step 1500 (1,344,000 bins processed) ---
+  Overall Accuracy:  0.2491
+  Balanced Accuracy: 0.3747
+  Per-class accuracy:
+            1_TssA: 0.6431  (n=4,727)
+         2_TssFlnk: 0.3572  (n=10,690)
+        3_TssFlnkU: 0.5648  (n=193)
+        4_TssFlnkD: 0.2275  (n=2,668)
+              5_Tx: 0.2412  (n=100,958)
+            6_TxWk: 0.2928  (n=183,235)
+           7_EnhG1: 0.0819  (n=7,361)
+           8_EnhG2: 0.4277  (n=159)
+           9_EnhA1: 0.4824  (n=1,478)
+          10_EnhA2: 0.2225  (n=1,200)
+          11_EnhWk: 0.3968  (n=48,882)
+       12_ZNF/Rpts: 0.2163  (n=41,274)
+            13_Het: 0.1818  (n=79,054)
+         14_TssBiv: 0.8605  (n=423)
+         15_EnhBiv: 0.5373  (n=268)
+         16_ReprPC: 0.5193  (n=30,842)
+       17_ReprPCWk: 0.3206  (n=308,251)
+          18_Quies: 0.1712  (n=522,337)
+
+--- Step 1550 (1,388,800 bins processed) ---
+  Overall Accuracy:  0.2496
+  Balanced Accuracy: 0.3746
+  Per-class accuracy:
+            1_TssA: 0.6427  (n=4,858)
+         2_TssFlnk: 0.3586  (n=10,905)
+        3_TssFlnkU: 0.5678  (n=199)
+        4_TssFlnkD: 0.2266  (n=2,723)
+              5_Tx: 0.2414  (n=102,145)
+            6_TxWk: 0.2929  (n=185,097)
+           7_EnhG1: 0.0828  (n=7,427)
+           8_EnhG2: 0.4529  (n=170)
+           9_EnhA1: 0.4805  (n=1,484)
+          10_EnhA2: 0.2231  (n=1,219)
+          11_EnhWk: 0.3960  (n=49,390)
+       12_ZNF/Rpts: 0.2165  (n=44,029)
+            13_Het: 0.1823  (n=84,267)
+         14_TssBiv: 0.8522  (n=460)
+         15_EnhBiv: 0.5175  (n=286)
+         16_ReprPC: 0.5149  (n=31,931)
+       17_ReprPCWk: 0.3209  (n=318,603)
+          18_Quies: 0.1742  (n=543,607)
+
+--- Step 1600 (1,433,600 bins processed) ---
+  Overall Accuracy:  0.2522
+  Balanced Accuracy: 0.3736
+  Per-class accuracy:
+            1_TssA: 0.6448  (n=4,904)
+         2_TssFlnk: 0.3575  (n=10,993)
+        3_TssFlnkU: 0.5678  (n=199)
+        4_TssFlnkD: 0.2260  (n=2,730)
+              5_Tx: 0.2417  (n=102,556)
+            6_TxWk: 0.2954  (n=188,303)
+           7_EnhG1: 0.0828  (n=7,454)
+           8_EnhG2: 0.4529  (n=170)
+           9_EnhA1: 0.4805  (n=1,484)
+          10_EnhA2: 0.2243  (n=1,226)
+          11_EnhWk: 0.3975  (n=49,978)
+       12_ZNF/Rpts: 0.2177  (n=44,696)
+            13_Het: 0.1816  (n=87,922)
+         14_TssBiv: 0.8253  (n=475)
+         15_EnhBiv: 0.5157  (n=351)
+         16_ReprPC: 0.5114  (n=33,440)
+       17_ReprPCWk: 0.3228  (n=334,275)
+          18_Quies: 0.1786  (n=562,444)
+
+--- Step 1650 (1,478,400 bins processed) ---
+  Overall Accuracy:  0.2536
+  Balanced Accuracy: 0.3717
+  Per-class accuracy:
+            1_TssA: 0.6455  (n=4,939)
+         2_TssFlnk: 0.3563  (n=11,181)
+        3_TssFlnkU: 0.5678  (n=199)
+        4_TssFlnkD: 0.2257  (n=2,734)
+              5_Tx: 0.2421  (n=102,869)
+            6_TxWk: 0.2956  (n=189,076)
+           7_EnhG1: 0.0827  (n=7,465)
+           8_EnhG2: 0.4529  (n=170)
+           9_EnhA1: 0.4805  (n=1,484)
+          10_EnhA2: 0.2242  (n=1,231)
+          11_EnhWk: 0.3982  (n=50,488)
+       12_ZNF/Rpts: 0.2213  (n=45,922)
+            13_Het: 0.1827  (n=91,600)
+         14_TssBiv: 0.7905  (n=506)
+         15_EnhBiv: 0.5135  (n=370)
+         16_ReprPC: 0.5081  (n=35,360)
+       17_ReprPCWk: 0.3229  (n=353,492)
+          18_Quies: 0.1809  (n=579,314)
+
+--- Step 1700 (1,523,200 bins processed) ---
+  Overall Accuracy:  0.2560
+  Balanced Accuracy: 0.3693
+  Per-class accuracy:
+            1_TssA: 0.6477  (n=4,985)
+         2_TssFlnk: 0.3551  (n=11,266)
+        3_TssFlnkU: 0.5622  (n=201)
+        4_TssFlnkD: 0.2257  (n=2,734)
+              5_Tx: 0.2418  (n=103,422)
+            6_TxWk: 0.2974  (n=191,063)
+           7_EnhG1: 0.0831  (n=7,497)
+           8_EnhG2: 0.4529  (n=170)
+           9_EnhA1: 0.4795  (n=1,487)
+          10_EnhA2: 0.2336  (n=1,267)
+          11_EnhWk: 0.4004  (n=51,085)
+       12_ZNF/Rpts: 0.2226  (n=46,515)
+            13_Het: 0.1815  (n=95,511)
+         14_TssBiv: 0.7750  (n=520)
+         15_EnhBiv: 0.4765  (n=426)
+         16_ReprPC: 0.5039  (n=36,900)
+       17_ReprPCWk: 0.3257  (n=376,627)
+          18_Quies: 0.1833  (n=591,524)
+
+--- Step 1750 (1,568,000 bins processed) ---
+  Overall Accuracy:  0.2579
+  Balanced Accuracy: 0.3677
+  Per-class accuracy:
+            1_TssA: 0.6467  (n=5,019)
+         2_TssFlnk: 0.3556  (n=11,427)
+        3_TssFlnkU: 0.5622  (n=201)
+        4_TssFlnkD: 0.2255  (n=2,736)
+              5_Tx: 0.2427  (n=104,021)
+            6_TxWk: 0.2966  (n=192,166)
+           7_EnhG1: 0.0829  (n=7,512)
+           8_EnhG2: 0.4529  (n=170)
+           9_EnhA1: 0.4795  (n=1,487)
+          10_EnhA2: 0.2331  (n=1,270)
+          11_EnhWk: 0.4014  (n=51,344)
+       12_ZNF/Rpts: 0.2211  (n=47,886)
+            13_Het: 0.1801  (n=99,544)
+         14_TssBiv: 0.7618  (n=550)
+         15_EnhBiv: 0.4608  (n=510)
+         16_ReprPC: 0.5017  (n=39,059)
+       17_ReprPCWk: 0.3277  (n=398,499)
+          18_Quies: 0.1859  (n=604,599)
+
+--- Step 1800 (1,612,800 bins processed) ---
+  Overall Accuracy:  0.2597
+  Balanced Accuracy: 0.3663
+  Per-class accuracy:
+            1_TssA: 0.6469  (n=5,030)
+         2_TssFlnk: 0.3543  (n=11,506)
+        3_TssFlnkU: 0.5622  (n=201)
+        4_TssFlnkD: 0.2251  (n=2,741)
+              5_Tx: 0.2425  (n=104,226)
+            6_TxWk: 0.2972  (n=193,001)
+           7_EnhG1: 0.0829  (n=7,512)
+           8_EnhG2: 0.4529  (n=170)
+           9_EnhA1: 0.4789  (n=1,495)
+          10_EnhA2: 0.2305  (n=1,284)
+          11_EnhWk: 0.4041  (n=51,783)
+       12_ZNF/Rpts: 0.2199  (n=48,930)
+            13_Het: 0.1780  (n=103,692)
+         14_TssBiv: 0.7509  (n=566)
+         15_EnhBiv: 0.4534  (n=536)
+         16_ReprPC: 0.4954  (n=41,088)
+       17_ReprPCWk: 0.3308  (n=418,686)
+          18_Quies: 0.1881  (n=620,353)
+
+--- Step 1850 (1,657,600 bins processed) ---
+  Overall Accuracy:  0.2611
+  Balanced Accuracy: 0.3649
+  Per-class accuracy:
+            1_TssA: 0.6483  (n=5,061)
+         2_TssFlnk: 0.3527  (n=11,684)
+        3_TssFlnkU: 0.5622  (n=201)
+        4_TssFlnkD: 0.2251  (n=2,741)
+              5_Tx: 0.2437  (n=104,951)
+            6_TxWk: 0.2979  (n=194,977)
+           7_EnhG1: 0.0829  (n=7,515)
+           8_EnhG2: 0.4529  (n=170)
+           9_EnhA1: 0.4789  (n=1,495)
+          10_EnhA2: 0.2298  (n=1,288)
+          11_EnhWk: 0.4056  (n=52,223)
+       12_ZNF/Rpts: 0.2176  (n=50,513)
+            13_Het: 0.1757  (n=108,246)
+         14_TssBiv: 0.7282  (n=607)
+         15_EnhBiv: 0.4542  (n=579)
+         16_ReprPC: 0.4910  (n=42,896)
+       17_ReprPCWk: 0.3327  (n=439,543)
+          18_Quies: 0.1896  (n=632,910)
+
+--- Step 1900 (1,702,400 bins processed) ---
+  Overall Accuracy:  0.2628
+  Balanced Accuracy: 0.3644
+  Per-class accuracy:
+            1_TssA: 0.6480  (n=5,102)
+         2_TssFlnk: 0.3522  (n=11,769)
+        3_TssFlnkU: 0.5622  (n=201)
+        4_TssFlnkD: 0.2246  (n=2,752)
+              5_Tx: 0.2438  (n=105,221)
+            6_TxWk: 0.2984  (n=196,313)
+           7_EnhG1: 0.0828  (n=7,583)
+           8_EnhG2: 0.4529  (n=170)
+           9_EnhA1: 0.4752  (n=1,511)
+          10_EnhA2: 0.2286  (n=1,295)
+          11_EnhWk: 0.4075  (n=52,932)
+       12_ZNF/Rpts: 0.2186  (n=51,116)
+            13_Het: 0.1746  (n=111,166)
+         14_TssBiv: 0.7204  (n=626)
+         15_EnhBiv: 0.4550  (n=622)
+         16_ReprPC: 0.4877  (n=44,704)
+       17_ReprPCWk: 0.3352  (n=462,527)
+          18_Quies: 0.1911  (n=646,790)
+
+============================================================
+FINAL EVALUATION RESULTS
+============================================================
+Total bins evaluated: 1,735,552
+Overall Accuracy:     0.2638
+Balanced Accuracy:    0.3629
+
+Per-class breakdown (sorted by accuracy):
+       14_TssBiv: 0.6974  (n=651)
+          1_TssA: 0.6492  (n=5,128)
+      3_TssFlnkU: 0.5622  (n=201)
+       16_ReprPC: 0.4865  (n=45,520)
+         9_EnhA1: 0.4750  (n=1,518)
+       15_EnhBiv: 0.4527  (n=645)
+         8_EnhG2: 0.4503  (n=171)
+        11_EnhWk: 0.4083  (n=53,298)
+       2_TssFlnk: 0.3521  (n=11,821)
+     17_ReprPCWk: 0.3358  (n=473,597)
+          6_TxWk: 0.2993  (n=197,663)
+            5_Tx: 0.2446  (n=105,831)
+        10_EnhA2: 0.2275  (n=1,310)
+      4_TssFlnkD: 0.2242  (n=2,756)
+     12_ZNF/Rpts: 0.2172  (n=52,547)
+        18_Quies: 0.1935  (n=660,159)
+          13_Het: 0.1732  (n=115,116)
+         7_EnhG1: 0.0828  (n=7,620)
+
+Metrics JSON saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/metrics.json
+Per-class metrics CSV saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/per_class_metrics.csv
+Confusion matrix CSV saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/confusion_matrix.csv
+  Confusion matrix saved to /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/confusion_matrix.png
+
+Genentech Enformer evaluation finished successfully.
+
+### Stage 5/5: 4-Way Transformer Theory Comparison (IHECRE00000001) ###
+python /u/home/a/aparikh/enformer/genentech_11tx_ablation/compare_transformer_theory.py --tag IHECRE00000001 --genentech_11t_results /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/metrics.json --output_dir /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001
+================================================================================================================================
+TRANSFORMER THEORY 4-WAY ABLATION REPORT: IHECRE00000001
+================================================================================================================================
+Models Compared:
+  1. Custom Enformer    — 11 Transformer Layers (251.3M total / 229.9M active) | /u/home/a/aparikh/enformer/playground/genentech/auroc_ap_IHECRE00000001/custom_metrics.json
+  2. Custom Enformer    —  0 Transformer Layers ( 77.0M total /  55.7M active) | /u/home/a/aparikh/enformer/playground/ablation_no_transformer/IHECRE00000001/results/metrics.json
+  3. Genentech gReLU    —  1 Transformer Layer  ( 71.5M total /  71.4M bb    ) | /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001/metrics.json
+  4. Genentech gReLU    — 11 Transformer Layers (229.9M total / 229.8M bb    ) | /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/metrics.json
+  Note: Custom 11T legacy eval log (evaluate_20260907_081627.log) reports Overall Acc=0.4498, Balanced Acc=0.4832; custom_metrics.json provides full Macro-F1=0.2858.
+
+1. OVERALL PERFORMANCE ACROSS ALL 4 MODELS
+--------------------------------------------------------------------------------------------------------------------------------
+Metric               | Custom(11T) | Custom(0T) |   Gen(1T) |  Gen(11T) |  d(G11-G1) | d(G11-C11) |  GapRecov
+--------------------------------------------------------------------------------------------------------------------------------
+Overall Accuracy     |      0.4499 |     0.2966 |    0.2455 |    0.2638 |    +0.0183 |    -0.1862 |     +9.0%
+Balanced Accuracy    |      0.4830 |     0.2200 |    0.2634 |    0.3629 |    +0.0995 |    -0.1201 |    +45.3%
+Macro Recall         |      0.4830 |     0.2200 |    0.2634 |    0.3629 |    +0.0995 |    -0.1201 |    +45.3%
+Macro-F1             |      0.2858 |     0.1188 |    0.1291 |    0.1784 |    +0.0492 |    -0.1074 |    +31.4%
+Weighted-F1          |      0.4691 |     0.2804 |    0.2729 |    0.2821 |    +0.0092 |    -0.1870 |     +4.7%
+
+2. PER-CLASS ACCURACY (RECALL) & F1 ACROSS 1_TssA THROUGH 18_Quies (* = Spotlight State)
+--------------------------------------------------------------------------------------------------------------------------------
+State          | Regime       |  Support |    C11T     C0T     G1T    G11T d(G11-G1)   Recov |  C11 F1   G1 F1  G11 F1
+--------------------------------------------------------------------------------------------------------------------------------
+*1_TssA        | Localized    |    5,128 |  0.7009  0.4626  0.6221  0.6492   +0.0271  +34.4% |  0.6255  0.3938  0.5204
+ 2_TssFlnk     | Localized    |   11,821 |  0.3727  0.2206  0.2058  0.3521   +0.1463  +87.6% |  0.4373  0.1764  0.3432
+ 3_TssFlnkU    | Localized    |      201 |  0.4030  0.2637  0.4279  0.5622   +0.1343 -540.0% |  0.0402  0.0075  0.0177
+ 4_TssFlnkD    | Localized    |    2,756 |  0.4575  0.0671  0.2250  0.2242   -0.0007   -0.3% |  0.1773  0.0410  0.0690
+*5_Tx          | Broad/Distal |  105,831 |  0.7779  0.0236  0.1095  0.2446   +0.1352  +20.2% |  0.6305  0.1280  0.2734
+ 6_TxWk        | Broad/Distal |  197,663 |  0.4318  0.0359  0.1416  0.2993   +0.1577  +54.3% |  0.4345  0.1584  0.2408
+ 7_EnhG1       | Broad/Distal |    7,620 |  0.5248  0.0056  0.0963  0.0828   -0.0135   -3.2% |  0.2223  0.0337  0.0687
+ 8_EnhG2       | Broad/Distal |      171 |  0.6316  0.0643  0.0819  0.4503   +0.3684  +67.0% |  0.0599  0.0031  0.0097
+*9_EnhA1       | Localized    |    1,518 |  0.6390  0.0290  0.1344  0.4750   +0.3406  +67.5% |  0.1311  0.0294  0.0764
+ 10_EnhA2      | Localized    |    1,310 |  0.2435  0.1130  0.1069  0.2275   +0.1206  +88.3% |  0.1186  0.0174  0.0624
+ 11_EnhWk      | Broad/Distal |   53,298 |  0.4859  0.2148  0.3346  0.4083   +0.0736  +48.7% |  0.3620  0.2106  0.2510
+*12_ZNF/Rpts   | Broad/Distal |   52,547 |  0.2336  0.1206  0.1531  0.2172   +0.0641  +79.7% |  0.2803  0.1473  0.1991
+*13_Het        | Broad/Distal |  115,116 |  0.3316  0.0610  0.1495  0.1732   +0.0238  +13.0% |  0.2661  0.1295  0.1886
+ 14_TssBiv     | Localized    |      651 |  0.6743  0.7204  0.7204  0.6974   -0.0230  +50.0% |  0.1154  0.0435  0.0857
+ 15_EnhBiv     | Localized    |      645 |  0.4450  0.4016  0.3256  0.4527   +0.1271 +106.5% |  0.0095  0.0068  0.0091
+*16_ReprPC     | Broad/Distal |   45,520 |  0.4995  0.4206  0.3582  0.4865   +0.1283  +90.9% |  0.2541  0.1417  0.1668
+*17_ReprPCWk   | Broad/Distal |  473,597 |  0.3062  0.1614  0.2329  0.3358   +0.1029 +140.4% |  0.3886  0.2641  0.3362
+ 18_Quies      | Broad/Distal |  660,159 |  0.5357  0.5736  0.3160  0.1935   -0.1225  -55.8% |  0.5912  0.3921  0.2925
+
+3. BROAD/DISTAL DOMAIN RECOVERY SPOTLIGHT (13_Het, 16_ReprPC, 17_ReprPCWk, 12_ZNF/Rpts, 5_Tx, 9_EnhA1)
+--------------------------------------------------------------------------------------------------------------------------------
+Functional Regime Group                                              |    C11T     C0T     G1T    G11T d(G11-G1)    Recov
+--------------------------------------------------------------------------------------------------------------------------------
+Localized Motif / Core Regulatory (8 states)                         |  0.4920  0.2847  0.3460  0.4550   +0.1090   +74.7%
+Spotlight Localized (1_TssA, 9_EnhA1)                                |  0.6699  0.2458  0.3782  0.5621   +0.1838   +63.0%
+Broad / Distal Chromatin Domains (10 states)                         |  0.4759  0.1681  0.1974  0.2892   +0.0918   +33.0%
+Spotlight Broad/Distal (5_Tx, 12_ZNF/Rpts, 13_Het, 16_ReprPC, 17_ReprPCWk) |  0.4298  0.1574  0.2006  0.2915   +0.0909   +39.7%
+================================================================================================================================
+
+Saved 4-way comparison outputs to /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001:
+  - /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_summary.csv
+  - /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_per_class.csv
+  - /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_domains.csv
+  - /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_report.txt
+  - /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_report.md
+  - /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_confusion_matrices.png
+
+### Stage 4/5: Full-Genome Inference (IHECRE00000001) ###
+python /u/home/a/aparikh/enformer/genentech_11tx_ablation/genentech_inference.py --model_path /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_final.pt --genome_dir /u/home/a/aparikh/enformer/sample/human_genome --output_file /u/scratch/a/aparikh/enformer/playground/predictions_genentech_IHECRE00000001_11tx_all_chromosomes.bed.gz --mixed_precision bf16 --device cuda
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+genentech_11tx_ablation/genentech_inference.py configuration
+==============================================================================
+  model_path            : /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_final.pt
+  genome_dir            : /u/home/a/aparikh/enformer/sample/human_genome
+  output_file           : /u/scratch/a/aparikh/enformer/playground/predictions_genentech_IHECRE00000001_11tx_all_chromosomes.bed.gz
+  chromosomes           : ['chr1', 'chr2', 'chr3', 'chr4', 'chr5', 'chr6', 'chr7', 'chr8', 'chr9', 'chr10', 'chr11', 'chr12', 'chr13', 'chr14', 'chr15', 'chr16', 'chr17', 'chr18', 'chr19', 'chr20', 'chr21', 'chr22', 'chrX', 'chrY']
+  device                : cuda
+  mixed_precision       : bf16
+  num_transformer_layers: auto
+==============================================================================
+Loading Genentech Enformer model from /u/scratch/a/aparikh/enformer/playground/checkpoints_genentech_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_final.pt ...
+  Reconstructed Genentech Enformer: num_transformer_layers=11, init_strategy=scratch (from checkpoint metadata).
+  Genentech Enformer Parameter Summary (num_transformer_layers=11):
+    Total active parameters         : 229,900,818 (229.90M)
+    Backbone parameters             : 229,845,504 (229.85M)
+      - Conv tower (7 blocks)       : 50,877,952
+      - Transformer layer 0 (pretr.): 15,840,256
+      - Transformer layers 1..10    : 158,402,560
+      - Pointwise conv              : 4,724,736
+    18-class ConvHead               : 55,314
+  Model loaded successfully.
+
+============================================================
+Processing chr1 ...
+  Sequence length: 248,956,422 bp
+  ... 50 windows processed (5.7 Mbp, 2.3%)
+  ... 100 windows processed (11.5 Mbp, 4.6%)
+  ... 150 windows processed (17.2 Mbp, 6.9%)
+  ... 200 windows processed (22.9 Mbp, 9.2%)
+  ... 250 windows processed (28.7 Mbp, 11.5%)
+  ... 300 windows processed (34.4 Mbp, 13.8%)
+  ... 350 windows processed (40.1 Mbp, 16.1%)
+  ... 400 windows processed (45.9 Mbp, 18.4%)
+  ... 450 windows processed (51.6 Mbp, 20.7%)
+  ... 500 windows processed (57.3 Mbp, 23.0%)
+  ... 550 windows processed (63.1 Mbp, 25.3%)
+  ... 600 windows processed (68.8 Mbp, 27.6%)
+  ... 650 windows processed (74.5 Mbp, 29.9%)
+  ... 700 windows processed (80.3 Mbp, 32.2%)
+  ... 750 windows processed (86.0 Mbp, 34.6%)
+  ... 800 windows processed (91.8 Mbp, 36.9%)
+  ... 850 windows processed (97.5 Mbp, 39.2%)
+  ... 900 windows processed (103.2 Mbp, 41.5%)
+  ... 950 windows processed (109.0 Mbp, 43.8%)
+  ... 1000 windows processed (114.7 Mbp, 46.1%)
+  ... 1050 windows processed (120.4 Mbp, 48.4%)
+  ... 1100 windows processed (126.2 Mbp, 50.7%)
+  ... 1150 windows processed (131.9 Mbp, 53.0%)
+  ... 1200 windows processed (137.6 Mbp, 55.3%)
+  ... 1250 windows processed (143.4 Mbp, 57.6%)
+  ... 1300 windows processed (149.1 Mbp, 59.9%)
+  ... 1350 windows processed (154.8 Mbp, 62.2%)
+  ... 1400 windows processed (160.6 Mbp, 64.5%)
+  ... 1450 windows processed (166.3 Mbp, 66.8%)
+  ... 1500 windows processed (172.0 Mbp, 69.1%)
+  ... 1550 windows processed (177.8 Mbp, 71.4%)
+  ... 1600 windows processed (183.5 Mbp, 73.7%)
+  ... 1650 windows processed (189.2 Mbp, 76.0%)
+  ... 1700 windows processed (195.0 Mbp, 78.3%)
+  ... 1750 windows processed (200.7 Mbp, 80.6%)
+  ... 1800 windows processed (206.4 Mbp, 82.9%)
+  ... 1850 windows processed (212.2 Mbp, 85.2%)
+  ... 1900 windows processed (217.9 Mbp, 87.5%)
+  ... 1950 windows processed (223.6 Mbp, 89.8%)
+  ... 2000 windows processed (229.4 Mbp, 92.1%)
+  ... 2050 windows processed (235.1 Mbp, 94.4%)
+  ... 2100 windows processed (240.8 Mbp, 96.7%)
+  ... 2150 windows processed (246.6 Mbp, 99.0%)
+  chr1: 2170 windows -> 1,944,320 raw bins
+  After merging: 643,874 intervals
+
+============================================================
+Processing chr2 ...
+  Sequence length: 242,193,529 bp
+  ... 50 windows processed (5.7 Mbp, 2.4%)
+  ... 100 windows processed (11.5 Mbp, 4.7%)
+  ... 150 windows processed (17.2 Mbp, 7.1%)
+  ... 200 windows processed (22.9 Mbp, 9.5%)
+  ... 250 windows processed (28.7 Mbp, 11.8%)
+  ... 300 windows processed (34.4 Mbp, 14.2%)
+  ... 350 windows processed (40.1 Mbp, 16.6%)
+  ... 400 windows processed (45.9 Mbp, 18.9%)
+  ... 450 windows processed (51.6 Mbp, 21.3%)
+  ... 500 windows processed (57.3 Mbp, 23.7%)
+  ... 550 windows processed (63.1 Mbp, 26.0%)
+  ... 600 windows processed (68.8 Mbp, 28.4%)
+  ... 650 windows processed (74.5 Mbp, 30.8%)
+  ... 700 windows processed (80.3 Mbp, 33.1%)
+  ... 750 windows processed (86.0 Mbp, 35.5%)
+  ... 800 windows processed (91.8 Mbp, 37.9%)
+  ... 850 windows processed (97.5 Mbp, 40.3%)
+  ... 900 windows processed (103.2 Mbp, 42.6%)
+  ... 950 windows processed (109.0 Mbp, 45.0%)
+  ... 1000 windows processed (114.7 Mbp, 47.4%)
+  ... 1050 windows processed (120.4 Mbp, 49.7%)
+  ... 1100 windows processed (126.2 Mbp, 52.1%)
+  ... 1150 windows processed (131.9 Mbp, 54.5%)
+  ... 1200 windows processed (137.6 Mbp, 56.8%)
+  ... 1250 windows processed (143.4 Mbp, 59.2%)
+  ... 1300 windows processed (149.1 Mbp, 61.6%)
+  ... 1350 windows processed (154.8 Mbp, 63.9%)
+  ... 1400 windows processed (160.6 Mbp, 66.3%)
+  ... 1450 windows processed (166.3 Mbp, 68.7%)
+  ... 1500 windows processed (172.0 Mbp, 71.0%)
+  ... 1550 windows processed (177.8 Mbp, 73.4%)
+  ... 1600 windows processed (183.5 Mbp, 75.8%)
+  ... 1650 windows processed (189.2 Mbp, 78.1%)
+  ... 1700 windows processed (195.0 Mbp, 80.5%)
+  ... 1750 windows processed (200.7 Mbp, 82.9%)
+  ... 1800 windows processed (206.4 Mbp, 85.2%)
+  ... 1850 windows processed (212.2 Mbp, 87.6%)
+  ... 1900 windows processed (217.9 Mbp, 90.0%)
+  ... 1950 windows processed (223.6 Mbp, 92.3%)
+  ... 2000 windows processed (229.4 Mbp, 94.7%)
+  ... 2050 windows processed (235.1 Mbp, 97.1%)
+  ... 2100 windows processed (240.8 Mbp, 99.4%)
+  chr2: 2111 windows -> 1,891,456 raw bins
+  After merging: 652,640 intervals
+
+============================================================
+Processing chr3 ...
+  Sequence length: 198,295,559 bp
+  ... 50 windows processed (5.7 Mbp, 2.9%)
+  ... 100 windows processed (11.5 Mbp, 5.8%)
+  ... 150 windows processed (17.2 Mbp, 8.7%)
+  ... 200 windows processed (22.9 Mbp, 11.6%)
+  ... 250 windows processed (28.7 Mbp, 14.5%)
+  ... 300 windows processed (34.4 Mbp, 17.4%)
+  ... 350 windows processed (40.1 Mbp, 20.2%)
+  ... 400 windows processed (45.9 Mbp, 23.1%)
+  ... 450 windows processed (51.6 Mbp, 26.0%)
+  ... 500 windows processed (57.3 Mbp, 28.9%)
+  ... 550 windows processed (63.1 Mbp, 31.8%)
+  ... 600 windows processed (68.8 Mbp, 34.7%)
+  ... 650 windows processed (74.5 Mbp, 37.6%)
+  ... 700 windows processed (80.3 Mbp, 40.5%)
+  ... 750 windows processed (86.0 Mbp, 43.4%)
+  ... 800 windows processed (91.8 Mbp, 46.3%)
+  ... 850 windows processed (97.5 Mbp, 49.2%)
+  ... 900 windows processed (103.2 Mbp, 52.1%)
+  ... 950 windows processed (109.0 Mbp, 54.9%)
+  ... 1000 windows processed (114.7 Mbp, 57.8%)
+  ... 1050 windows processed (120.4 Mbp, 60.7%)
+  ... 1100 windows processed (126.2 Mbp, 63.6%)
+  ... 1150 windows processed (131.9 Mbp, 66.5%)
+  ... 1200 windows processed (137.6 Mbp, 69.4%)
+  ... 1250 windows processed (143.4 Mbp, 72.3%)
+  ... 1300 windows processed (149.1 Mbp, 75.2%)
+  ... 1350 windows processed (154.8 Mbp, 78.1%)
+  ... 1400 windows processed (160.6 Mbp, 81.0%)
+  ... 1450 windows processed (166.3 Mbp, 83.9%)
+  ... 1500 windows processed (172.0 Mbp, 86.8%)
+  ... 1550 windows processed (177.8 Mbp, 89.6%)
+  ... 1600 windows processed (183.5 Mbp, 92.5%)
+  ... 1650 windows processed (189.2 Mbp, 95.4%)
+  ... 1700 windows processed (195.0 Mbp, 98.3%)
+  chr3: 1728 windows -> 1,548,288 raw bins
+  After merging: 541,047 intervals
+
+============================================================
+Processing chr4 ...
+  Sequence length: 190,214,555 bp
+  ... 50 windows processed (5.7 Mbp, 3.0%)
+  ... 100 windows processed (11.5 Mbp, 6.0%)
+  ... 150 windows processed (17.2 Mbp, 9.0%)
+  ... 200 windows processed (22.9 Mbp, 12.1%)
+  ... 250 windows processed (28.7 Mbp, 15.1%)
+  ... 300 windows processed (34.4 Mbp, 18.1%)
+  ... 350 windows processed (40.1 Mbp, 21.1%)
+  ... 400 windows processed (45.9 Mbp, 24.1%)
+  ... 450 windows processed (51.6 Mbp, 27.1%)
+  ... 500 windows processed (57.3 Mbp, 30.1%)
+  ... 550 windows processed (63.1 Mbp, 33.2%)
+  ... 600 windows processed (68.8 Mbp, 36.2%)
+  ... 650 windows processed (74.5 Mbp, 39.2%)
+  ... 700 windows processed (80.3 Mbp, 42.2%)
+  ... 750 windows processed (86.0 Mbp, 45.2%)
+  ... 800 windows processed (91.8 Mbp, 48.2%)
+  ... 850 windows processed (97.5 Mbp, 51.2%)
+  ... 900 windows processed (103.2 Mbp, 54.3%)
+  ... 950 windows processed (109.0 Mbp, 57.3%)
+  ... 1000 windows processed (114.7 Mbp, 60.3%)
+  ... 1050 windows processed (120.4 Mbp, 63.3%)
+  ... 1100 windows processed (126.2 Mbp, 66.3%)
+  ... 1150 windows processed (131.9 Mbp, 69.3%)
+  ... 1200 windows processed (137.6 Mbp, 72.4%)
+  ... 1250 windows processed (143.4 Mbp, 75.4%)
+  ... 1300 windows processed (149.1 Mbp, 78.4%)
+  ... 1350 windows processed (154.8 Mbp, 81.4%)
+  ... 1400 windows processed (160.6 Mbp, 84.4%)
+  ... 1450 windows processed (166.3 Mbp, 87.4%)
+  ... 1500 windows processed (172.0 Mbp, 90.4%)
+  ... 1550 windows processed (177.8 Mbp, 93.5%)
+  ... 1600 windows processed (183.5 Mbp, 96.5%)
+  ... 1650 windows processed (189.2 Mbp, 99.5%)
+  chr4: 1657 windows -> 1,484,672 raw bins
+  After merging: 514,350 intervals
+
+============================================================
+Processing chr5 ...
+  Sequence length: 181,538,259 bp
+  ... 50 windows processed (5.7 Mbp, 3.2%)
+  ... 100 windows processed (11.5 Mbp, 6.3%)
+  ... 150 windows processed (17.2 Mbp, 9.5%)
+  ... 200 windows processed (22.9 Mbp, 12.6%)
+  ... 250 windows processed (28.7 Mbp, 15.8%)
+  ... 300 windows processed (34.4 Mbp, 19.0%)
+  ... 350 windows processed (40.1 Mbp, 22.1%)
+  ... 400 windows processed (45.9 Mbp, 25.3%)
+  ... 450 windows processed (51.6 Mbp, 28.4%)
+  ... 500 windows processed (57.3 Mbp, 31.6%)
+  ... 550 windows processed (63.1 Mbp, 34.7%)
+  ... 600 windows processed (68.8 Mbp, 37.9%)
+  ... 650 windows processed (74.5 Mbp, 41.1%)
+  ... 700 windows processed (80.3 Mbp, 44.2%)
+  ... 750 windows processed (86.0 Mbp, 47.4%)
+  ... 800 windows processed (91.8 Mbp, 50.5%)
+  ... 850 windows processed (97.5 Mbp, 53.7%)
+  ... 900 windows processed (103.2 Mbp, 56.9%)
+  ... 950 windows processed (109.0 Mbp, 60.0%)
+  ... 1000 windows processed (114.7 Mbp, 63.2%)
+  ... 1050 windows processed (120.4 Mbp, 66.3%)
+  ... 1100 windows processed (126.2 Mbp, 69.5%)
+  ... 1150 windows processed (131.9 Mbp, 72.7%)
+  ... 1200 windows processed (137.6 Mbp, 75.8%)
+  ... 1250 windows processed (143.4 Mbp, 79.0%)
+  ... 1300 windows processed (149.1 Mbp, 82.1%)
+  ... 1350 windows processed (154.8 Mbp, 85.3%)
+  ... 1400 windows processed (160.6 Mbp, 88.4%)
+  ... 1450 windows processed (166.3 Mbp, 91.6%)
+  ... 1500 windows processed (172.0 Mbp, 94.8%)
+  ... 1550 windows processed (177.8 Mbp, 97.9%)
+  chr5: 1582 windows -> 1,417,472 raw bins
+  After merging: 494,402 intervals
+
+============================================================
+Processing chr6 ...
+  Sequence length: 170,805,979 bp
+  ... 50 windows processed (5.7 Mbp, 3.4%)
+  ... 100 windows processed (11.5 Mbp, 6.7%)
+  ... 150 windows processed (17.2 Mbp, 10.1%)
+  ... 200 windows processed (22.9 Mbp, 13.4%)
+  ... 250 windows processed (28.7 Mbp, 16.8%)
+  ... 300 windows processed (34.4 Mbp, 20.1%)
+  ... 350 windows processed (40.1 Mbp, 23.5%)
+  ... 400 windows processed (45.9 Mbp, 26.9%)
+  ... 450 windows processed (51.6 Mbp, 30.2%)
+  ... 500 windows processed (57.3 Mbp, 33.6%)
+  ... 550 windows processed (63.1 Mbp, 36.9%)
+  ... 600 windows processed (68.8 Mbp, 40.3%)
+  ... 650 windows processed (74.5 Mbp, 43.6%)
+  ... 700 windows processed (80.3 Mbp, 47.0%)
+  ... 750 windows processed (86.0 Mbp, 50.4%)
+  ... 800 windows processed (91.8 Mbp, 53.7%)
+  ... 850 windows processed (97.5 Mbp, 57.1%)
+  ... 900 windows processed (103.2 Mbp, 60.4%)
+  ... 950 windows processed (109.0 Mbp, 63.8%)
+  ... 1000 windows processed (114.7 Mbp, 67.1%)
+  ... 1050 windows processed (120.4 Mbp, 70.5%)
+  ... 1100 windows processed (126.2 Mbp, 73.9%)
+  ... 1150 windows processed (131.9 Mbp, 77.2%)
+  ... 1200 windows processed (137.6 Mbp, 80.6%)
+  ... 1250 windows processed (143.4 Mbp, 83.9%)
+  ... 1300 windows processed (149.1 Mbp, 87.3%)
+  ... 1350 windows processed (154.8 Mbp, 90.6%)
+  ... 1400 windows processed (160.6 Mbp, 94.0%)
+  ... 1450 windows processed (166.3 Mbp, 97.4%)
+  chr6: 1488 windows -> 1,333,248 raw bins
+  After merging: 471,085 intervals
+
+============================================================
+Processing chr7 ...
+  Sequence length: 159,345,973 bp
+  ... 50 windows processed (5.7 Mbp, 3.6%)
+  ... 100 windows processed (11.5 Mbp, 7.2%)
+  ... 150 windows processed (17.2 Mbp, 10.8%)
+  ... 200 windows processed (22.9 Mbp, 14.4%)
+  ... 250 windows processed (28.7 Mbp, 18.0%)
+  ... 300 windows processed (34.4 Mbp, 21.6%)
+  ... 350 windows processed (40.1 Mbp, 25.2%)
+  ... 400 windows processed (45.9 Mbp, 28.8%)
+  ... 450 windows processed (51.6 Mbp, 32.4%)
+  ... 500 windows processed (57.3 Mbp, 36.0%)
+  ... 550 windows processed (63.1 Mbp, 39.6%)
+  ... 600 windows processed (68.8 Mbp, 43.2%)
+  ... 650 windows processed (74.5 Mbp, 46.8%)
+  ... 700 windows processed (80.3 Mbp, 50.4%)
+  ... 750 windows processed (86.0 Mbp, 54.0%)
+  ... 800 windows processed (91.8 Mbp, 57.6%)
+  ... 850 windows processed (97.5 Mbp, 61.2%)
+  ... 900 windows processed (103.2 Mbp, 64.8%)
+  ... 950 windows processed (109.0 Mbp, 68.4%)
+  ... 1000 windows processed (114.7 Mbp, 72.0%)
+  ... 1050 windows processed (120.4 Mbp, 75.6%)
+  ... 1100 windows processed (126.2 Mbp, 79.2%)
+  ... 1150 windows processed (131.9 Mbp, 82.8%)
+  ... 1200 windows processed (137.6 Mbp, 86.4%)
+  ... 1250 windows processed (143.4 Mbp, 90.0%)
+  ... 1300 windows processed (149.1 Mbp, 93.6%)
+  ... 1350 windows processed (154.8 Mbp, 97.2%)
+  chr7: 1388 windows -> 1,243,648 raw bins
+  After merging: 437,132 intervals
+
+============================================================
+Processing chr8 ...
+  Sequence length: 145,138,636 bp
+  ... 50 windows processed (5.7 Mbp, 4.0%)
+  ... 100 windows processed (11.5 Mbp, 7.9%)
+  ... 150 windows processed (17.2 Mbp, 11.9%)
+  ... 200 windows processed (22.9 Mbp, 15.8%)
+  ... 250 windows processed (28.7 Mbp, 19.8%)
+  ... 300 windows processed (34.4 Mbp, 23.7%)
+  ... 350 windows processed (40.1 Mbp, 27.7%)
+  ... 400 windows processed (45.9 Mbp, 31.6%)
+  ... 450 windows processed (51.6 Mbp, 35.6%)
+  ... 500 windows processed (57.3 Mbp, 39.5%)
+  ... 550 windows processed (63.1 Mbp, 43.5%)
+  ... 600 windows processed (68.8 Mbp, 47.4%)
+  ... 650 windows processed (74.5 Mbp, 51.4%)
+  ... 700 windows processed (80.3 Mbp, 55.3%)
+  ... 750 windows processed (86.0 Mbp, 59.3%)
+  ... 800 windows processed (91.8 Mbp, 63.2%)
+  ... 850 windows processed (97.5 Mbp, 67.2%)
+  ... 900 windows processed (103.2 Mbp, 71.1%)
+  ... 950 windows processed (109.0 Mbp, 75.1%)
+  ... 1000 windows processed (114.7 Mbp, 79.0%)
+  ... 1050 windows processed (120.4 Mbp, 83.0%)
+  ... 1100 windows processed (126.2 Mbp, 86.9%)
+  ... 1150 windows processed (131.9 Mbp, 90.9%)
+  ... 1200 windows processed (137.6 Mbp, 94.8%)
+  ... 1250 windows processed (143.4 Mbp, 98.8%)
+  chr8: 1264 windows -> 1,132,544 raw bins
+  After merging: 399,241 intervals
+
+============================================================
+Processing chr9 ...
+  Sequence length: 138,394,717 bp
+  ... 50 windows processed (5.7 Mbp, 4.1%)
+  ... 100 windows processed (11.5 Mbp, 8.3%)
+  ... 150 windows processed (17.2 Mbp, 12.4%)
+  ... 200 windows processed (22.9 Mbp, 16.6%)
+  ... 250 windows processed (28.7 Mbp, 20.7%)
+  ... 300 windows processed (34.4 Mbp, 24.9%)
+  ... 350 windows processed (40.1 Mbp, 29.0%)
+  ... 400 windows processed (45.9 Mbp, 33.1%)
+  ... 450 windows processed (51.6 Mbp, 37.3%)
+  ... 500 windows processed (57.3 Mbp, 41.4%)
+  ... 550 windows processed (63.1 Mbp, 45.6%)
+  ... 600 windows processed (68.8 Mbp, 49.7%)
+  ... 650 windows processed (74.5 Mbp, 53.9%)
+  ... 700 windows processed (80.3 Mbp, 58.0%)
+  ... 750 windows processed (86.0 Mbp, 62.2%)
+  ... 800 windows processed (91.8 Mbp, 66.3%)
+  ... 850 windows processed (97.5 Mbp, 70.4%)
+  ... 900 windows processed (103.2 Mbp, 74.6%)
+  ... 950 windows processed (109.0 Mbp, 78.7%)
+  ... 1000 windows processed (114.7 Mbp, 82.9%)
+  ... 1050 windows processed (120.4 Mbp, 87.0%)
+  ... 1100 windows processed (126.2 Mbp, 91.2%)
+  ... 1150 windows processed (131.9 Mbp, 95.3%)
+  ... 1200 windows processed (137.6 Mbp, 99.4%)
+  chr9: 1205 windows -> 1,079,680 raw bins
+  After merging: 335,944 intervals
+
+============================================================
+Processing chr10 ...
+  Sequence length: 133,797,422 bp
+  ... 50 windows processed (5.7 Mbp, 4.3%)
+  ... 100 windows processed (11.5 Mbp, 8.6%)
+  ... 150 windows processed (17.2 Mbp, 12.9%)
+  ... 200 windows processed (22.9 Mbp, 17.1%)
+  ... 250 windows processed (28.7 Mbp, 21.4%)
+  ... 300 windows processed (34.4 Mbp, 25.7%)
+  ... 350 windows processed (40.1 Mbp, 30.0%)
+  ... 400 windows processed (45.9 Mbp, 34.3%)
+  ... 450 windows processed (51.6 Mbp, 38.6%)
+  ... 500 windows processed (57.3 Mbp, 42.9%)
+  ... 550 windows processed (63.1 Mbp, 47.1%)
+  ... 600 windows processed (68.8 Mbp, 51.4%)
+  ... 650 windows processed (74.5 Mbp, 55.7%)
+  ... 700 windows processed (80.3 Mbp, 60.0%)
+  ... 750 windows processed (86.0 Mbp, 64.3%)
+  ... 800 windows processed (91.8 Mbp, 68.6%)
+  ... 850 windows processed (97.5 Mbp, 72.9%)
+  ... 900 windows processed (103.2 Mbp, 77.1%)
+  ... 950 windows processed (109.0 Mbp, 81.4%)
+  ... 1000 windows processed (114.7 Mbp, 85.7%)
+  ... 1050 windows processed (120.4 Mbp, 90.0%)
+  ... 1100 windows processed (126.2 Mbp, 94.3%)
+  ... 1150 windows processed (131.9 Mbp, 98.6%)
+  chr10: 1165 windows -> 1,043,840 raw bins
+  After merging: 367,084 intervals
+
+============================================================
+Processing chr11 ...
+  Sequence length: 135,086,622 bp
+  ... 50 windows processed (5.7 Mbp, 4.2%)
+  ... 100 windows processed (11.5 Mbp, 8.5%)
+  ... 150 windows processed (17.2 Mbp, 12.7%)
+  ... 200 windows processed (22.9 Mbp, 17.0%)
+  ... 250 windows processed (28.7 Mbp, 21.2%)
+  ... 300 windows processed (34.4 Mbp, 25.5%)
+  ... 350 windows processed (40.1 Mbp, 29.7%)
+  ... 400 windows processed (45.9 Mbp, 34.0%)
+  ... 450 windows processed (51.6 Mbp, 38.2%)
+  ... 500 windows processed (57.3 Mbp, 42.4%)
+  ... 550 windows processed (63.1 Mbp, 46.7%)
+  ... 600 windows processed (68.8 Mbp, 50.9%)
+  ... 650 windows processed (74.5 Mbp, 55.2%)
+  ... 700 windows processed (80.3 Mbp, 59.4%)
+  ... 750 windows processed (86.0 Mbp, 63.7%)
+  ... 800 windows processed (91.8 Mbp, 67.9%)
+  ... 850 windows processed (97.5 Mbp, 72.2%)
+  ... 900 windows processed (103.2 Mbp, 76.4%)
+  ... 950 windows processed (109.0 Mbp, 80.7%)
+  ... 1000 windows processed (114.7 Mbp, 84.9%)
+  ... 1050 windows processed (120.4 Mbp, 89.1%)
+  ... 1100 windows processed (126.2 Mbp, 93.4%)
+  ... 1150 windows processed (131.9 Mbp, 97.6%)
+  chr11: 1177 windows -> 1,054,592 raw bins
+  After merging: 372,816 intervals
+
+============================================================
+Processing chr12 ...
+  Sequence length: 133,275,309 bp
+  ... 50 windows processed (5.7 Mbp, 4.3%)
+  ... 100 windows processed (11.5 Mbp, 8.6%)
+  ... 150 windows processed (17.2 Mbp, 12.9%)
+  ... 200 windows processed (22.9 Mbp, 17.2%)
+  ... 250 windows processed (28.7 Mbp, 21.5%)
+  ... 300 windows processed (34.4 Mbp, 25.8%)
+  ... 350 windows processed (40.1 Mbp, 30.1%)
+  ... 400 windows processed (45.9 Mbp, 34.4%)
+  ... 450 windows processed (51.6 Mbp, 38.7%)
+  ... 500 windows processed (57.3 Mbp, 43.0%)
+  ... 550 windows processed (63.1 Mbp, 47.3%)
+  ... 600 windows processed (68.8 Mbp, 51.6%)
+  ... 650 windows processed (74.5 Mbp, 55.9%)
+  ... 700 windows processed (80.3 Mbp, 60.2%)
+  ... 750 windows processed (86.0 Mbp, 64.5%)
+  ... 800 windows processed (91.8 Mbp, 68.8%)
+  ... 850 windows processed (97.5 Mbp, 73.1%)
+  ... 900 windows processed (103.2 Mbp, 77.4%)
+  ... 950 windows processed (109.0 Mbp, 81.8%)
+  ... 1000 windows processed (114.7 Mbp, 86.1%)
+  ... 1050 windows processed (120.4 Mbp, 90.4%)
+  ... 1100 windows processed (126.2 Mbp, 94.7%)
+  ... 1150 windows processed (131.9 Mbp, 99.0%)
+  chr12: 1161 windows -> 1,040,256 raw bins
+  After merging: 373,962 intervals
+
+============================================================
+Processing chr13 ...
+  Sequence length: 114,364,328 bp
+  ... 50 windows processed (5.7 Mbp, 5.0%)
+  ... 100 windows processed (11.5 Mbp, 10.0%)
+  ... 150 windows processed (17.2 Mbp, 15.0%)
+  ... 200 windows processed (22.9 Mbp, 20.1%)
+  ... 250 windows processed (28.7 Mbp, 25.1%)
+  ... 300 windows processed (34.4 Mbp, 30.1%)
+  ... 350 windows processed (40.1 Mbp, 35.1%)
+  ... 400 windows processed (45.9 Mbp, 40.1%)
+  ... 450 windows processed (51.6 Mbp, 45.1%)
+  ... 500 windows processed (57.3 Mbp, 50.1%)
+  ... 550 windows processed (63.1 Mbp, 55.2%)
+  ... 600 windows processed (68.8 Mbp, 60.2%)
+  ... 650 windows processed (74.5 Mbp, 65.2%)
+  ... 700 windows processed (80.3 Mbp, 70.2%)
+  ... 750 windows processed (86.0 Mbp, 75.2%)
+  ... 800 windows processed (91.8 Mbp, 80.2%)
+  ... 850 windows processed (97.5 Mbp, 85.2%)
+  ... 900 windows processed (103.2 Mbp, 90.3%)
+  ... 950 windows processed (109.0 Mbp, 95.3%)
+  chr13: 996 windows -> 892,416 raw bins
+  After merging: 265,686 intervals
+
+============================================================
+Processing chr14 ...
+  Sequence length: 107,043,718 bp
+  ... 50 windows processed (5.7 Mbp, 5.4%)
+  ... 100 windows processed (11.5 Mbp, 10.7%)
+  ... 150 windows processed (17.2 Mbp, 16.1%)
+  ... 200 windows processed (22.9 Mbp, 21.4%)
+  ... 250 windows processed (28.7 Mbp, 26.8%)
+  ... 300 windows processed (34.4 Mbp, 32.1%)
+  ... 350 windows processed (40.1 Mbp, 37.5%)
+  ... 400 windows processed (45.9 Mbp, 42.9%)
+  ... 450 windows processed (51.6 Mbp, 48.2%)
+  ... 500 windows processed (57.3 Mbp, 53.6%)
+  ... 550 windows processed (63.1 Mbp, 58.9%)
+  ... 600 windows processed (68.8 Mbp, 64.3%)
+  ... 650 windows processed (74.5 Mbp, 69.6%)
+  ... 700 windows processed (80.3 Mbp, 75.0%)
+  ... 750 windows processed (86.0 Mbp, 80.4%)
+  ... 800 windows processed (91.8 Mbp, 85.7%)
+  ... 850 windows processed (97.5 Mbp, 91.1%)
+  ... 900 windows processed (103.2 Mbp, 96.4%)
+  chr14: 932 windows -> 835,072 raw bins
+  After merging: 252,598 intervals
+
+============================================================
+Processing chr15 ...
+  Sequence length: 101,991,189 bp
+  ... 50 windows processed (5.7 Mbp, 5.6%)
+  ... 100 windows processed (11.5 Mbp, 11.2%)
+  ... 150 windows processed (17.2 Mbp, 16.9%)
+  ... 200 windows processed (22.9 Mbp, 22.5%)
+  ... 250 windows processed (28.7 Mbp, 28.1%)
+  ... 300 windows processed (34.4 Mbp, 33.7%)
+  ... 350 windows processed (40.1 Mbp, 39.4%)
+  ... 400 windows processed (45.9 Mbp, 45.0%)
+  ... 450 windows processed (51.6 Mbp, 50.6%)
+  ... 500 windows processed (57.3 Mbp, 56.2%)
+  ... 550 windows processed (63.1 Mbp, 61.8%)
+  ... 600 windows processed (68.8 Mbp, 67.5%)
+  ... 650 windows processed (74.5 Mbp, 73.1%)
+  ... 700 windows processed (80.3 Mbp, 78.7%)
+  ... 750 windows processed (86.0 Mbp, 84.3%)
+  ... 800 windows processed (91.8 Mbp, 90.0%)
+  ... 850 windows processed (97.5 Mbp, 95.6%)
+  chr15: 888 windows -> 795,648 raw bins
+  After merging: 236,917 intervals
+
+============================================================
+Processing chr16 ...
+  Sequence length: 90,338,345 bp
+  ... 50 windows processed (5.7 Mbp, 6.3%)
+  ... 100 windows processed (11.5 Mbp, 12.7%)
+  ... 150 windows processed (17.2 Mbp, 19.0%)
+  ... 200 windows processed (22.9 Mbp, 25.4%)
+  ... 250 windows processed (28.7 Mbp, 31.7%)
+  ... 300 windows processed (34.4 Mbp, 38.1%)
+  ... 350 windows processed (40.1 Mbp, 44.4%)
+  ... 400 windows processed (45.9 Mbp, 50.8%)
+  ... 450 windows processed (51.6 Mbp, 57.1%)
+  ... 500 windows processed (57.3 Mbp, 63.5%)
+  ... 550 windows processed (63.1 Mbp, 69.8%)
+  ... 600 windows processed (68.8 Mbp, 76.2%)
+  ... 650 windows processed (74.5 Mbp, 82.5%)
+  ... 700 windows processed (80.3 Mbp, 88.9%)
+  ... 750 windows processed (86.0 Mbp, 95.2%)
+  chr16: 786 windows -> 704,256 raw bins
+  After merging: 234,779 intervals
+
+============================================================
+Processing chr17 ...
+  Sequence length: 83,257,441 bp
+  ... 50 windows processed (5.7 Mbp, 6.9%)
+  ... 100 windows processed (11.5 Mbp, 13.8%)
+  ... 150 windows processed (17.2 Mbp, 20.7%)
+  ... 200 windows processed (22.9 Mbp, 27.6%)
+  ... 250 windows processed (28.7 Mbp, 34.4%)
+  ... 300 windows processed (34.4 Mbp, 41.3%)
+  ... 350 windows processed (40.1 Mbp, 48.2%)
+  ... 400 windows processed (45.9 Mbp, 55.1%)
+  ... 450 windows processed (51.6 Mbp, 62.0%)
+  ... 500 windows processed (57.3 Mbp, 68.9%)
+  ... 550 windows processed (63.1 Mbp, 75.8%)
+  ... 600 windows processed (68.8 Mbp, 82.7%)
+  ... 650 windows processed (74.5 Mbp, 89.5%)
+  ... 700 windows processed (80.3 Mbp, 96.4%)
+  chr17: 725 windows -> 649,600 raw bins
+  After merging: 242,677 intervals
+
+============================================================
+Processing chr18 ...
+  Sequence length: 80,373,285 bp
+  ... 50 windows processed (5.7 Mbp, 7.1%)
+  ... 100 windows processed (11.5 Mbp, 14.3%)
+  ... 150 windows processed (17.2 Mbp, 21.4%)
+  ... 200 windows processed (22.9 Mbp, 28.5%)
+  ... 250 windows processed (28.7 Mbp, 35.7%)
+  ... 300 windows processed (34.4 Mbp, 42.8%)
+  ... 350 windows processed (40.1 Mbp, 49.9%)
+  ... 400 windows processed (45.9 Mbp, 57.1%)
+  ... 450 windows processed (51.6 Mbp, 64.2%)
+  ... 500 windows processed (57.3 Mbp, 71.3%)
+  ... 550 windows processed (63.1 Mbp, 78.5%)
+  ... 600 windows processed (68.8 Mbp, 85.6%)
+  ... 650 windows processed (74.5 Mbp, 92.8%)
+  ... 700 windows processed (80.3 Mbp, 99.9%)
+  chr18: 700 windows -> 627,200 raw bins
+  After merging: 223,690 intervals
+
+============================================================
+Processing chr19 ...
+  Sequence length: 58,617,616 bp
+  ... 50 windows processed (5.7 Mbp, 9.8%)
+  ... 100 windows processed (11.5 Mbp, 19.6%)
+  ... 150 windows processed (17.2 Mbp, 29.3%)
+  ... 200 windows processed (22.9 Mbp, 39.1%)
+  ... 250 windows processed (28.7 Mbp, 48.9%)
+  ... 300 windows processed (34.4 Mbp, 58.7%)
+  ... 350 windows processed (40.1 Mbp, 68.5%)
+  ... 400 windows processed (45.9 Mbp, 78.3%)
+  ... 450 windows processed (51.6 Mbp, 88.0%)
+  ... 500 windows processed (57.3 Mbp, 97.8%)
+  chr19: 510 windows -> 456,960 raw bins
+  After merging: 179,937 intervals
+
+============================================================
+Processing chr20 ...
+  Sequence length: 64,444,167 bp
+  ... 50 windows processed (5.7 Mbp, 8.9%)
+  ... 100 windows processed (11.5 Mbp, 17.8%)
+  ... 150 windows processed (17.2 Mbp, 26.7%)
+  ... 200 windows processed (22.9 Mbp, 35.6%)
+  ... 250 windows processed (28.7 Mbp, 44.5%)
+  ... 300 windows processed (34.4 Mbp, 53.4%)
+  ... 350 windows processed (40.1 Mbp, 62.3%)
+  ... 400 windows processed (45.9 Mbp, 71.2%)
+  ... 450 windows processed (51.6 Mbp, 80.1%)
+  ... 500 windows processed (57.3 Mbp, 89.0%)
+  ... 550 windows processed (63.1 Mbp, 97.9%)
+  chr20: 561 windows -> 502,656 raw bins
+  After merging: 180,271 intervals
+
+============================================================
+Processing chr21 ...
+  Sequence length: 46,709,983 bp
+  ... 50 windows processed (5.7 Mbp, 12.3%)
+  ... 100 windows processed (11.5 Mbp, 24.6%)
+  ... 150 windows processed (17.2 Mbp, 36.8%)
+  ... 200 windows processed (22.9 Mbp, 49.1%)
+  ... 250 windows processed (28.7 Mbp, 61.4%)
+  ... 300 windows processed (34.4 Mbp, 73.7%)
+  ... 350 windows processed (40.1 Mbp, 85.9%)
+  ... 400 windows processed (45.9 Mbp, 98.2%)
+  chr21: 406 windows -> 363,776 raw bins
+  After merging: 110,727 intervals
+
+============================================================
+Processing chr22 ...
+  Sequence length: 50,818,468 bp
+  ... 50 windows processed (5.7 Mbp, 11.3%)
+  ... 100 windows processed (11.5 Mbp, 22.6%)
+  ... 150 windows processed (17.2 Mbp, 33.9%)
+  ... 200 windows processed (22.9 Mbp, 45.1%)
+  ... 250 windows processed (28.7 Mbp, 56.4%)
+  ... 300 windows processed (34.4 Mbp, 67.7%)
+  ... 350 windows processed (40.1 Mbp, 79.0%)
+  ... 400 windows processed (45.9 Mbp, 90.3%)
+  chr22: 442 windows -> 396,032 raw bins
+  After merging: 113,556 intervals
+
+============================================================
+Processing chrX ...
+  Sequence length: 156,040,895 bp
+  ... 50 windows processed (5.7 Mbp, 3.7%)
+  ... 100 windows processed (11.5 Mbp, 7.3%)
+  ... 150 windows processed (17.2 Mbp, 11.0%)
+  ... 200 windows processed (22.9 Mbp, 14.7%)
+  ... 250 windows processed (28.7 Mbp, 18.4%)
+  ... 300 windows processed (34.4 Mbp, 22.0%)
+  ... 350 windows processed (40.1 Mbp, 25.7%)
+  ... 400 windows processed (45.9 Mbp, 29.4%)
+  ... 450 windows processed (51.6 Mbp, 33.1%)
+  ... 500 windows processed (57.3 Mbp, 36.7%)
+  ... 550 windows processed (63.1 Mbp, 40.4%)
+  ... 600 windows processed (68.8 Mbp, 44.1%)
+  ... 650 windows processed (74.5 Mbp, 47.8%)
+  ... 700 windows processed (80.3 Mbp, 51.4%)
+  ... 750 windows processed (86.0 Mbp, 55.1%)
+  ... 800 windows processed (91.8 Mbp, 58.8%)
+  ... 850 windows processed (97.5 Mbp, 62.5%)
+  ... 900 windows processed (103.2 Mbp, 66.1%)
+  ... 950 windows processed (109.0 Mbp, 69.8%)
+  ... 1000 windows processed (114.7 Mbp, 73.5%)
+  ... 1050 windows processed (120.4 Mbp, 77.2%)
+  ... 1100 windows processed (126.2 Mbp, 80.8%)
+  ... 1150 windows processed (131.9 Mbp, 84.5%)
+  ... 1200 windows processed (137.6 Mbp, 88.2%)
+  ... 1250 windows processed (143.4 Mbp, 91.9%)
+  ... 1300 windows processed (149.1 Mbp, 95.5%)
+  ... 1350 windows processed (154.8 Mbp, 99.2%)
+  chrX: 1359 windows -> 1,217,664 raw bins
+  After merging: 428,127 intervals
+
+============================================================
+Processing chrY ...
+  Sequence length: 57,227,415 bp
+  ... 50 windows processed (5.7 Mbp, 10.0%)
+  ... 100 windows processed (11.5 Mbp, 20.0%)
+  ... 150 windows processed (17.2 Mbp, 30.1%)
+  ... 200 windows processed (22.9 Mbp, 40.1%)
+  ... 250 windows processed (28.7 Mbp, 50.1%)
+  ... 300 windows processed (34.4 Mbp, 60.1%)
+  ... 350 windows processed (40.1 Mbp, 70.1%)
+  ... 400 windows processed (45.9 Mbp, 80.2%)
+  ... 450 windows processed (51.6 Mbp, 90.2%)
+  chrY: 498 windows -> 446,208 raw bins
+  After merging: 71,212 intervals
+
+Writing 8,143,754 intervals to /u/scratch/a/aparikh/enformer/playground/predictions_genentech_IHECRE00000001_11tx_all_chromosomes.bed.gz ...
+Inference output successfully written.
+Symlinked predictions -> /u/home/a/aparikh/enformer/playground/predictions_genentech_IHECRE00000001_11tx_all_chromosomes.bed.gz and /u/home/a/aparikh/enformer/genentech_11tx_ablation/predictions/predictions_genentech_IHECRE00000001_11tx_all_chromosomes.bed.gz
+
+==============================================================================
+Genentech 11T Pipeline Finished at Mon Dec 28 04:53:14 PST 2026
+  Checkpoint : /u/home/a/aparikh/enformer/genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx/genentech_IHECRE00000001_11tx_final.pt
+  Results    : /u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001
+  Comparison : /u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001
+==============================================================================
