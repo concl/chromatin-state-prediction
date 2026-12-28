@@ -1,8 +1,8 @@
 # Comprehensive Head-to-Head Benchmark Review & Meta-Analysis: UCLA Custom Enformer vs. Genentech Enformer
 
-**Date:** December 27, 2026 (Updated with Controlled Transformer-Depth Ablation `0T` Conv-Only vs. `1T` Genentech vs. `11T` Custom Enformer on `IHECRE00000001`, Slurm Job `5319143`, Dec 15–16, 2026; following the Dec 3 Full 185,550-Interval Apples-to-Apples 16-State Evaluation, AUROC, Average Precision & Confusion-Matrix Analysis)  
+**Date:** December 28, 2026 (Updated with the Controlled 2×2 "Distillation Theory" Factorial Matrix `251.3M/11T` vs. `71.4M/1T` × Our Pipeline vs. Genentech gReLU Pipeline, Slurm Jobs `6504094` & `6504454`, and the Inverse `1T → 11T` Genentech Transformer Expansion, Slurm Job `6504063`, all on `IHECRE00000001`, Dec 28, 2026; following the Dec 15–16 `0T` Transformer-Depth Ablation, Slurm Job `5319143`, and the Dec 3 Full 185,550-Interval Apples-to-Apples 16-State Evaluation, AUROC, Average Precision & Confusion-Matrix Analysis)  
 **Investigator:** UCLA Ernst Lab  
-**Scope:** Quantitative evaluation of all head-to-head comparisons, multi-cell validation runs, per-class sensitivity/AUROC/AP matrices, confusion-matrix error modes, controlled transformer-depth ablation (`11T` vs. `1T` vs. `0T`), and architectural impact analysis between the UCLA Custom Enformer and Genentech Enformer models across both the 18-state cell-specific task and the inverted 16-state universal full-stack task.
+**Scope:** Quantitative evaluation of all head-to-head comparisons, multi-cell validation runs, per-class sensitivity/AUROC/AP matrices, confusion-matrix error modes, bidirectional transformer-depth ablations (`11T` vs. `1T` vs. `0T`, plus `Genentech 1T → 11T` scratch expansion), controlled 2×2 distillation factorial matrix (`251.3M/11T` vs. `71.4M/1T` across both training pipelines), and architectural impact analysis between the UCLA Custom Enformer and Genentech Enformer models across both the 18-state cell-specific task and the inverted 16-state universal full-stack task.
 
 ---
 
@@ -107,7 +107,7 @@ flowchart LR
 1. **Complete 18-State AUROC & Average Precision Benchmarking (`Job 3972472`):** Collect and integrate the rerun results from `Job 3972472` (running with the BF16/FP32 precision fix) across `IHECRE00000001` and `IHECRE00000002` so both tasks have full AUROC and AP coverage.
 2. **Scale 16-State Custom Enformer Beyond 4% of Epoch 1:** Resume from `checkpoints/last.ckpt` in BF16 (or multi-GPU DDP) beyond the current `90,000` training intervals (`4.04%` of `2,230,362`) to measure the full-epoch performance ceiling, as validation loss was still steadily falling (`1.5590` $\rightarrow$ `1.5165` $\rightarrow$ `1.4966`).
 3. **Post-Hoc Probability Calibration & Boundary Thresholding:** Use the saved test probability arrays (`results/custom_enformer_16state_probs.npz`) to tune per-class thresholds / temperature scaling—particularly targeting `TSS` (which already achieves `0.9815` AUROC and `58.76%` precision, with `50.7%` of missed `TSS` samples falling adjacent into `PromF`).
-4. **Targeted Architectural & Pooling Ablations (0-Layer Transformer Ablation Completed on `IHECRE00000001`):** The controlled 0-transformer-layer (`0T` conv-only) ablation on `IHECRE00000001` (`Job 5319143`, Dec 15–16, 2026) is now **complete**, confirming a monotonic drop in balanced accuracy (`0.4830` $\rightarrow$ `0.2634` $\rightarrow$ `0.2200`) and disproportionate collapse of broad/distal domains (`-0.3077` mean recall vs. `-0.2073` for localized states). Remaining ablations include optionally extending `0T`/intermediate transformer-depth runs to `IHECRE00000002` and testing narrower 16-state central pooling (`2–4` bins or learned attention pooling over bins `444:452`) to determine whether sharper spatial weighting improves `TSS` and `DNase` precision-recall without sacrificing long-range gains on `znf`, `ReprPC`, and `HET`.
+4. **Targeted Architectural & Pooling Ablations (`0T` Ablation, `1T → 11T` Expansion & 2×2 Distillation Theory Matrix Completed on `IHECRE00000001`):** The controlled 0-transformer-layer (`0T` conv-only) ablation (`Job 5319143`, Dec 15–16, 2026), the inverse `1T → 11T` Genentech scratch expansion (`Job 6504063`, Dec 28, 2026), and the controlled 2×2 Distillation Theory cross-over matrix (`Jobs 6504094` & `6504454`, Dec 28, 2026) are all **complete** on `IHECRE00000001`, confirming a monotonic drop in balanced accuracy (`0.4830` $\rightarrow$ `0.2634` $\rightarrow$ `0.2200`), that adding 10 scratch-initialized transformer blocks onto Genentech `1T` recovers **+45.3% of the Balanced Accuracy gap** (`0.2634` $\rightarrow$ `0.3629`), and that using all 11 pretrained transformer layers inside Genentech's pipeline recovers **85.2% of the Balanced Accuracy gap** (`0.2634` $\rightarrow$ `0.4506`) and **80.6% of the Macro-F1 gap** while training-pipeline differences account for **14.8%–32.2%**. Remaining ablations include optionally extending `0T`, `1T → 11T`, intermediate transformer-depth, and 2×2 distillation runs to `IHECRE00000002` and testing narrower 16-state central pooling (`2–4` bins or learned attention pooling over bins `444:452`) to determine whether sharper spatial weighting improves `TSS` and `DNase` precision-recall without sacrificing long-range gains on `znf`, `ReprPC`, and `HET`.
 5. **Downstream Biological Validation:** Benchmark Custom Enformer's 16-state and 18-state probability predictions on held-out GWAS/eQTL variant-effect scoring and genome-wide track concordance against reference ChromHMM segmentations.
 
 *(Detailed operational action items and job-level logs remain documented in Sections 5 and 6 below.)*
@@ -164,6 +164,17 @@ Across all controlled head-to-head benchmarks on cell-specific 18-state chromati
    * **Core Result:** Removing the 11-layer transformer tower caused Balanced Accuracy to drop monotonically from **`48.30%` (`11T`)** $\rightarrow$ **`26.34%` (`1T`)** $\rightarrow$ **`22.00%` (`0T`)** (`-26.31` percentage points vs. `11T`, a `-54.5%` relative drop) and Macro-F1 to drop from **`0.2858` (`11T`)** $\rightarrow$ **`0.1291` (`1T`)** $\rightarrow$ **`0.1188` (`0T`)** (`-58.4%` relative drop). Overall Accuracy fell from `44.99%` (`11T`) to `29.66%` (`0T`), with `0T` appearing higher than `1T` (`24.55%`) in overall accuracy only because `0T` heavily over-predicted the majority `18_Quies` class (`48.17%` of all predictions vs. `38.04%` true support).
    * **"Transformer Theory" Validation & Causal Takeaway:** Across functional regimes, removing transformers hurt **broad/distal domains** (`-0.3077` mean recall across 10 states) substantially more than **localized motif states** (`-0.2073` across 8 states): `5_Tx` collapsed from `77.79%` $\rightarrow$ `2.36%` recall (`0.6305` $\rightarrow$ `0.0411` F1), `7_EnhG1` from `52.48%` $\rightarrow$ `0.56%`, `6_TxWk` from `43.18%` $\rightarrow$ `3.59%`, and `9_EnhA1` from `63.90%` $\rightarrow$ `2.90%`, while `1_TssA` retained `46.26%` recall (`0.3909` F1) from convolutions alone. Together with the `11T` vs. `1T` gap, this provides direct controlled evidence that **Enformer's transformer tower is one of the primary causal drivers of its improved accuracy** (alongside parameter capacity, pretraining origin vs. Genentech, and `196.6 kb` vs. `1 kb` input width on the 16-state task).
 
+7. **Controlled 2×2 "Distillation Theory" Matrix (`251.3M/11T` vs. `71.4M/1T` × Our Pipeline vs. Genentech gReLU Pipeline on `IHECRE00000001`, Slurm Jobs `6504094` & `6504454`, Dec 28, 2026)**:
+   * **Experimental Control:** To disentangle **backbone pruning/capacity** (`251.3M / 11T` vs. `71.4M / 1T`) from **training pipeline / model wrapper** (`finetune_enformer.py` vs. `finetune_genentech.py`), two controlled cross-over runs were executed on `g18` (`NVIDIA L40S`, `bf16`, `epochs=3`, `bs=1`, `grad_accum=10`, `lr=5e-5`, `warmup_steps=100`, `seed=42`, `weight_source=raw`, `select_by=balanced_acc`) using identical `IHECRE00000001` shards:
+     * **Cell C2 (`Job 6504094`, `run_distill_genentech_in_ours.sh`):** Plugged Genentech's pruned `71.4M` 1-transformer `grelu.lightning.LightningModel` (`model.ckpt`) into Our Pipeline (`finetune_enformer.py`, `nn.Linear(3072, 18)` head, `71,498,258` active params), achieving **31.77% Overall Accuracy**, **34.86% Balanced Accuracy**, **0.1747 Macro-F1**, and **0.3324 Weighted-F1** on the `1,735,552`-bin test set (plus `9,246,158` genome-wide predicted intervals across 24 chromosomes).
+     * **Cell C3 (`Job 6504454`, `run_distill_full_enformer_in_genentech.slurm`):** Plugged the full `11`-transformer pretrained Enformer trunk (`Genentech/enformer-model`, `human_state_dict.h5`, `229,900,818` active params / `251.3M`-class without unused pretrain heads) directly into Genentech's gReLU Pipeline (`finetune_genentech.py`, `EnformerTrunk(n_transformers=11)` + 18-class `ConvHead`), achieving **38.41% Overall Accuracy**, **45.06% Balanced Accuracy**, **0.2555 Macro-F1**, and **0.4071 Weighted-F1** on the exact same `1,735,552` test bins.
+   * **Factor Decomposition (`C1`–`C4`):** Comparing all four cells (`C1: 0.4499 / 0.4830`, `C2: 0.3177 / 0.3486`, `C3: 0.3841 / 0.4506`, `C4: 0.2455 / 0.2634`) proves that **backbone capacity / distillation loss is the primary driver**, accounting for **85.2% of the Balanced Accuracy gap** (`C3−C4 = +0.1872` out of `C1−C4 = +0.2196`), **80.6% of the Macro-F1 gap** (`+0.1264` / `+0.1567`), and **67.8% of the Overall Accuracy gap** (`+0.1387` / `+0.2045`), with nearly identical size deltas inside Our Pipeline (`C1−C2 = +0.1322` Overall Acc / `+0.1344` Balanced Acc / `+0.1111` Macro-F1). The training pipeline accounts for the remaining **14.8%–32.2%** (`C1−C3 = +0.0658` Overall Acc / `+0.0324` Balanced Acc; `C2−C4 = +0.0723` Overall Acc / `+0.0852` Balanced Acc), driven largely by `18_Quies` recall (`0.5357` / `0.5120` in Our Pipeline vs. `0.3619` / `0.3160` in Genentech's gReLU Pipeline).
+   * **Domain-Level Rescue:** Restoring all 11 transformer blocks inside Genentech's gReLU pipeline (`C4 → C3`) restores long-range chromatin state recall dramatically—most notably `5_Tx` (`10.95%` $\rightarrow$ `74.68%`, `+63.74%`, matching `C1`'s `0.6305` F1 at `0.6313`), `8_EnhG2` (`8.19%` $\rightarrow$ `66.67%`), `9_EnhA1` (`13.44%` $\rightarrow$ `45.26%`), and `7_EnhG1` (`9.63%` $\rightarrow$ `38.83%`).
+
+8. **Inverse "Transformer Theory" Expansion (`Genentech 1T → 11T` Scratch Expansion on `IHECRE00000001`, Slurm Job `6504063`, Dec 28, 2026)**:
+   * **Experimental Control:** Expanded Genentech's pruned `1T` checkpoint (`model.ckpt`, `71.44M` backbone: conv tower + block 0 + pointwise) by appending **10 scratch-initialized transformer blocks** (`158,402,560` new params $\rightarrow$ `229,845,504` backbone / `229,900,818` total active params) inside Genentech's `EnformerTrunk + 18-class ConvHead` pipeline (`genentech_11tx_ablation`), holding shards, class weights, optimizer, `lr=5e-5`, `seed=42`, and `bf16` fixed on an **NVIDIA A100-SXM4-40GB**. Completed all 5 stages cleanly, including **`8,143,754` genome-wide predicted intervals** across 24 chromosomes.
+   * **Core Result (`1T` Baseline vs. `11T` Scratch Expansion vs. `11T` Pretrained `C3`):** Simply adding 10 **untrained** transformer layers and fine-tuning for 3 epochs lifted Balanced Accuracy from **26.34% (`1T`)** $\rightarrow$ **36.29% (`11T` Expanded)** (`+9.95%`, recovering **+45.3% of the `C1−C4` Balanced Accuracy gap**) and Macro-F1 from **0.1291** $\rightarrow$ **0.1784** (`+0.0492`, **+31.4% gap recovered**), with localized motif states recovering `+74.7%` and broad/distal domains recovering `+33.0%` (`8_EnhG2`: `8.19% → 45.03%`; `9_EnhA1`: `13.44% → 47.50%`; `6_TxWk`: `14.16% → 29.93%`; `5_Tx`: `10.95% → 24.46%`; `16_ReprPC`: `35.82% → 48.65%`). Paired with `C3` (`Job 6504454`, `45.06%` Balanced Acc), this cleanly separates the two halves of the transformer-depth effect: **+45.3% of the gap is recovered merely by having 11 transformer layers (even 10 trained from scratch), and another +39.9% comes from those 10 blocks being pretrained (`human_state_dict.h5`)**.
+
 ---
 
 ## 1. Master Head-to-Head Comparison Table
@@ -174,8 +185,15 @@ The table below consolidates all overall metrics across the direct head-to-head 
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Cell 1 (`IHECRE00000001`) [18-State]** | **UCLA Custom Enformer** (11 Transf.) | AdamW, BF16 | **44.98%** *(44.99% JSON)* | **48.32%** *(48.30% JSON)* | 0.2858 *(JSON)* | 0.4691 *(JSON)* | 1,735,552 | **Top performer (18-State)** |
 | Cell 1 (`IHECRE00000001`) [18-State] | Genentech Fine-Tuned (1 Transf.) | AdamW, BF16 | 24.55% | 26.34% | 0.1291 | 0.2729 | 1,735,552 | Valid; constrained by 1 transf. |
+| Cell 1 (`IHECRE00000001`) [18-State] | **Genentech `1T → 11T` Expanded (1 pretr. + 10 scratch, Job 6504063)** | AdamW, BF16 | 26.38% | 36.29% | 0.1784 | 0.2821 | 1,735,552 | Valid; +45.3% bal. acc gap recovered |
+| Cell 1 (`IHECRE00000001`) [18-State] | **Genentech Pruned in Our Pipeline (`C2`, 1T, Job 6504094)** | AdamW, BF16 | 31.77% | 34.86% | 0.1747 | 0.3324 | 1,735,552 | Valid; +8.52% bal. acc from pipeline |
+| Cell 1 (`IHECRE00000001`) [18-State] | **Full Enformer in Genentech Pipeline (`C3`, 11T, Job 6504454)** | AdamW, BF16 | 38.41% | 45.06% | 0.2555 | 0.4071 | 1,735,552 | Valid; +18.72% bal. acc from 11T |
 | Cell 1 (`IHECRE00000001`) [18-State] | **Conv-Only Ablated** (0 Transf., Job 5319143) | AdamW, BF16 | 29.66% | 22.00% | 0.1188 | 0.2804 | 1,735,552 | Valid; broad/distal collapse (`18_Quies` bias) |
 | Cell 1 Delta (`1T` vs. `11T`) | *Genentech (`1T`) vs. Custom (`11T`)* | — | **-20.43%** | **-21.98%** | -0.1567 | -0.1962 | — | **Custom +83.4% relative bal. acc** |
+| Cell 1 Delta (`Gen11T - Gen1T`) | *Genentech `11T` Expanded (scratch) vs. `1T` Baseline* | — | +1.83% | **+9.95%** | **+0.0492** | +0.0092 | — | **Recovers +45.3% bal. acc / +31.4% F1 gap** |
+| Cell 1 Delta (`C3 - C4`, Size in Gen.) | *Full (`11T`) vs. Pruned (`1T`) in Genentech Pipe* | — | **+13.87%** | **+18.72%** | **+0.1264** | **+0.1342** | — | **85.2% of total bal. acc gap** |
+| Cell 1 Delta (`C1 - C2`, Size in Ours) | *Custom (`11T`) vs. Pruned (`1T`) in Our Pipe* | — | **+13.22%** | **+13.44%** | **+0.1111** | **+0.1367** | — | Consistent size effect in Our Pipe |
+| Cell 1 Delta (`C1 - C3`, Pipe at 11T) | *Our Pipe vs. Genentech Pipe (`11T`)* | — | +6.58% | +3.24% | +0.0303 | +0.0621 | — | **14.8% of total bal. acc gap** |
 | Cell 1 Delta (`0T` vs. `11T`) | *Conv-Only (`0T`) vs. Custom (`11T`)* | — | **-15.33%** | **-26.31%** | **-0.1670** | **-0.1888** | — | **Transformer tower drives +26.31% bal. acc** |
 | Cell 1 Delta (`0T` vs. `1T`) | *Conv-Only (`0T`) vs. Genentech (`1T`)* | — | +5.12% | -4.35% | -0.0103 | +0.0074 | — | Higher `18_Quies` recall, lower bal. acc/F1 |
 | | | | | | | | | |
@@ -461,6 +479,136 @@ xychart-beta
 
 ---
 
+### 2.5 Controlled 2×2 Distillation Theory Matrix (`IHECRE00000001`: Backbone Capacity vs. Training Pipeline, Jobs 6504094 & 6504454)
+
+To test the "Distillation Theory" (`251.3M / 11T` $\rightarrow$ `71.4M / 1T`) cleanly against pipeline effects, we constructed a 2×2 factorial matrix on `IHECRE00000001` crossing **Backbone Capacity** (`11`-layer full Enformer vs. `1`-layer pruned Genentech Enformer) with **Training Pipeline** (`Our Pipeline` via [`finetune_enformer.py`](file:///u/home/a/aparikh/enformer/playground/finetune_enformer.py) vs. `Genentech gReLU Pipeline` via [`finetune_genentech.py`](file:///u/home/a/aparikh/enformer/playground/finetune_genentech.py)).
+
+#### A. Experimental Cells & Parameter Counts
+
+| Cell | Label | Backbone Source & Layers | Active / Total Params | Head & Pipeline Wrapper | Evaluation Source |
+| :---: | :--- | :--- | :---: | :--- | :--- |
+| **C1** | **Custom Enformer + Our Pipeline** | `EleutherAI/enformer-official-rough` (`11T`) | 229.9M / 251.3M | `nn.Linear(3072, 18)` in `finetune_enformer.py` | [`custom_metrics.json`](file:///u/home/a/aparikh/enformer/playground/genentech/auroc_ap_IHECRE00000001/custom_metrics.json) |
+| **C2** | **Genentech Pruned + Our Pipeline** (`Job 6504094`) | `Genentech/human-chromhmm-fullstack-model` (`model.ckpt`, `1T`) | `71,498,258` (`71.50M`; trunk `71.44M`) | `GenentechGReluForSequenceClassification` (`LightningModel` + `nn.Linear(3072, 18)`) in `finetune_enformer.py` | [`metrics.json`](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/results/metrics.json) |
+| **C3** | **Full Enformer + Genentech gReLU Pipeline** (`Job 6504454`) | `Genentech/enformer-model` (`human_state_dict.h5`, `11T`) | `229,900,818` (`229.90M`; 251.3M-class without unused pretrain heads) | `GenentechEnformerForSequenceClassification` (`EnformerTrunk(n_transformers=11)` + `ConvHead`) in `finetune_genentech.py` | [`metrics.json`](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/results/metrics.json) |
+| **C4** | **Genentech Pruned + Genentech gReLU Pipeline** | `Genentech/human-chromhmm-fullstack-model` (`model.ckpt`, `1T`) | `71,498,258` (`71.50M`; trunk `71.44M`) | `GenentechEnformerForSequenceClassification` (`EnformerTrunk(n_transformers=1)` + `ConvHead`) in `finetune_genentech.py` | [`metrics.json`](file:///u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001/metrics.json) |
+
+#### B. 2×2 Summary Metrics & Factor Decomposition (`n = 1,735,552` Held-Out Test Bins)
+
+| Cell | Model & Pipeline | Backbone | Pipeline | Overall Acc | Balanced Acc | Macro F1 | Weighted F1 |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **C1** | Custom Enformer (251.3M) + Our Pipeline | 251.3M (11T) | Our Pipeline | **0.4499** | **0.4830** | **0.2858** | **0.4691** |
+| **C2** | Genentech Pruned (71.4M) + Our Pipeline (`Job 6504094`) | 71.4M (1T) | Our Pipeline | 0.3177 | 0.3486 | 0.1747 | 0.3324 |
+| **C3** | Full Enformer (251.3M-class) + Genentech gReLU Pipeline (`Job 6504454`) | 229.9M (11T) | Genentech gReLU | 0.3841 | 0.4506 | 0.2555 | 0.4071 |
+| **C4** | Genentech Pruned (71.4M) + Genentech gReLU Pipeline | 71.4M (1T) | Genentech gReLU | 0.2455 | 0.2634 | 0.1291 | 0.2729 |
+
+| Metric | Size (Gen: C3−C4) | Size (Ours: C1−C2) | Pipeline (11T: C1−C3) | Pipeline (1T: C2−C4) | Total Gap (C1−C4) | % Size (C3−C4) | % Pipeline (C1−C3) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Overall Accuracy** | `+0.1387` | `+0.1322` | `+0.0658` | `+0.0723` | `+0.2045` | **67.8%** | 32.2% |
+| **Balanced Accuracy** | `+0.1872` | `+0.1344` | `+0.0324` | `+0.0852` | `+0.2196` | **85.2%** | 14.8% |
+| **Macro F1** | `+0.1264` | `+0.1111` | `+0.0303` | `+0.0455` | `+0.1567` | **80.6%** | 19.4% |
+| **Weighted F1** | `+0.1342` | `+0.1367` | `+0.0621` | `+0.0595` | `+0.1962` | **68.4%** | 31.6% |
+
+#### C. Complete 18-State Per-Class Accuracy (Recall) & F1 Across All Four Cells (`1_TssA` through `18_Quies`)
+
+| State | Support ($n$) | C1 (11T, Ours) | C2 (1T, Ours) | C3 (11T, Gen) | C4 (1T, Gen) | dAcc Size (C1−C2) | dAcc Pipe (C2−C4) | dAcc Size (C3−C4) | dAcc Pipe (C1−C3) | dAcc Tot (C1−C4) | C1 F1 | C2 F1 | C3 F1 | C4 F1 |
+| :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`1_TssA`** | 5,128 | **0.7009** | 0.6751 | 0.6348 | 0.6221 | `+0.0257` | `+0.0530` | `+0.0127` | `+0.0661` | `+0.0788` | **0.6255** | 0.5218 | 0.5944 | 0.3938 |
+| **`2_TssFlnk`** | 11,821 | 0.3727 | 0.2488 | **0.4164** | 0.2058 | `+0.1239` | `+0.0430` | `+0.2106` | `-0.0437` | `+0.1669` | **0.4373** | 0.2751 | 0.3974 | 0.1764 |
+| **`3_TssFlnkU`** | 201 | 0.4030 | **0.5274** | 0.4627 | 0.4279 | `-0.1244` | `+0.0995` | `+0.0348` | `-0.0597` | `-0.0249` | **0.0402** | 0.0137 | 0.0280 | 0.0075 |
+| **`4_TssFlnkD`** | 2,756 | **0.4575** | 0.2322 | 0.4372 | 0.2250 | `+0.2253` | `+0.0073` | `+0.2123` | `+0.0203` | `+0.2326` | **0.1773** | 0.0677 | 0.1153 | 0.0410 |
+| **`5_Tx`** | 105,831 | **0.7779** | 0.3010 | 0.7468 | 0.1095 | `+0.4768` | `+0.1916` | **`+0.6374`** | `+0.0310` | `+0.6684` | 0.6305 | 0.3150 | **0.6313** | 0.1280 |
+| **`6_TxWk`** | 197,663 | **0.4318** | 0.1052 | 0.3287 | 0.1416 | `+0.3266` | `-0.0364` | `+0.1872` | `+0.1030` | `+0.2902` | **0.4345** | 0.1482 | 0.3885 | 0.1584 |
+| **`7_EnhG1`** | 7,620 | **0.5248** | 0.1756 | 0.3883 | 0.0963 | `+0.3492` | `+0.0793` | `+0.2920` | `+0.1365` | `+0.4285` | **0.2223** | 0.0618 | 0.2041 | 0.0337 |
+| **`8_EnhG2`** | 171 | 0.6316 | 0.3743 | **0.6667** | 0.0819 | `+0.2573` | `+0.2924` | **`+0.5848`** | `-0.0351` | `+0.5497` | **0.0599** | 0.0104 | 0.0414 | 0.0031 |
+| **`9_EnhA1`** | 1,518 | **0.6390** | 0.3228 | 0.4526 | 0.1344 | `+0.3162` | `+0.1884` | `+0.3182` | `+0.1864` | `+0.5046` | **0.1311** | 0.0709 | 0.1203 | 0.0294 |
+| **`10_EnhA2`** | 1,310 | **0.2435** | 0.1901 | 0.1847 | 0.1069 | `+0.0534` | `+0.0832` | `+0.0779` | `+0.0588` | `+0.1366` | **0.1186** | 0.0403 | 0.0516 | 0.0174 |
+| **`11_EnhWk`** | 53,298 | **0.4859** | 0.3442 | 0.4550 | 0.3346 | `+0.1418` | `+0.0095` | `+0.1204` | `+0.0309` | `+0.1513` | **0.3620** | 0.2570 | 0.3588 | 0.2106 |
+| **`12_ZNF/Rpts`** | 52,547 | 0.2336 | 0.1877 | **0.3072** | 0.1531 | `+0.0459` | `+0.0346` | `+0.1541` | `-0.0736` | `+0.0805` | **0.2803** | 0.1842 | 0.2389 | 0.1473 |
+| **`13_Het`** | 115,116 | **0.3316** | 0.1974 | 0.2535 | 0.1495 | `+0.1343` | `+0.0479` | `+0.1040` | `+0.0782` | `+0.1822` | **0.2661** | 0.1840 | 0.2546 | 0.1295 |
+| **`14_TssBiv`** | 651 | 0.6743 | **0.7312** | 0.6774 | 0.7204 | `-0.0568` | `+0.0108` | `-0.0430` | `-0.0031` | `-0.0461` | **0.1154** | 0.0682 | 0.1122 | 0.0435 |
+| **`15_EnhBiv`** | 645 | 0.4450 | **0.5101** | 0.4140 | 0.3256 | `-0.0651` | `+0.1845` | `+0.0884` | `+0.0310` | `+0.1194` | **0.0095** | 0.0075 | **0.0095** | 0.0068 |
+| **`16_ReprPC`** | 45,520 | 0.4995 | 0.4750 | **0.5538** | 0.3582 | `+0.0244` | `+0.1168` | `+0.1956` | `-0.0544` | `+0.1413` | **0.2541** | 0.1656 | 0.2172 | 0.1417 |
+| **`17_ReprPCWk`** | 473,597 | 0.3062 | 0.1650 | **0.3691** | 0.2329 | `+0.1412` | `-0.0679` | `+0.1361` | `-0.0628` | `+0.0733` | **0.3886** | 0.2224 | 0.3713 | 0.2641 |
+| **`18_Quies`** | 660,159 | **0.5357** | 0.5120 | 0.3619 | 0.3160 | `+0.0237` | `+0.1960` | `+0.0459` | **`+0.1738`** | `+0.2197` | **0.5912** | 0.5303 | 0.4638 | 0.3921 |
+
+```mermaid
+xychart-beta
+    title "IHECRE00000001 2x2 Distillation Matrix: Capacity vs. Pipeline"
+    x-axis ["C1 (11T, Ours)", "C3 (11T, Genentech)", "C2 (1T, Ours)", "C4 (1T, Genentech)"]
+    y-axis "Score (0 to 1 Scale)" 0 --> 0.55
+    bar [0.4499, 0.3841, 0.3177, 0.2455]
+    bar [0.4830, 0.4506, 0.3486, 0.2634]
+    bar [0.2858, 0.2555, 0.1747, 0.1291]
+```
+
+---
+
+### 2.6 Inverse Transformer-Depth Expansion (`Genentech 1T → 11T` Scratch vs. 4-Way Transformer Theory & Pretrained `C3`, Job 6504063)
+
+Complementing the `11T → 0T` downward ablation (`Job 5319143`) and the pretrained `11T` cross-over (`C3`, `Job 6504454`), Slurm Job `6504063` ([`run_genentech_11tx.sh`](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/run_genentech_11tx.sh)) tested the **inverse structural intervention**: expanding Genentech's pruned `1T` checkpoint (`model.ckpt`) by appending **10 scratch-initialized transformer blocks** (`init_strategy=scratch`) inside Genentech's `EnformerTrunk + 18-class ConvHead` pipeline and generating a 4-way comparison via [`compare_transformer_theory.py`](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/compare_transformer_theory.py).
+
+#### A. Architectural Comparison Across Genentech-Pipeline Variants (`1T` vs. `11T Scratch` vs. `11T Pretrained C3`)
+
+| Genentech-Pipeline Model | Pretrained Backbone Retained | Transformer Init (`blocks[0..10]`) | Active Params | Overall Acc | Balanced Acc | Macro-F1 | Weighted-F1 |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Genentech `1T` (`C4`)** | `71.44M` (`100%` trunk) | `block[0]` pretrained | `71,498,258` | 0.2455 | 0.2634 | 0.1291 | 0.2729 |
+| **Genentech `11T` Expanded (`Job 6504063`)** | `71.44M` (`31.08%` trunk) | `block[0]` pretrained + **`blocks[1..10]` scratch** (`158.40M` new) | `229,900,818` | 0.2638 | **0.3629** | **0.1784** | 0.2821 |
+| **Full Pretrained `11T` (`C3`, `Job 6504454`)** | `229.85M` (`100%` trunk) | **`blocks[0..10]` all pretrained** (`human_state_dict.h5`) | `229,900,818` | **0.3841** | **0.4506** | **0.2555** | **0.4071** |
+
+#### B. Overall 4-Way "Transformer Theory" Comparison (`n = 1,735,552` Held-Out Test Bins)
+
+| Metric | Custom (`11T`) | Custom (`0T`) | Genentech (`1T`) | Genentech (`11T` Exp.) | `d(Gen11T - Gen1T)` | `d(Gen11T - Custom11T)` | Gap Recovered (`C11T - G1T`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Overall Accuracy** | **0.4499** | 0.2966 | 0.2455 | 0.2638 | `+0.0183` | `-0.1862` | `+9.0%` |
+| **Balanced Accuracy** | **0.4830** | 0.2200 | 0.2634 | **0.3629** | **`+0.0995`** | `-0.1201` | **`+45.3%`** |
+| **Macro Recall** | **0.4830** | 0.2200 | 0.2634 | **0.3629** | **`+0.0995`** | `-0.1201` | **`+45.3%`** |
+| **Macro-F1** | **0.2858** | 0.1188 | 0.1291 | **0.1784** | **`+0.0492`** | `-0.1074` | **`+31.4%`** |
+| **Weighted-F1** | **0.4691** | 0.2804 | 0.2729 | 0.2821 | `+0.0092` | `-0.1870` | `+4.7%` |
+
+#### C. Complete 18-State Per-Class Accuracy (Recall), F1 & Gap Recovery (`1_TssA` through `18_Quies`)
+
+| State | Regime | Support ($n$) | `C11T` Acc | `C0T` Acc | `G1T` Acc | `G11T` Acc | `d(G11−G1)` | Gap Recov | `C11T` F1 | `G1T` F1 | `G11T` F1 |
+| :--- | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`1_TssA`** | Localized | 5,128 | **0.7009** | 0.4626 | 0.6221 | 0.6492 | `+0.0271` | `+34.4%` | **0.6255** | 0.3938 | 0.5204 |
+| **`2_TssFlnk`** | Localized | 11,821 | **0.3727** | 0.2206 | 0.2058 | 0.3521 | `+0.1463` | `+87.6%` | **0.4373** | 0.1764 | 0.3432 |
+| **`3_TssFlnkU`** | Localized | 201 | 0.4030 | 0.2637 | 0.4279 | **0.5622** | `+0.1343` | `-540.0%` | **0.0402** | 0.0075 | 0.0177 |
+| **`4_TssFlnkD`** | Localized | 2,756 | **0.4575** | 0.0671 | 0.2250 | 0.2242 | `-0.0007` | `-0.3%` | **0.1773** | 0.0410 | 0.0690 |
+| **`5_Tx`** | Broad/Distal | 105,831 | **0.7779** | 0.0236 | 0.1095 | 0.2446 | `+0.1352` | `+20.2%` | **0.6305** | 0.1280 | 0.2734 |
+| **`6_TxWk`** | Broad/Distal | 197,663 | **0.4318** | 0.0359 | 0.1416 | 0.2993 | `+0.1577` | `+54.3%` | **0.4345** | 0.1584 | 0.2408 |
+| **`7_EnhG1`** | Broad/Distal | 7,620 | **0.5248** | 0.0056 | 0.0963 | 0.0828 | `-0.0135` | `-3.2%` | **0.2223** | 0.0337 | 0.0687 |
+| **`8_EnhG2`** | Broad/Distal | 171 | **0.6316** | 0.0643 | 0.0819 | 0.4503 | **`+0.3684`** | `+67.0%` | **0.0599** | 0.0031 | 0.0097 |
+| **`9_EnhA1`** | Localized | 1,518 | **0.6390** | 0.0290 | 0.1344 | 0.4750 | **`+0.3406`** | `+67.5%` | **0.1311** | 0.0294 | 0.0764 |
+| **`10_EnhA2`** | Localized | 1,310 | **0.2435** | 0.1130 | 0.1069 | 0.2275 | `+0.1206` | `+88.3%` | **0.1186** | 0.0174 | 0.0624 |
+| **`11_EnhWk`** | Broad/Distal | 53,298 | **0.4859** | 0.2148 | 0.3346 | 0.4083 | `+0.0736` | `+48.7%` | **0.3620** | 0.2106 | 0.2510 |
+| **`12_ZNF/Rpts`** | Broad/Distal | 52,547 | **0.2336** | 0.1206 | 0.1531 | 0.2172 | `+0.0641` | `+79.7%` | **0.2803** | 0.1473 | 0.1991 |
+| **`13_Het`** | Broad/Distal | 115,116 | **0.3316** | 0.0610 | 0.1495 | 0.1732 | `+0.0238` | `+13.0%` | **0.2661** | 0.1295 | 0.1886 |
+| **`14_TssBiv`** | Localized | 651 | 0.6743 | **0.7204** | **0.7204** | 0.6974 | `-0.0230` | `+50.0%` | **0.1154** | 0.0435 | 0.0857 |
+| **`15_EnhBiv`** | Localized | 645 | 0.4450 | 0.4016 | 0.3256 | **0.4527** | `+0.1271` | `+106.5%` | **0.0095** | 0.0068 | 0.0091 |
+| **`16_ReprPC`** | Broad/Distal | 45,520 | **0.4995** | 0.4206 | 0.3582 | 0.4865 | `+0.1283` | `+90.9%` | **0.2541** | 0.1417 | 0.1668 |
+| **`17_ReprPCWk`** | Broad/Distal | 473,597 | 0.3062 | 0.1614 | 0.2329 | **0.3358** | `+0.1029` | `+140.4%` | **0.3886** | 0.2641 | 0.3362 |
+| **`18_Quies`** | Broad/Distal | 660,159 | 0.5357 | **0.5736** | 0.3160 | 0.1935 | `-0.1225` | `-55.8%` | **0.5912** | 0.3921 | 0.2925 |
+
+#### D. Broad / Distal Domain Recovery Summary (`transformer_theory_4way_domains.csv`)
+
+| Functional Regime Group | `C11T` Mean Rec | `C0T` Mean Rec | `G1T` Mean Rec | `G11T` Mean Rec | `d(G11−G1)` | Gap Recov | `G1T` Mean F1 | `G11T` Mean F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Localized Motif / Core Regulatory (8 states)** | **0.4920** | 0.2847 | 0.3460 | 0.4550 | `+0.1090` | **`+74.7%`** | 0.0895 | 0.1480 |
+| Spotlight Localized (`1_TssA`, `9_EnhA1`) | **0.6699** | 0.2458 | 0.3782 | 0.5621 | `+0.1838` | `+63.0%` | 0.2116 | 0.2984 |
+| **Broad / Distal Chromatin Domains (10 states)** | **0.4759** | 0.1681 | 0.1974 | 0.2892 | `+0.0918` | **`+33.0%`** | 0.1609 | 0.2027 |
+| Spotlight Broad/Distal (`5_Tx`, `12_ZNF`, `13_Het`, `16_ReprPC`, `17_ReprPCWk`) | **0.4298** | 0.1574 | 0.2006 | 0.2915 | `+0.0909` | `+39.7%` | 0.1621 | 0.2328 |
+
+```mermaid
+xychart-beta
+    title "Genentech Pipeline Progression: 1T vs 11T Scratch (6504063) vs 11T Pretrained C3 (6504454) vs Custom C1"
+    x-axis ["Gen 1T (C4)", "Gen 11T Scratch (6504063)", "Gen 11T Pretrained (C3)", "Custom 11T (C1)"]
+    y-axis "Score (0 to 1 Scale)" 0 --> 0.55
+    bar [0.2455, 0.2638, 0.3841, 0.4499]
+    bar [0.2634, 0.3629, 0.4506, 0.4830]
+    bar [0.1291, 0.1784, 0.2555, 0.2858]
+```
+
+---
+
 ## 3. UCLA Custom Enformer: Multi-Cell Performance Matrix (7 Cell Types)
 
 The Custom Enformer was trained and evaluated on 7 separate IHEC epigenome cell types using stratified train/validation/test shard splits. The model exhibits high stability and balanced accuracy across all biological samples:
@@ -654,6 +802,51 @@ Switching to native **BF16** on the RTX A6000 completely eliminated the FP16 ove
 
 ---
 
+### G. Controlled 2×2 Distillation Theory Analysis (Backbone Capacity vs. Training Pipeline, Jobs 6504094 & 6504454)
+
+#### 1. Execution Environment, Training Trajectories & Pipeline Completion
+* **Shared Controlled Setup (`IHECRE00000001`):** Both cross-over jobs ran sequentially on the same compute node `g18` equipped with an **NVIDIA L40S** (`46,068 MiB` VRAM, Driver `595.58.03`, CUDA `13.2` / PyTorch `2.6.0+cu124`, `grelu 1.1.0`, Python `3.10.18`), using identical stratified training shards, raw train-distribution class weights (`weight_source=raw`), validation shards (`2,212` windows / `1,981,952` bins), held-out test shards (`19` parquet files, `1,735,552` bins), `epochs=3`, `batch_size=1`, `gradient_accumulation_steps=10`, `lr=5e-5`, `warmup_steps=100`, `seed=42`, `select_by=balanced_acc`, and `mixed_precision=bf16`.
+* **Cell C2 (`Job 6504094` — Genentech Pruned `71.4M / 1T` in Our Pipeline):**
+  * **Runtime:** `Mon Dec 28 05:50:59 PST 2026` to `08:06:52 PST 2026` (~2h 16m total; Stage 2 training finished `07:29:05`, ~1h 38m).
+  * **Training & Validation Progression:** Train loss descended from `2.7878` (Step 0) to `1.8160` (Step 990) in Epoch 1 (`Val Loss: 1.9014`, `Overall Acc: 0.3740`, `Balanced Acc: 0.2980`), improved in **Epoch 2** (`Val Loss: 1.8342`, `Overall Acc: 0.3302`, **`Balanced Acc: 0.3352`** — selected as best), and plateaued in Epoch 3 (`Val Loss: 1.8229`, `Overall Acc: 0.3361`, `Balanced Acc: 0.3349`).
+  * **Test & Genome Inference:** Reconstructed `genentech_grelu` (`1T`) from checkpoint metadata; scored **0.3177 Overall Acc / 0.3486 Balanced Acc / 0.1747 Macro-F1 / 0.3324 Weighted-F1**. Stage 4 genome-wide inference completed across all 24 chromosomes (`chr1`–`chr22`, `chrX`, `chrY`), outputting **`9,246,158` merged intervals**.
+* **Cell C3 (`Job 6504454` — Full Enformer `251.3M`-class / `11T` in Genentech gReLU Pipeline):**
+  * **Runtime:** `Mon Dec 28 08:07:09 PST 2026` to `10:32:32 PST 2026` (~2h 25m total; Stage 2 training finished `10:29:19`, ~2h 22m; Stage 1 smoke test and Stage 4 genome inference skipped by default).
+  * **Training & Validation Progression:** Loaded `human_state_dict.h5` (`Genentech/enformer-model`, `283` backbone tensors / `229,845,504` backbone params + `55,314` `ConvHead` params = **`229,900,818` active params**). Train loss descended from `14.5615` (Step 0) to `1.4093` (Step 990) in Epoch 1 (`Val Loss: 1.7674`, `Overall Acc: 0.3658`, `Balanced Acc: 0.4087`), `1.7206` / `0.3739` / `0.4256` in Epoch 2, and **`1.6983` Val Loss / `0.3894` Overall Acc / `0.4277` Balanced Acc** in **Epoch 3** (selected as best).
+  * **Test & Stage 5 Matrix Completion:** Automatically reconstructed `full_enformer` (`n_transformers=11`) from checkpoint metadata; scored **0.3841 Overall Acc / 0.4506 Balanced Acc / 0.2555 Macro-F1 / 0.4071 Weighted-F1**, and completed the full 4-cell 2×2 matrix comparison.
+
+#### 2. What the 2×2 Decomposition Reveals
+1. **Model Capacity (Pruning `11T → 1T`) Explains Most of the Gap (67.8%–85.2%):**
+   * Holding Genentech's gReLU pipeline strictly constant (`C4 → C3`), restoring all 11 transformer layers jumps Balanced Accuracy by **`+0.1872`** (`0.2634` $\rightarrow$ `0.4506`, **85.2%** of the `C1−C4` gap) and Macro-F1 by **`+0.1264`** (`0.1291` $\rightarrow$ `0.2555`, **80.6%** of the `C1−C4` gap).
+   * Holding Our Pipeline constant (`C2 → C1`), the `11T` vs. `1T` jump is nearly identical: **`+0.1322`** Overall Acc, **`+0.1344`** Balanced Acc, **`+0.1111`** Macro-F1, and **`+0.1367`** Weighted-F1.
+   * **Biological Dissociation:** Inside Genentech's own pipeline (`C3−C4`), restoring the 11-layer transformer tower restores broad/distal domain recognition—`5_Tx` recall jumps **`+0.6374`** (`0.1095` $\rightarrow$ `0.7468`, matching `C1`'s `0.6305` F1 at `0.6313`), `8_EnhG2` jumps **`+0.5848`** (`0.0819` $\rightarrow$ `0.6667`), `9_EnhA1` jumps **`+0.3182`** (`0.1344` $\rightarrow$ `0.4526`), `7_EnhG1` jumps **`+0.2920`** (`0.0963` $\rightarrow$ `0.3883`), and `16_ReprPC` jumps **`+0.1956`** (`0.3582` $\rightarrow$ `0.5538`). Conversely, local promoter states (`1_TssA`: `0.6221`–`0.7009`; `14_TssBiv`: `0.6743`–`0.7312`) retain high recall even when pruned to `1T` (though `1T` models over-predict `14_TssBiv`—`13,309` predicted in `C2` and `20,925` in `C4` vs. `651` true—suppressing its F1 to `0.0682` / `0.0435` vs. `0.1154` / `0.1122` in `11T`).
+2. **Training Pipeline / Wrapper Accounts for a Meaningful Secondary Share (14.8%–32.2%):**
+   * Holding capacity constant, Our Pipeline outperforms Genentech's gReLU pipeline for both `11T` (`C1−C3`: `+0.0658` Overall Acc, `+0.0324` Balanced Acc, `+0.0303` Macro-F1) and `1T` (`C2−C4`: `+0.0723` Overall Acc, `+0.0852` Balanced Acc, `+0.0455` Macro-F1).
+   * The single largest pipeline effect appears in **`18_Quies`** (`660,159` test bins, 38.0% of the test set), where Our Pipeline maintains substantially higher recall (`0.5357` in `C1`, `0.5120` in `C2`) than Genentech's gReLU pipeline (`0.3619` in `C3`, `0.3160` in `C4`; `+0.1738` to `+0.1960` pipeline delta), which explains why the pipeline contributes a larger share of **Overall Accuracy (`32.2%`)** and **Weighted-F1 (`31.6%`)** than of **Balanced Accuracy (`14.8%`)**.
+3. **Implementation & Hardware Nuances Between Cells:**
+   * Although `C1`–`C4` share `EnformerTrainer`, data splits, `raw` class weights, `lr=5e-5`, `warmup_steps=100`, `seed=42`, and `bf16`, `C1` uses `EleutherAI/enformer-official-rough` + PyTorch default-initialized `nn.Linear(3072, 18)` and `C2` uses `grelu`'s `LightningModel` + `nn.Linear(3072, 18)`, whereas `C3` and `C4` use `GenentechEnformerForSequenceClassification` (`EnformerTrunk` + `ConvHead` initialized via `kaiming_normal_(mode="fan_out", nonlinearity="relu")`, which produced much higher Step-0 / Epoch-1 losses: Step-0 train loss `14.5615` in `C3` vs. `2.7878` in `C2`, and Epoch-1 val loss `5.6949` in `C4` vs. `1.9014` in `C2`).
+   * In addition, `C4` (`Job 1767148`, Nov 15) originally ran on an `NVIDIA GeForce GTX 1080 Ti`, whereas `C2` and `C3` (`Jobs 6504094` and `6504454`, Dec 28) ran on an `NVIDIA L40S`. Stage 4 genome-wide inference was run for `C2` (`9,246,158` intervals) and skipped by default for `C3` (`--with-inference` not set).
+
+---
+
+### H. Inverse Transformer-Depth Expansion Analysis (`Genentech 1T → 11T`, Slurm Job 6504063)
+
+#### 1. Execution Environment, Training Trajectory & Full-Genome Inference
+* **Execution Environment:** Standalone smoke test (`Job 6504062` on `g10`, `NVIDIA GeForce RTX 2080 Ti`) and the complete 5-stage pipeline (`Job 6504063` on `g15`, **NVIDIA A100-SXM4-40GB**, Driver `595.58.03`, CUDA `13.2` / PyTorch `2.6.0+cu124`, `grelu 1.1.0`, Python `3.10.18`). `Job 6504063` started `Mon Dec 28 02:25:07 PST 2026` and finished `04:53:14 PST 2026` (**2 hours, 28 minutes, 7 seconds** total walltime; Stage 2 training exited `04:11:50`, ~1h 46m).
+* **Weight Transfer & Expansion:** Loaded `123` pretrained tensors (`71,442,944` params = `31.08%`) from `/u/scratch/a/aparikh/enformer/models/model.ckpt` (`conv_tower`, `transformer_tower.blocks.0`, `pointwise_conv`), appended `10` scratch-initialized transformer blocks (`158,402,560` params) + 18-class `ConvHead` (`55,314` params) = **`229,900,818` active params** (`162` newly initialized keys, `3` discarded original head/loss keys).
+* **Training & Validation Trajectory (`1,981,952` validation bins/epoch, `bf16`, `epochs=3`, `bs=1`, `grad_accum=10`, `lr=5e-5`, `warmup_steps=100`, `seed=42`, `weight_source=raw`):**
+  * **Epoch 1:** Train loss `26.5623` → `1.8105` | Val Loss `1.9982` | Overall Acc `0.2736` | Balanced Acc `0.2816`
+  * **Epoch 2:** Train loss `1.6684` → `1.6427` | Val Loss `1.9141` | Overall Acc `0.2306` | Balanced Acc `0.3404`
+  * **Epoch 3 (Selected Best):** Train loss `1.8684` → `1.5521` | Val Loss **`1.8193`** | Overall Acc `0.2728` | Balanced Acc **`0.3473`**
+* **Held-Out Test & Genome-Wide Inference:** Reconstructed `num_transformer_layers=11, init_strategy=scratch` from checkpoint metadata across `1,735,552` test bins (**0.2638 Overall Acc / 0.3629 Balanced Acc / 0.1784 Macro-F1 / 0.2821 Weighted-F1**), and Stage 4 completed genome-wide inference across all 24 chromosomes (`chr1`–`chr22`, `chrX`, `chrY`), writing **`8,143,754` merged intervals**.
+
+#### 2. Separating Transformer Depth from Transformer Pretraining (`Job 6504063` vs. `Job 6504454`)
+* **Pure Architectural Depth Effect (`C4 → Job 6504063`, +45.3% of Gap):** Even when the 10 added transformer layers start completely un-pretrained (`init_strategy=scratch`, `warmup_freeze_epochs=0`, `new_layers_lr_mult=1.0`) and train for only 3 epochs on top of `model.ckpt`, they lift Balanced Accuracy by **`+0.0995`** (`0.2634` $\rightarrow$ `0.3629`) and Macro-F1 by **`+0.0492`** (`0.1291` $\rightarrow$ `0.1784`), improving recall on `14 of 18` states (`8_EnhG2`: `+0.3684`, `9_EnhA1`: `+0.3406`, `6_TxWk`: `+0.1577`, `2_TssFlnk`: `+0.1463`, `5_Tx`: `+0.1352`, `16_ReprPC`: `+0.1283`, `15_EnhBiv`: `+0.1271`, `10_EnhA2`: `+0.1206`, `17_ReprPCWk`: `+0.1029`).
+* **Pretrained Transformer Representations Effect (`Job 6504063 → C3`, +39.9% Additional Gap):** Initializing all 11 transformer layers with Enformer's multi-track pretrained weights (`human_state_dict.h5` in `Job 6504454`) provides an additional **`+0.0877` Balanced Accuracy** (`0.3629` $\rightarrow$ `0.4506`), **`+0.0771` Macro-F1** (`0.1784` $\rightarrow$ `0.2555`), and **`+0.1203` Overall Accuracy** (`0.2638` $\rightarrow$ `0.3841`)—most dramatically on `5_Tx` (`0.2446` $\rightarrow$ `0.7468` recall; `0.2734` $\rightarrow$ `0.6313` F1), `7_EnhG1` (`0.0828` $\rightarrow$ `0.3883`), `8_EnhG2` (`0.4503` $\rightarrow$ `0.6667`), and `18_Quies` (`0.1935` $\rightarrow$ `0.3619`).
+* **Why `Job 6504063` Overall Accuracy Stayed at `0.2638`:** While recall and F1 improved across nearly all regulatory and transcribed states, `18_Quies` (`660,159` bins, `38.0%` of the test set) dropped from `0.3160` (`C4`) to `0.1935` (`213,418` predicted bins vs. `660,159` true), keeping overall bin-weighted accuracy at `0.2638`. Note also that alternative initialization/schedule options implemented in `genentech_11tx_ablation` (`--init_strategy clone_layer0`, `--warmup_freeze_epochs`, `--new_layers_lr`) were not exercised in this baseline scratch run.
+
+---
+
 ## 5. Concrete Actionable Next Steps & Training Pipeline Status
 
 With step-based periodic checkpointing (`--save_steps`), virtual epoch partitioning (`--max_steps_per_epoch`), subsampled validation (`--max_val_samples`), **full `185,550`-interval apples-to-apples AUROC/AP evaluation (`Job 3836747`) completed**, and **18-state AUROC/AP rerun (`Job 3972472`) patched and queued**, the remaining recommended actions are:
@@ -670,12 +863,50 @@ With step-based periodic checkpointing (`--save_steps`), virtual epoch partition
 4. **Migrate or Switch Ernst Lab Run (`Job 3752743`) Off GTX 1080 Ti FP16**:
    * Given the `Val Loss: nan` / `Val Balanced Acc: 0.0625` collapse in Epochs 1–2 under GTX 1080 Ti FP16, re-launch the isolated Ernst run in BF16 on an Ampere/Ada GPU (or FP32 if remaining on Pascal) rather than using its FP16 checkpoints.
 
-5. **Optional Transformer-Ablation Follow-Ups (`0T` / Intermediate Depths & AUROC/AP Parity)**:
-   * Run `playground/evaluate_18state_auroc_ap.py` on the `0T` `IHECRE00000001` checkpoint (when `/u/scratch` is mounted) to fill in the `Macro-AUROC` / `Macro-AP` columns alongside `11T` (`0.8973` / `0.2858`) and `1T` (`0.8049` / `0.1217`), and optionally run `run_ablation_no_transformer.sh --tag IHECRE00000002` (or intermediate `--num_transformer_layers 1/3/6`) to confirm multi-cell replication and saturation depth.
+5. **Optional Transformer-Ablation & 2×2 Distillation Follow-Ups (`0T` / `1T → 11T` / Intermediate Depths & AUROC/AP Parity)**:
+   * Run `playground/evaluate_18state_auroc_ap.py` on the `0T` (`IHECRE00000001`), `Genentech 11T` expanded (`Job 6504063`), `C2` (`genentech_in_ours`), and `C3` (`full_enformer`) checkpoints to place all ablations on an identical AUROC/AP footing alongside `11T` (`0.8973` / `0.2858`) and `1T` (`0.8049` / `0.1217`), optionally run `run_distill_full_enformer_in_genentech.slurm --only-stage 4` if genome-wide BED predictions are needed for `C3`, optionally test `genentech_11tx_ablation` with `--init_strategy clone_layer0` / `--warmup_freeze_epochs 1`, and optionally replicate on `IHECRE00000002`.
 
 ---
 
 ## 6. Artifact & File Reference Index
+
+### Controlled 2×2 Distillation Theory Experiment (`IHECRE00000001`, Jobs 6504094 & 6504454)
+* **Pipeline & Comparison Scripts**:
+  * Cell C2 Pipeline (`71.4M / 1T` in Our Pipeline): [run_distill_genentech_in_ours.sh](file:///u/home/a/aparikh/enformer/run_distill_genentech_in_ours.sh)
+  * Cell C3 Pipeline (`251.3M / 11T` in Genentech gReLU Pipeline): [run_distill_full_enformer_in_genentech.slurm](file:///u/home/a/aparikh/enformer/run_distill_full_enformer_in_genentech.slurm)
+  * 2×2 Distillation Matrix Comparison Script: [compare_models.py](file:///u/home/a/aparikh/enformer/playground/compare_models.py)
+  * Training Entry Points: [finetune_enformer.py](file:///u/home/a/aparikh/enformer/playground/finetune_enformer.py) | [finetune_genentech.py](file:///u/home/a/aparikh/enformer/playground/finetune_genentech.py)
+  * Model Wrappers: [genentech_model.py](file:///u/home/a/aparikh/enformer/templates/genentech_model.py) | [enformer_trainer.py](file:///u/home/a/aparikh/enformer/templates/enformer_trainer.py)
+* **Cell C2 (`Genentech Pruned 71.4M + Our Pipeline`, Slurm Job 6504094)**:
+  * Master Job Log: [joblog_distill_genentech_in_ours.6504094.out](file:///u/home/a/aparikh/enformer/joblog_distill_genentech_in_ours.6504094.out)
+  * Stage Logs: [train.log](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/logs/train.log) | [train.direct.log](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/logs/train.direct.log) | [evaluate.log](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/logs/evaluate.log) | [inference.log](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/logs/inference.log) | [compare.log](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/logs/compare.log)
+  * Test Evaluation (`1,735,552` Held-Out Bins): [metrics.json](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/results/metrics.json) | [per_class_metrics.csv](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/results/per_class_metrics.csv) | [confusion_matrix.csv](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/results/confusion_matrix.csv) | [confusion_matrix.png](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/results/confusion_matrix.png)
+  * Partial 3-Cell Comparison (prior to C3 completion): [comparison_report.md](file:///u/home/a/aparikh/enformer/playground/distill_genentech_in_ours/IHECRE00000001/comparison/comparison_report.md)
+  * Heavy Artifacts (Symlinked to `/u/scratch/a/aparikh/enformer/playground/`): `playground/checkpoints_IHECRE00000001_genentech_in_ours` | `playground/predictions_IHECRE00000001_genentech_in_ours_all_chromosomes.bed.gz` (`9,246,158` intervals)
+* **Cell C3 (`Full Enformer 251.3M-class + Genentech gReLU Pipeline`, Slurm Job 6504454)**:
+  * Master Job Log: [joblog_distill_full_enformer_in_genentech.6504454.out](file:///u/home/a/aparikh/enformer/joblog_distill_full_enformer_in_genentech.6504454.out)
+  * Stage Logs: [train.log](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/logs/train.log) | [train.direct.log](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/logs/train.direct.log) | [evaluate.log](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/logs/evaluate.log) | [compare.log](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/logs/compare.log)
+  * Run Metadata: [checkpoint_loading_report.json](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/metadata/checkpoint_loading_report.json) | [environment.json](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/metadata/environment.json) | [training_summary.json](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/metadata/training_summary.json)
+  * Test Evaluation (`1,735,552` Held-Out Bins): [metrics.json](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/results/metrics.json) | [per_class_metrics.csv](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/results/per_class_metrics.csv) | [confusion_matrix.csv](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/results/confusion_matrix.csv) | [confusion_matrix.png](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/results/confusion_matrix.png)
+  * Complete 2×2 Distillation Matrix & Factor Decomposition Reports: [comparison_report.md](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/comparison/comparison_report.md) | [comparison_report.txt](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/comparison/comparison_report.txt) | [distillation_matrix.csv](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/comparison/distillation_matrix.csv) | [distillation_decomposition.csv](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/comparison/distillation_decomposition.csv) | [model_comparison.csv](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/comparison/model_comparison.csv) | [per_class_comparison.csv](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/comparison/per_class_comparison.csv) | [side_by_side_confusion.png](file:///u/home/a/aparikh/enformer/playground/genentech/full_enformer_IHECRE00000001/comparison/side_by_side_confusion.png)
+  * Checkpoints Directory Symlink: `playground/checkpoints_genentech_IHECRE00000001_full_enformer`
+
+### Inverse Transformer-Depth Expansion (`Genentech 1T → 11T` on `IHECRE00000001`, Jobs 6504062 & 6504063)
+* **Pipeline, Model & Test Scripts**:
+  * Overview & Architecture Notes: [README.md](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/README.md)
+  * Pipeline Orchestrator & Slurm Wrappers: [run_genentech_11tx.sh](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/run_genentech_11tx.sh) | [run_genentech_11tx.slurm](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/run_genentech_11tx.slurm) | [run_genentech_11tx_ernst.slurm](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/run_genentech_11tx_ernst.slurm)
+  * Model, Training, Eval, Inference & Unit Tests: [genentech_model.py](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/genentech_model.py) | [finetune_genentech.py](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/finetune_genentech.py) | [evaluate_genentech.py](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/evaluate_genentech.py) | [genentech_inference.py](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/genentech_inference.py) | [smoke_test_genentech.py](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/smoke_test_genentech.py) | [test_genentech_11tx.py](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/test_genentech_11tx.py)
+  * 4-Way Comparison Script: [compare_transformer_theory.py](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/compare_transformer_theory.py)
+* **Slurm Logs & Stage Logs**:
+  * Master Job Logs: [slurm_6504063.out](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/slurm_6504063.out) | [slurm_smoke_6504062.out](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/slurm_smoke_6504062.out)
+  * Stage Logs: [smoke_test.log](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/smoke_test.log) | [train.log](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/train.log) | [train.direct.log](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/train.direct.log) | [evaluate.log](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/evaluate.log) | [inference.log](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/inference.log) | [compare.log](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/logs_IHECRE00000001/compare.log)
+* **Metadata, Evaluation & 4-Way Comparison Reports**:
+  * Run Metadata: [checkpoint_loading_report.json](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/metadata_IHECRE00000001/checkpoint_loading_report.json) | [environment.json](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/metadata_IHECRE00000001/environment.json) | [training_summary.json](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/metadata_IHECRE00000001/training_summary.json)
+  * Test Evaluation (`1,735,552` Held-Out Bins): [metrics.json](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/metrics.json) | [per_class_metrics.csv](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/per_class_metrics.csv) | [confusion_matrix.csv](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/confusion_matrix.csv) | [confusion_matrix.png](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/results_IHECRE00000001/confusion_matrix.png)
+  * 4-Way Transformer Theory Reports: [transformer_theory_4way_report.md](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_report.md) | [transformer_theory_4way_report.txt](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_report.txt) | [transformer_theory_4way_summary.csv](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_summary.csv) | [transformer_theory_4way_per_class.csv](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_per_class.csv) | [transformer_theory_4way_domains.csv](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_domains.csv) | [transformer_theory_4way_confusion_matrices.png](file:///u/home/a/aparikh/enformer/genentech_11tx_ablation/comparison_IHECRE00000001/transformer_theory_4way_confusion_matrices.png)
+* **Heavy Artifacts (Symlinked to `/u/scratch/a/aparikh/enformer/playground/`)**:
+  * Checkpoints Symlinks: `genentech_11tx_ablation/checkpoints_IHECRE00000001_11tx` | `playground/checkpoints_genentech_IHECRE00000001_11tx`
+  * Genome-Wide Predictions Symlinks (`8,143,754` intervals): `genentech_11tx_ablation/predictions/predictions_genentech_IHECRE00000001_11tx_all_chromosomes.bed.gz` | `playground/predictions_genentech_IHECRE00000001_11tx_all_chromosomes.bed.gz`
 
 ### Controlled Transformer-Depth Ablation (`0T` Conv-Only on `IHECRE00000001`, Job 5319143)
 * **Pipeline & Comparison Scripts**:
