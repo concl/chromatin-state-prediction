@@ -1,0 +1,6 @@
+metric,custom_11t,custom_0t,genentech_1t,genentech_11t,delta_gen11t_minus_gen1t,delta_gen11t_minus_custom11t,gap_recovered_pct
+Overall Accuracy,0.4499,0.2966,0.2455,0.2638,+0.0183,-0.1862,+9.0%
+Balanced Accuracy,0.4830,0.2200,0.2634,0.3629,+0.0995,-0.1201,+45.3%
+Macro Recall,0.4830,0.2200,0.2634,0.3629,+0.0995,-0.1201,+45.3%
+Macro-F1,0.2858,0.1188,0.1291,0.1784,+0.0492,-0.1074,+31.4%
+Weighted-F1,0.4691,0.2804,0.2729,0.2821,+0.0092,-0.1870,+4.7%
