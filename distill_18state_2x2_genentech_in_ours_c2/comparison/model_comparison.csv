@@ -1,0 +1,7 @@
+metric,custom_251m_our_pipeline,genentech_71m_our_pipeline,full_251m_genentech_pipeline,genentech_71m_genentech_pipeline,delta_size_genentech_c3_minus_c4,delta_size_ours_c1_minus_c2,delta_pipeline_full_c1_minus_c3,delta_pipeline_pruned_c2_minus_c4,delta_total_c1_minus_c4
+Overall Accuracy,0.4499,0.3177,PENDING,0.2455,N/A,+0.1322,N/A,+0.0723,+0.2045
+Balanced Accuracy,0.4830,0.3486,PENDING,0.2634,N/A,+0.1344,N/A,+0.0852,+0.2196
+Macro Recall,0.4830,0.3486,PENDING,0.2634,N/A,+0.1344,N/A,+0.0852,+0.2196
+Macro F1,0.2858,0.1747,PENDING,0.1291,N/A,+0.1111,N/A,+0.0455,+0.1567
+Weighted F1,0.4691,0.3324,PENDING,0.2729,N/A,+0.1367,N/A,+0.0595,+0.1962
+Total Evaluated Bins,"1,735,552","1,735,552",PENDING,"1,735,552",N/A,N/A,N/A,N/A,N/A
