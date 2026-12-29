@@ -1,0 +1,85 @@
+Job 1598140 started on: g8
+Start time: Fri Nov 13 10:22:11 PST 2026
+Python location: /u/home/a/aparikh/.conda/envs/luke/bin/python
+Python 3.10.18
+Checking GPU
+Fri Nov 13 10:22:12 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla V100-PCIE-32GB           On  |   00000000:86:00.0 Off |                    0 |
+| N/A   54C    P0             31W /  250W |       0MiB /  32768MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+ Storage configuration
+==============================================================================
+  ENFORMER_DIR    : /u/home/a/aparikh/enformer
+  PLAYGROUND_DIR  : /u/home/a/aparikh/enformer/playground
+  SAMPLE_DIR      : /u/home/a/aparikh/enformer/sample
+  EXPERIMENTS_DIR : /u/home/a/aparikh/enformer/experiments
+  SCRATCH_ROOT    : /u/scratch/a/aparikh/enformer
+  scratch free    : 547T avail (40% used)
+  home quota      : 56444M used of 57221M
+  symlinked out   : 10 item(s) -> scratch
+==============================================================================
+
+
+==============================================================================
+ RUN CONFIGURATION
+==============================================================================
+ training mode             : stratified
+ from stage                : 1
+ tag filter                : (none: batch mode)
+ cell types this run (N)   : 1
+ epochs                    : 3
+ batch_size                : 1
+ windows per opt. step     : 10
+ learning rate             : 5e-5
+ seed                      : 42
+ train flags               : --shuffle_shards
+ select_by                 : balanced_acc
+ weight_source             : raw
+ val_max_windows           : (full split)
+ target_window_budget      : 10000
+ rarity_quantile           : 0.25
+ rare_coverage_floor       : 0.95
+ num_processes             : 1
+ mixed_precision           : bf16
+ state file                : /u/home/a/aparikh/enformer/automated_pipeline/processed_cells.txt
+==============================================================================
+
+>>> [1/1] Starting cell type IHECRE00000011 <<<
+==============================================================
+ BED file : /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000011.3_18_ChromHMM.bed.gz
+ Tag      : IHECRE00000011
+ Shards   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011
+ Train on : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011/train_shards_stratified
+ Epochs   : 3  Batch size: 1  LR: 5e-5  Seed: 42
+ Mode     : stratified (train flags: --shuffle_shards)
+ Select by: balanced_acc   Weight source: raw
+ From stage: 1
+==============================================================
+
+### Stage 1/5: Generating no-leakage shards (IHECRE00000011) ###
+python /u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py --annotation_bed_file /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000011.3_18_ChromHMM.bed.gz --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000011 --index_bed /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Loading interval index from /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed ...
+  38161 intervals, window=196,608 bp, bins=1536 × 128 bp, splits=['train', 'valid', 'test']
+Loading annotation track: /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000011.3_18_ChromHMM.bed.gz ...
+  ✓ chr1: 3259 intervals written
+  ✓ chr10: 1906 intervals written
+  ✓ chr11: 1739 intervals written

@@ -1,0 +1,628 @@
+==============================================================================
+UCLA Custom Enformer on Genentech 16-State Full-Stack Chromatin Task
+Job ID   : 3751814
+Hostname : g14
+Start    : Tue Dec  1 21:02:27 PST 2026
+==============================================================================
+Python: /u/home/a/aparikh/.conda/envs/luke/bin/python (Python 3.10.18)
+GPU status:
+Tue Dec  1 21:02:27 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.58.03              Driver Version: 595.58.03      CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX A6000               On  |   00000000:41:00.0 Off |                  Off |
+| 45%   63C    P8             23W /  300W |       1MiB /  49140MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+Resolved config: epochs=3 batch_size=2 grad_accum=5 mixed_precision=bf16 max_steps_per_epoch=3000 max_val_samples=5000
+
+>>> STAGE 1: Mandatory Smoke Tests
+==============================================================================
+STARTING 12-STEP MANDATORY SMOKE TEST HARNESS
+Custom Enformer on Genentech 16-State Full-Stack Chromatin Task
+==============================================================================
+Using test device: cuda
+
+[✓ PASS] Check 1: 16-State Mapping & Alphabetical Ordering
+        16 classes, exact Genentech order verified: Acet, BivProm, DNase, EnhA...
+[✓ PASS] Check 2: Genentech Dataset File Access
+        Found data.csv at /u/home/a/aparikh/.cache/huggingface/hub/datasets--Genentech--human-chromhmm-fullstack-data/snapshots/36b70713716ce5344dd76dafd10efa544b776faf/data.csv
+[✓ PASS] Check 2b: Raw Schema & Class Name Validation
+        Columns: ['chrom', 'start', 'end', 'state', 'interval_idx', 'enformer_split', 'split'], Sample states all valid.
+[✓ PASS] Check 3: Reference Genome FASTA & Boundary Padding
+        chr22 loaded (50,818,468 bp), window=196,608 bp, boundary N-padding verified.
+[✓ PASS] Check 4: Vectorized DNA Encoding (IDs & One-Hot)
+        A=0, C=1, G=2, T=3, N=4 mapped accurately.
+[✓ PASS] Check 5: Genomic Coordinate & Central Output Bin Alignment
+        Bins 444:452 align exactly to interval [999488, 1000512].
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+[✓ PASS] Check 6: Custom Enformer Architecture & 16-Class Head
+        Total params: 251,270,460, Head: 3072 -> 16 Linear.
+[✓ PASS] Check 7: Genentech Published Baseline Checkpoint Loading
+        Loaded Genentech Lightning checkpoint from /u/home/a/aparikh/.cache/huggingface/hub/models--Genentech--human-chromhmm-fullstack-model/snapshots/7140455027cf5f719986d800c0b1e25ed13c94c1/model.ckpt
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+[✓ PASS] Check 8: Forward Pass Shapes for Both Models
+        Custom: binned [1, 896, 16], interval [1, 16]. Genentech: [1, 16].
+[✓ PASS] Check 9: Class-Weighted Loss & Backward Gradient Propagation
+        Loss: 2.6738, Head weight grad norm: 14.303968.
+[✓ PASS] Check 10: Checkpoint Save & Reload Round-Trip
+        Logits after reload match within 1e-5.
+==============================================================================
+EVALUATION REPORT: SMOKE_TEST
+==============================================================================
+Total Evaluated Samples : 32
+Overall Accuracy        : 96.88%
+Balanced Accuracy       : 96.88%
+Macro-F1                : 0.9667
+Weighted-F1             : 0.9667
+------------------------------------------------------------------------------
+State        Idx  Precision     Recall   F1-Score    Support
+------------------------------------------------------------------------------
+Acet           0    100.00%     50.00%     0.6667          2
+BivProm        1     66.67%    100.00%     0.8000          2
+DNase          2    100.00%    100.00%     1.0000          2
+EnhA           3    100.00%    100.00%     1.0000          2
+EnhWk          4    100.00%    100.00%     1.0000          2
+GapArtf        5    100.00%    100.00%     1.0000          2
+HET            6    100.00%    100.00%     1.0000          2
+PromF          7    100.00%    100.00%     1.0000          2
+Quies          8    100.00%    100.00%     1.0000          2
+ReprPC         9    100.00%    100.00%     1.0000          2
+TSS           10    100.00%    100.00%     1.0000          2
+Tx            11    100.00%    100.00%     1.0000          2
+TxEnh         12    100.00%    100.00%     1.0000          2
+TxEx          13    100.00%    100.00%     1.0000          2
+TxWk          14    100.00%    100.00%     1.0000          2
+znf           15    100.00%    100.00%     1.0000          2
+==============================================================================
+[✓ PASS] Check 11: Evaluation Metric Arithmetic & Report Generation
+        Accuracy: 96.88%, 16 classes reported.
+==================================================================================
+CONTROLLED HEAD-TO-HEAD BENCHMARK: UCLA CUSTOM ENFORMER VS GENENTECH
+Genentech Original 16-State Full-Stack Chromatin Prediction Task
+==================================================================================
+
+1. OVERALL METRICS COMPARISON
+----------------------------------------------------------------------------------
+Metric                    |  Custom Enformer |        Genentech |       Difference
+----------------------------------------------------------------------------------
+Accuracy                  |           96.88% |           87.19% |           +9.69%
+Balanced Accuracy         |           96.88% |           87.19% |           +9.69%
+Macro-F1                  |           0.9667 |           0.8700 |          +0.0967
+Weighted-F1               |           0.9667 |           0.8700 |          +0.0967
+----------------------------------------------------------------------------------
+
+2. PER-CLASS F1-SCORE AND RECALL COMPARISON
+----------------------------------------------------------------------------------
+State        |  Cust F1   Gen F1  Delta F1 | Cust Rec  Gen Rec Delta Rec |  Support
+----------------------------------------------------------------------------------
+Acet         |   0.6667   0.6667   +0.0000 |    50.0%    50.0%     +0.0% |        2
+BivProm      |   0.8000   0.8000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+DNase        |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+EnhA         |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+EnhWk        |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+GapArtf      |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+HET          |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+PromF        |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+Quies        |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+ReprPC       |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+TSS          |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+Tx           |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+TxEnh        |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+TxEx         |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+TxWk         |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+znf          |   1.0000   1.0000   +0.0000 |   100.0%   100.0%     +0.0% |        2
+==================================================================================
+
+3. SUMMARY INTERPRETATION
+----------------------------------------------------------------------------------
+- Custom Enformer Balanced Accuracy: 96.88% vs Genentech: 87.19% (Delta: +9.69%)
+- Custom Enformer Overall Accuracy : 96.88% vs Genentech: 87.19% (Delta: +9.69%)
+- Custom Enformer Macro-F1         : 0.9667 vs Genentech: 0.8700 (Delta: +0.0967)
+==================================================================================
+[✓ PASS] Check 12: Side-by-Side Comparative Harness
+        Comparison report generated at /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/comparison/smoke_comp_test/comparison_report.txt
+
+==============================================================================
+ALL 12 MANDATORY SMOKE TESTS PASSED SUCCESSFULLY!
+==============================================================================
+Smoke test report written to: /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/smoke_test_report.json
+Stage 1 completed at Tue Dec  1 21:03:59 PST 2026
+
+>>> STAGE 2: Dataset Preparation and Integrity Audit
+Existing train/val/test interval parquets found; skipping regeneration.
+Stage 2 completed at Tue Dec  1 21:03:59 PST 2026
+
+>>> STAGE 3: Training Custom Enformer on 16 States
+==============================================================================
+TRAINING UCLA CUSTOM ENFORMER ON GENENTECH 16-STATE FULL-STACK TASK
+==============================================================================
+  Train intervals   : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/train_intervals.parquet
+  Val intervals     : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/val_intervals.parquet
+  Genome directory  : /u/home/a/aparikh/enformer/sample/human_genome
+  Epochs            : 3
+  Micro-batch size  : 2
+  Grad accumulation : 5
+  Effective batch   : 10
+  Learning rate     : 5e-05
+  Warmup steps      : 100
+  Max steps/epoch   : 3000
+  Max val samples   : 5000
+  Save every steps  : 1000
+  Mixed precision   : bf16
+  Checkpoint dir    : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints
+==============================================================================
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+
+Class weights (computed from train split):
+  Acet       (idx  0): 0.2816
+  BivProm    (idx  1): 1.5185
+  DNase      (idx  2): 3.5294
+  EnhA       (idx  3): 0.2846
+  EnhWk      (idx  4): 0.2836
+  GapArtf    (idx  5): 1.3482
+  HET        (idx  6): 0.3012
+  PromF      (idx  7): 0.8295
+  Quies      (idx  8): 0.2854
+  ReprPC     (idx  9): 0.2897
+  TSS        (idx 10): 3.0385
+  Tx         (idx 11): 0.2864
+  TxEnh      (idx 12): 0.3815
+  TxEx       (idx 13): 0.6076
+  TxWk       (idx 14): 0.2848
+  znf        (idx 15): 2.4496
+
+--- Epoch 1/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step    50 | Avg Loss: 2.7714 | LR: 2.50e-05
+  Step   100 | Avg Loss: 2.7153 | LR: 5.00e-05
+  Step   150 | Avg Loss: 2.6321 | LR: 4.97e-05
+  Step   200 | Avg Loss: 2.5065 | LR: 4.94e-05
+  Step   250 | Avg Loss: 2.4342 | LR: 4.92e-05
+  Step   300 | Avg Loss: 2.2946 | LR: 4.89e-05
+  Step   350 | Avg Loss: 2.2164 | LR: 4.86e-05
+  Step   400 | Avg Loss: 2.1144 | LR: 4.83e-05
+  Step   450 | Avg Loss: 1.9830 | LR: 4.80e-05
+  Step   500 | Avg Loss: 1.9102 | LR: 4.78e-05
+  Step   550 | Avg Loss: 1.9692 | LR: 4.75e-05
+  Step   600 | Avg Loss: 1.8272 | LR: 4.72e-05
+  Step   650 | Avg Loss: 1.7324 | LR: 4.69e-05
+  Step   700 | Avg Loss: 1.7182 | LR: 4.66e-05
+  Step   750 | Avg Loss: 1.6762 | LR: 4.63e-05
+  Step   800 | Avg Loss: 1.6412 | LR: 4.61e-05
+  Step   850 | Avg Loss: 1.6323 | LR: 4.58e-05
+  Step   900 | Avg Loss: 1.6112 | LR: 4.55e-05
+  Step   950 | Avg Loss: 1.5834 | LR: 4.52e-05
+  Step  1000 | Avg Loss: 1.5407 | LR: 4.49e-05
+  [Checkpoint] Saved periodic state at global step 1000
+  Step  1050 | Avg Loss: 1.5487 | LR: 4.47e-05
+  Step  1100 | Avg Loss: 1.5454 | LR: 4.44e-05
+  Step  1150 | Avg Loss: 1.4868 | LR: 4.41e-05
+  Step  1200 | Avg Loss: 1.4936 | LR: 4.38e-05
+  Step  1250 | Avg Loss: 1.5121 | LR: 4.35e-05
+  Step  1300 | Avg Loss: 1.4973 | LR: 4.33e-05
+  Step  1350 | Avg Loss: 1.4024 | LR: 4.30e-05
+  Step  1400 | Avg Loss: 1.5002 | LR: 4.27e-05
+  Step  1450 | Avg Loss: 1.4798 | LR: 4.24e-05
+  Step  1500 | Avg Loss: 1.4174 | LR: 4.21e-05
+  Step  1550 | Avg Loss: 1.3897 | LR: 4.19e-05
+  Step  1600 | Avg Loss: 1.4488 | LR: 4.16e-05
+  Step  1650 | Avg Loss: 1.4129 | LR: 4.13e-05
+  Step  1700 | Avg Loss: 1.4415 | LR: 4.10e-05
+  Step  1750 | Avg Loss: 1.3766 | LR: 4.07e-05
+  Step  1800 | Avg Loss: 1.4161 | LR: 4.04e-05
+  Step  1850 | Avg Loss: 1.3839 | LR: 4.02e-05
+  Step  1900 | Avg Loss: 1.4825 | LR: 3.99e-05
+  Step  1950 | Avg Loss: 1.4387 | LR: 3.96e-05
+  Step  2000 | Avg Loss: 1.2996 | LR: 3.93e-05
+  [Checkpoint] Saved periodic state at global step 2000
+  Step  2050 | Avg Loss: 1.3777 | LR: 3.90e-05
+  Step  2100 | Avg Loss: 1.3321 | LR: 3.88e-05
+  Step  2150 | Avg Loss: 1.3883 | LR: 3.85e-05
+  Step  2200 | Avg Loss: 1.3798 | LR: 3.82e-05
+  Step  2250 | Avg Loss: 1.2763 | LR: 3.79e-05
+  Step  2300 | Avg Loss: 1.3169 | LR: 3.76e-05
+  Step  2350 | Avg Loss: 1.4378 | LR: 3.74e-05
+  Step  2400 | Avg Loss: 1.3480 | LR: 3.71e-05
+  Step  2450 | Avg Loss: 1.4181 | LR: 3.68e-05
+  Step  2500 | Avg Loss: 1.2544 | LR: 3.65e-05
+  Step  2550 | Avg Loss: 1.1961 | LR: 3.62e-05
+  Step  2600 | Avg Loss: 1.4596 | LR: 3.60e-05
+  Step  2650 | Avg Loss: 1.3069 | LR: 3.57e-05
+  Step  2700 | Avg Loss: 1.3985 | LR: 3.54e-05
+  Step  2750 | Avg Loss: 1.3596 | LR: 3.51e-05
+  Step  2800 | Avg Loss: 1.2978 | LR: 3.48e-05
+  Step  2850 | Avg Loss: 1.3894 | LR: 3.46e-05
+  Step  2900 | Avg Loss: 1.2963 | LR: 3.43e-05
+  Step  2950 | Avg Loss: 1.3424 | LR: 3.40e-05
+  Step  3000 | Avg Loss: 1.2595 | LR: 3.37e-05
+  [Checkpoint] Saved periodic state at global step 3000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 1 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 1 Summary:
+  Val Loss         : 1.5590
+  Val Accuracy     : 0.4760
+  Val Balanced Acc : 0.4907
+  Val Macro-F1     : 0.4796
+  Elapsed Time     : 10936.3s
+  >>> New best validation balanced accuracy: 0.4907! Saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints/best.ckpt
+
+--- Epoch 2/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step  3050 | Avg Loss: 1.2824 | LR: 3.34e-05
+  Step  3100 | Avg Loss: 1.3442 | LR: 3.31e-05
+  Step  3150 | Avg Loss: 1.3784 | LR: 3.29e-05
+  Step  3200 | Avg Loss: 1.1253 | LR: 3.26e-05
+  Step  3250 | Avg Loss: 1.2446 | LR: 3.23e-05
+  Step  3300 | Avg Loss: 1.2783 | LR: 3.20e-05
+  Step  3350 | Avg Loss: 1.3071 | LR: 3.17e-05
+  Step  3400 | Avg Loss: 1.3048 | LR: 3.15e-05
+  Step  3450 | Avg Loss: 1.2985 | LR: 3.12e-05
+  Step  3500 | Avg Loss: 1.3917 | LR: 3.09e-05
+  Step  3550 | Avg Loss: 1.2850 | LR: 3.06e-05
+  Step  3600 | Avg Loss: 1.2933 | LR: 3.03e-05
+  Step  3650 | Avg Loss: 1.2509 | LR: 3.01e-05
+  Step  3700 | Avg Loss: 1.3375 | LR: 2.98e-05
+  Step  3750 | Avg Loss: 1.2529 | LR: 2.95e-05
+  Step  3800 | Avg Loss: 1.2853 | LR: 2.92e-05
+  Step  3850 | Avg Loss: 1.2280 | LR: 2.89e-05
+  Step  3900 | Avg Loss: 1.2968 | LR: 2.87e-05
+  Step  3950 | Avg Loss: 1.3413 | LR: 2.84e-05
+  Step  4000 | Avg Loss: 1.2837 | LR: 2.81e-05
+  [Checkpoint] Saved periodic state at global step 4000
+  Step  4050 | Avg Loss: 1.3094 | LR: 2.78e-05
+  Step  4100 | Avg Loss: 1.1943 | LR: 2.75e-05
+  Step  4150 | Avg Loss: 1.2256 | LR: 2.72e-05
+  Step  4200 | Avg Loss: 1.3065 | LR: 2.70e-05
+  Step  4250 | Avg Loss: 1.2935 | LR: 2.67e-05
+  Step  4300 | Avg Loss: 1.2367 | LR: 2.64e-05
+  Step  4350 | Avg Loss: 1.3243 | LR: 2.61e-05
+  Step  4400 | Avg Loss: 1.2283 | LR: 2.58e-05
+  Step  4450 | Avg Loss: 1.2588 | LR: 2.56e-05
+  Step  4500 | Avg Loss: 1.2743 | LR: 2.53e-05
+  Step  4550 | Avg Loss: 1.1173 | LR: 2.50e-05
+  Step  4600 | Avg Loss: 1.2832 | LR: 2.47e-05
+  Step  4650 | Avg Loss: 1.2610 | LR: 2.44e-05
+  Step  4700 | Avg Loss: 1.2505 | LR: 2.42e-05
+  Step  4750 | Avg Loss: 1.2303 | LR: 2.39e-05
+  Step  4800 | Avg Loss: 1.3154 | LR: 2.36e-05
+  Step  4850 | Avg Loss: 1.2395 | LR: 2.33e-05
+  Step  4900 | Avg Loss: 1.2069 | LR: 2.30e-05
+  Step  4950 | Avg Loss: 1.1851 | LR: 2.28e-05
+  Step  5000 | Avg Loss: 1.2372 | LR: 2.25e-05
+  [Checkpoint] Saved periodic state at global step 5000
+  Step  5050 | Avg Loss: 1.1570 | LR: 2.22e-05
+  Step  5100 | Avg Loss: 1.3602 | LR: 2.19e-05
+  Step  5150 | Avg Loss: 1.2397 | LR: 2.16e-05
+  Step  5200 | Avg Loss: 1.2398 | LR: 2.13e-05
+  Step  5250 | Avg Loss: 1.1633 | LR: 2.11e-05
+  Step  5300 | Avg Loss: 1.3131 | LR: 2.08e-05
+  Step  5350 | Avg Loss: 1.2627 | LR: 2.05e-05
+  Step  5400 | Avg Loss: 1.2755 | LR: 2.02e-05
+  Step  5450 | Avg Loss: 1.3026 | LR: 1.99e-05
+  Step  5500 | Avg Loss: 1.2143 | LR: 1.97e-05
+  Step  5550 | Avg Loss: 1.2363 | LR: 1.94e-05
+  Step  5600 | Avg Loss: 1.2732 | LR: 1.91e-05
+  Step  5650 | Avg Loss: 1.1816 | LR: 1.88e-05
+  Step  5700 | Avg Loss: 1.1867 | LR: 1.85e-05
+  Step  5750 | Avg Loss: 1.2111 | LR: 1.83e-05
+  Step  5800 | Avg Loss: 1.2484 | LR: 1.80e-05
+  Step  5850 | Avg Loss: 1.1485 | LR: 1.77e-05
+  Step  5900 | Avg Loss: 1.2320 | LR: 1.74e-05
+  Step  5950 | Avg Loss: 1.2666 | LR: 1.71e-05
+  Step  6000 | Avg Loss: 1.3333 | LR: 1.69e-05
+  [Checkpoint] Saved periodic state at global step 6000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 2 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 2 Summary:
+  Val Loss         : 1.5165
+  Val Accuracy     : 0.4894
+  Val Balanced Acc : 0.5103
+  Val Macro-F1     : 0.5003
+  Elapsed Time     : 10878.6s
+  >>> New best validation balanced accuracy: 0.5103! Saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints/best.ckpt
+
+--- Epoch 3/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step  6050 | Avg Loss: 1.2493 | LR: 1.66e-05
+  Step  6100 | Avg Loss: 1.2373 | LR: 1.63e-05
+  Step  6150 | Avg Loss: 1.2263 | LR: 1.60e-05
+  Step  6200 | Avg Loss: 1.1568 | LR: 1.57e-05
+  Step  6250 | Avg Loss: 1.2689 | LR: 1.54e-05
+  Step  6300 | Avg Loss: 1.3112 | LR: 1.52e-05
+  Step  6350 | Avg Loss: 1.1752 | LR: 1.49e-05
+  Step  6400 | Avg Loss: 1.2377 | LR: 1.46e-05
+  Step  6450 | Avg Loss: 1.2380 | LR: 1.43e-05
+  Step  6500 | Avg Loss: 1.2367 | LR: 1.40e-05
+  Step  6550 | Avg Loss: 1.1660 | LR: 1.38e-05
+  Step  6600 | Avg Loss: 1.3241 | LR: 1.35e-05
+  Step  6650 | Avg Loss: 1.2058 | LR: 1.32e-05
+  Step  6700 | Avg Loss: 1.1977 | LR: 1.29e-05
+  Step  6750 | Avg Loss: 1.2604 | LR: 1.26e-05
+  Step  6800 | Avg Loss: 1.2430 | LR: 1.24e-05
+  Step  6850 | Avg Loss: 1.2345 | LR: 1.21e-05
+  Step  6900 | Avg Loss: 1.1781 | LR: 1.18e-05
+  Step  6950 | Avg Loss: 1.1852 | LR: 1.15e-05
+  Step  7000 | Avg Loss: 1.2319 | LR: 1.12e-05
+  [Checkpoint] Saved periodic state at global step 7000
+  Step  7050 | Avg Loss: 1.2224 | LR: 1.10e-05
+  Step  7100 | Avg Loss: 1.2712 | LR: 1.07e-05
+  Step  7150 | Avg Loss: 1.3018 | LR: 1.04e-05
+  Step  7200 | Avg Loss: 1.2044 | LR: 1.01e-05
+  Step  7250 | Avg Loss: 1.1729 | LR: 9.83e-06
+  Step  7300 | Avg Loss: 1.2386 | LR: 9.55e-06
+  Step  7350 | Avg Loss: 1.3224 | LR: 9.27e-06
+  Step  7400 | Avg Loss: 1.1819 | LR: 8.99e-06
+  Step  7450 | Avg Loss: 1.2285 | LR: 8.71e-06
+  Step  7500 | Avg Loss: 1.1898 | LR: 8.43e-06
+  Step  7550 | Avg Loss: 1.2098 | LR: 8.15e-06
+  Step  7600 | Avg Loss: 1.1872 | LR: 7.87e-06
+  Step  7650 | Avg Loss: 1.2549 | LR: 7.58e-06
+  Step  7700 | Avg Loss: 1.1707 | LR: 7.30e-06
+  Step  7750 | Avg Loss: 1.2003 | LR: 7.02e-06
+  Step  7800 | Avg Loss: 1.2226 | LR: 6.74e-06
+  Step  7850 | Avg Loss: 1.1233 | LR: 6.46e-06
+  Step  7900 | Avg Loss: 1.2484 | LR: 6.18e-06
+  Step  7950 | Avg Loss: 1.1538 | LR: 5.90e-06
+  Step  8000 | Avg Loss: 1.2433 | LR: 5.62e-06
+  [Checkpoint] Saved periodic state at global step 8000
+  Step  8050 | Avg Loss: 1.1793 | LR: 5.34e-06
+  Step  8100 | Avg Loss: 1.1850 | LR: 5.06e-06
+  Step  8150 | Avg Loss: 1.1491 | LR: 4.78e-06
+  Step  8200 | Avg Loss: 1.1898 | LR: 4.49e-06
+  Step  8250 | Avg Loss: 1.1977 | LR: 4.21e-06
+  Step  8300 | Avg Loss: 1.2476 | LR: 3.93e-06
+  Step  8350 | Avg Loss: 1.2712 | LR: 3.65e-06
+  Step  8400 | Avg Loss: 1.2050 | LR: 3.37e-06
+  Step  8450 | Avg Loss: 1.1827 | LR: 3.09e-06
+  Step  8500 | Avg Loss: 1.1823 | LR: 2.81e-06
+  Step  8550 | Avg Loss: 1.2056 | LR: 2.53e-06
+  Step  8600 | Avg Loss: 1.2340 | LR: 2.25e-06
+  Step  8650 | Avg Loss: 1.1860 | LR: 1.97e-06
+  Step  8700 | Avg Loss: 1.2310 | LR: 1.69e-06
+  Step  8750 | Avg Loss: 1.1762 | LR: 1.40e-06
+  Step  8800 | Avg Loss: 1.1291 | LR: 1.12e-06
+  Step  8850 | Avg Loss: 1.2057 | LR: 8.43e-07
+  Step  8900 | Avg Loss: 1.2106 | LR: 5.62e-07
+  Step  8950 | Avg Loss: 1.2642 | LR: 2.81e-07
+  Step  9000 | Avg Loss: 1.1757 | LR: 0.00e+00
+  [Checkpoint] Saved periodic state at global step 9000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 3 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 3 Summary:
+  Val Loss         : 1.4966
+  Val Accuracy     : 0.4778
+  Val Balanced Acc : 0.5094
+  Val Macro-F1     : 0.4861
+  Elapsed Time     : 10878.1s
+
+Training complete. Summary saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/training_summary.json
+Stage 3 completed at Wed Dec  2 06:11:06 PST 2026
+
+>>> STAGE 4: Test Evaluation on Held-Out Intervals
+Evaluating Custom Enformer (checkpoints/best.ckpt)...
+Loading custom model on cuda (amp=True, dtype=torch.bfloat16)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Evaluating 185,550 test intervals (batch_size=8, num_workers=4)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  Processed 500/23194 batches...
+  Processed 1000/23194 batches...
+  Processed 1500/23194 batches...
+  Processed 2000/23194 batches...
+  Processed 2500/23194 batches...
+  Processed 3000/23194 batches...
+  Processed 3500/23194 batches...
+  Processed 4000/23194 batches...
+  Processed 4500/23194 batches...
+  Processed 5000/23194 batches...
+  Processed 5500/23194 batches...
+  Processed 6000/23194 batches...
+  Processed 6500/23194 batches...
+  Processed 7000/23194 batches...
+  Processed 7500/23194 batches...
+  Processed 8000/23194 batches...
+  Processed 8500/23194 batches...
+  Processed 9000/23194 batches...
+  Processed 9500/23194 batches...
+  Processed 10000/23194 batches...
+  Processed 10500/23194 batches...
+  Processed 11000/23194 batches...
+  Processed 11500/23194 batches...
+  Processed 12000/23194 batches...
+  Processed 12500/23194 batches...
+  Processed 13000/23194 batches...
+  Processed 13500/23194 batches...
+  Processed 14000/23194 batches...
+  Processed 14500/23194 batches...
+  Processed 15000/23194 batches...
+  Processed 15500/23194 batches...
+  Processed 16000/23194 batches...
+  Processed 16500/23194 batches...
+  Processed 17000/23194 batches...
+  Processed 17500/23194 batches...
+  Processed 18000/23194 batches...
+  Processed 18500/23194 batches...
+  Processed 19000/23194 batches...
+  Processed 19500/23194 batches...
+  Processed 20000/23194 batches...
+  Processed 20500/23194 batches...
+  Processed 21000/23194 batches...
+  Processed 21500/23194 batches...
+  Processed 22000/23194 batches...
+  Processed 22500/23194 batches...
+  Processed 23000/23194 batches...
+==============================================================================
+EVALUATION REPORT: CUSTOM_ENFORMER_16STATE
+==============================================================================
+Total Evaluated Samples : 185,550
+Overall Accuracy        : 50.38%
+Balanced Accuracy       : 52.29%
+Macro-F1                : 0.5032
+Weighted-F1             : 0.4971
+------------------------------------------------------------------------------
+State        Idx  Precision     Recall   F1-Score    Support
+------------------------------------------------------------------------------
+Acet           0     34.76%     36.17%     0.3545      12356
+BivProm        1     53.66%     59.14%     0.5627       4058
+DNase          2     44.10%     54.15%     0.4861       1651
+EnhA           3     49.25%     38.06%     0.4294      15655
+EnhWk          4     41.70%     25.25%     0.3145      14270
+GapArtf        5     50.30%     70.52%     0.5872       2758
+HET            6     67.34%     58.08%     0.6237      25715
+PromF          7     65.26%     70.67%     0.6786       8078
+Quies          8     49.09%     41.67%     0.4507      16875
+ReprPC         9     51.68%     66.92%     0.5832      17924
+TSS           10     58.87%     35.19%     0.4405       2367
+Tx            11     45.96%     37.59%     0.4136      17230
+TxEnh         12     46.78%     62.58%     0.5354      13521
+TxEx          13     47.81%     67.32%     0.5591      10719
+TxWk          14     46.03%     45.75%     0.4589      16338
+znf           15     49.67%     67.54%     0.5724       6035
+==============================================================================
+Existing Genentech baseline results found at results/genentech_enformer_16state_metrics.json; reusing.
+Stage 4 completed at Wed Dec  2 11:27:40 PST 2026
+
+>>> STAGE 5: Head-to-Head Comparative Analysis
+==================================================================================
+CONTROLLED HEAD-TO-HEAD BENCHMARK: UCLA CUSTOM ENFORMER VS GENENTECH
+Genentech Original 16-State Full-Stack Chromatin Prediction Task
+==================================================================================
+
+1. OVERALL METRICS COMPARISON
+----------------------------------------------------------------------------------
+Metric                    |  Custom Enformer |        Genentech |       Difference
+----------------------------------------------------------------------------------
+Accuracy                  |           50.38% |           57.56% |           -7.18%
+Balanced Accuracy         |           52.29% |           54.99% |           -2.70%
+Macro-F1                  |           0.5032 |           0.0841 |          +0.4190
+Weighted-F1               |           0.4971 |           0.6949 |          -0.1979
+----------------------------------------------------------------------------------
+
+2. PER-CLASS F1-SCORE AND RECALL COMPARISON
+----------------------------------------------------------------------------------
+State        |  Cust F1   Gen F1  Delta F1 | Cust Rec  Gen Rec Delta Rec |  Support
+----------------------------------------------------------------------------------
+Acet         |   0.3545   0.4601   -0.1056 |    36.2%    30.1%     +6.1% |    12356
+BivProm      |   0.5627   0.0000   +0.5627 |    59.1%     0.0%    +59.1% |     4058
+DNase        |   0.4861   0.0000   +0.4861 |    54.1%     0.0%    +54.1% |     1651
+EnhA         |   0.4294   0.0000   +0.4294 |    38.1%     0.0%    +38.1% |    15655
+EnhWk        |   0.3145   0.0000   +0.3145 |    25.2%     0.0%    +25.2% |    14270
+GapArtf      |   0.5872   0.8858   -0.2986 |    70.5%    79.9%     -9.4% |     2758
+HET          |   0.6237   0.0000   +0.6237 |    58.1%     0.0%    +58.1% |    25715
+PromF        |   0.6786   0.0000   +0.6786 |    70.7%     0.0%    +70.7% |     8078
+Quies        |   0.4507   0.0000   +0.4507 |    41.7%     0.0%    +41.7% |    16875
+ReprPC       |   0.5832   0.0000   +0.5832 |    66.9%     0.0%    +66.9% |    17924
+TSS          |   0.4405   0.0000   +0.4405 |    35.2%     0.0%    +35.2% |     2367
+Tx           |   0.4136   0.0000   +0.4136 |    37.6%     0.0%    +37.6% |    17230
+TxEnh        |   0.5354   0.0000   +0.5354 |    62.6%     0.0%    +62.6% |    13521
+TxEx         |   0.5591   0.0000   +0.5591 |    67.3%     0.0%    +67.3% |    10719
+TxWk         |   0.4589   0.0000   +0.4589 |    45.7%     0.0%    +45.7% |    16338
+znf          |   0.5724   0.0000   +0.5724 |    67.5%     0.0%    +67.5% |     6035
+==================================================================================
+
+3. SUMMARY INTERPRETATION
+----------------------------------------------------------------------------------
+- Custom Enformer Balanced Accuracy: 52.29% vs Genentech: 54.99% (Delta: -2.70%)
+- Custom Enformer Overall Accuracy : 50.38% vs Genentech: 57.56% (Delta: -7.18%)
+- Custom Enformer Macro-F1         : 0.5032 vs Genentech: 0.0841 (Delta: +0.4190)
+==================================================================================
+Stage 5 completed at Wed Dec  2 11:27:41 PST 2026
+
+>>> STAGE 6: Genome-Wide Inference
+Loading Custom Enformer model from checkpoints/best.ckpt onto cuda (batch_size=8, amp=True, dtype=torch.bfloat16)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Running genome-wide inference for chromosomes: ['chr1', 'chr2', 'chr3', 'chr4', 'chr5', 'chr6', 'chr7', 'chr8', 'chr9', 'chr10', 'chr11', 'chr12', 'chr13', 'chr14', 'chr15', 'chr16', 'chr17', 'chr18', 'chr19', 'chr20', 'chr21', 'chr22', 'chrX', 'chrY']
+Processing chr1...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  chr1: 304,393 intervals generated
+Processing chr2...
+  chr2: 319,522 intervals generated
+Processing chr3...
+  chr3: 266,921 intervals generated
+Processing chr4...
+  chr4: 241,272 intervals generated
+Processing chr5...
+  chr5: 234,946 intervals generated
+Processing chr6...
+  chr6: 229,965 intervals generated
+Processing chr7...
+  chr7: 207,075 intervals generated
+Processing chr8...
+  chr8: 189,071 intervals generated
+Processing chr9...
+  chr9: 154,158 intervals generated
+Processing chr10...
+  chr10: 169,235 intervals generated
+Processing chr11...
+  chr11: 166,774 intervals generated
+Processing chr12...
+  chr12: 177,104 intervals generated
+Processing chr13...
+  chr13: 119,645 intervals generated
+Processing chr14...
+  chr14: 121,331 intervals generated
+Processing chr15...
+  chr15: 109,523 intervals generated
+Processing chr16...
+  chr16: 103,188 intervals generated
+Processing chr17...
+  chr17: 105,368 intervals generated
+Processing chr18...
+  chr18: 99,535 intervals generated
+Processing chr19...
+  chr19: 70,328 intervals generated
+Processing chr20...
+  chr20: 80,715 intervals generated
+Processing chr21...
+  chr21: 50,566 intervals generated
+Processing chr22...
+  chr22: 44,848 intervals generated
+Processing chrX...
+  chrX: 207,135 intervals generated
+Processing chrY...
+  chrY: 31,444 intervals generated
+Writing 3,804,062 total intervals to predictions/custom_enformer_16state_predictions.bed.gz...
+Inference completed successfully.
+Stage 6 completed at Wed Dec  2 12:14:36 PST 2026
+
+==============================================================================
+PIPELINE COMPLETED SUCCESSFULLY: Wed Dec  2 12:14:36 PST 2026
+==============================================================================

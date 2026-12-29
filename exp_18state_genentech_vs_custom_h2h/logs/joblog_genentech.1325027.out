@@ -1,0 +1,49 @@
+==============================================================================
+Genentech Enformer Fine-Tuning Pipeline
+Job ID   : 1325027
+Hostname : g5
+Start    : Tue Nov 10 15:59:05 PST 2026
+==============================================================================
+Python: /u/home/a/aparikh/.conda/envs/luke/bin/python (Python 3.10.18)
+GPU status:
+Tue Nov 10 15:59:05 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1080 Ti     On  |   00000000:AF:00.0 Off |                  N/A |
+| 20%   20C    P8              8W /  250W |       0MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+mkdir: cannot create directory ‘/var/spool/slurmd/job1325027/playground’: Permission denied
+mkdir: cannot create directory ‘/var/spool/slurmd/job1325027/playground’: Permission denied
+mkdir: cannot create directory ‘/var/spool/slurmd/job1325027/playground’: Permission denied
+mkdir: cannot create directory ‘/var/spool/slurmd/job1325027/playground’: Permission denied
+mkdir: cannot create directory ‘/var/spool/slurmd/job1325027/playground’: Permission denied
+mkdir: cannot create directory ‘/var/spool/slurmd/job1325027/playground’: Permission denied
+Cell Tag           : IHECRE00000001
+Training dataset   : /var/spool/slurmd/job1325027/sample/binned_dataframe_IHECRE00000001/train_shards (raw)
+Validation dataset : /var/spool/slurmd/job1325027/sample/binned_dataframe_IHECRE00000001/valid_shards
+Test dataset       : /var/spool/slurmd/job1325027/sample/binned_dataframe_IHECRE00000001/test_shards
+Checkpoints dir    : /var/spool/slurmd/job1325027/playground/genentech/checkpoints_IHECRE00000001
+Results dir        : /var/spool/slurmd/job1325027/playground/genentech/results_IHECRE00000001
+Predictions file   : /var/spool/slurmd/job1325027/playground/genentech/predictions/genentech_predictions_IHECRE00000001_all_chromosomes.bed.gz
+Hyperparameters    : Epochs=3, LR=5e-5, Batch=1, GradAccum=10, Precision=bf16
+==============================================================================
+
+### Stage 1/5: Smoke Test & Pretrained Weight Verification ###
+tee: /var/spool/slurmd/job1325027/playground/genentech/logs_IHECRE00000001/smoke_test.log: No such file or directory
+python: can't open file '/var/spool/slurmd/job1325027/playground/smoke_test_genentech.py': [Errno 2] No such file or directory
+ERROR: Smoke test failed. See /var/spool/slurmd/job1325027/playground/genentech/logs_IHECRE00000001/smoke_test.log

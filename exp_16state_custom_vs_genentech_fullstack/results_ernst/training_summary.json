@@ -1,0 +1,34 @@
+{
+  "history": [
+    {
+      "accuracy": 0.0952,
+      "balanced_accuracy": 0.0625,
+      "macro_f1": 0.010865595325054784,
+      "weighted_f1": 0.016550474799123447,
+      "val_loss": NaN,
+      "epoch": 1,
+      "epoch_time_s": 57193.217423677444
+    },
+    {
+      "accuracy": 0.0952,
+      "balanced_accuracy": 0.0625,
+      "macro_f1": 0.010865595325054784,
+      "weighted_f1": 0.016550474799123447,
+      "val_loss": NaN,
+      "epoch": 2,
+      "epoch_time_s": 55982.64550280571
+    },
+    {
+      "accuracy": 0.0952,
+      "balanced_accuracy": 0.0625,
+      "macro_f1": 0.010865595325054784,
+      "weighted_f1": 0.016550474799123447,
+      "val_loss": NaN,
+      "epoch": 3,
+      "epoch_time_s": 55884.57033038139
+    }
+  ],
+  "best_val_balanced_acc": 0.0625,
+  "total_steps": 7500,
+  "final_epoch": 3
+}

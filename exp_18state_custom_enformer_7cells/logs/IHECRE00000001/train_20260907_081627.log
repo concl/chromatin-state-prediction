@@ -1,0 +1,36 @@
+python playground/finetune_enformer.py --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified --val_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards --batch_size 1 --epochs 3 --lr 5e-5 --seed 42 --select_by balanced_acc --best_model_path /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000001_raw_final_best.pt --weight_source raw --raw_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards --val_max_windows 0 --output_dir /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000001_raw_final.pt --checkpoint_dir /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000001 --mixed_precision bf16 --shuffle_shards
+[RANK 0] Detected kernel version 3.10.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+==============================================================================
+finetune_enformer.py configuration
+==============================================================================
+  train data_dir                : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified
+  val_data_dir                  : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards
+  epochs                        : 3
+  batch_size                    : 1
+  gradient_accumulation_steps   : 10
+  windows per optimizer step    : 10
+  max_steps_per_epoch           : (uncapped)
+  shuffle_shards                : True
+  shuffle_buffer_size           : 2000
+  seed                          : 42
+  lr                            : 5e-05
+  warmup_steps                  : 100
+  mixed_precision               : bf16
+  deterministic                 : False
+  num_workers                   : 4
+  prefetch_factor               : 4
+  select_by                     : balanced_acc
+  val_max_windows               : (full split)
+  weight_source                 : raw
+  class weights computed from   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards
+  output_dir (final epoch)      : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000001_raw_final.pt
+  best_model_path               : /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000001_raw_final_best.pt
+  checkpoint_dir                : /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000001
+  num_processes                 : 1
+==============================================================================
+
+Starting distributed training using '/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified'...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Computing class weights from dataset...
+Stage 2 process exit code: 0 (at Mon Sep  7 21:02:31 PDT 2026)

@@ -1,0 +1,169 @@
+Job 14693838 started on: g8
+Start time: Mon Sep  7 10:08:07 PDT 2026
+Python location: /u/home/a/aparikh/.conda/envs/luke/bin/python
+Python 3.10.18
+Checking GPU
+Mon Sep  7 10:08:08 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 550.163.01             Driver Version: 550.163.01     CUDA Version: 12.4     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla V100-PCIE-32GB           On  |   00000000:86:00.0 Off |                    0 |
+| N/A   37C    P0             27W /  250W |       1MiB /  32768MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+ Storage configuration
+==============================================================================
+  ENFORMER_DIR    : /u/home/a/aparikh/enformer
+  PLAYGROUND_DIR  : /u/home/a/aparikh/enformer/playground
+  SAMPLE_DIR      : /u/home/a/aparikh/enformer/sample
+  EXPERIMENTS_DIR : /u/home/a/aparikh/enformer/experiments
+  SCRATCH_ROOT    : /u/scratch/a/aparikh/enformer
+  scratch free    : 9.3P avail (3% used)
+  home quota      : 28091M used of 57221M
+  symlinked out   : 13 item(s) -> scratch
+==============================================================================
+
+
+==============================================================================
+ RUN CONFIGURATION
+==============================================================================
+ training mode             : stratified
+ from stage                : 1
+ tag filter                : IHECRE00000004
+ cell types this run (N)   : 1
+ epochs                    : 3
+ batch_size                : 1
+ windows per opt. step     : 10
+ learning rate             : 5e-5
+ seed                      : 42
+ train flags               : --shuffle_shards
+ select_by                 : balanced_acc
+ weight_source             : raw
+ val_max_windows           : (full split)
+ target_window_budget      : 10000
+ rarity_quantile           : 0.25
+ rare_coverage_floor       : 0.95
+ num_processes             : 1
+ mixed_precision           : bf16
+ state file                : /u/home/a/aparikh/enformer/automated_pipeline/processed_cells.txt
+==============================================================================
+
+>>> Standalone run for tag IHECRE00000004 (from-stage 1) <<<
+==============================================================
+ BED file : /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000004.3_18_ChromHMM.bed.gz
+ Tag      : IHECRE00000004
+ Shards   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004
+ Train on : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified
+ Epochs   : 3  Batch size: 1  LR: 5e-5  Seed: 42
+ Mode     : stratified (train flags: --shuffle_shards)
+ Select by: balanced_acc   Weight source: raw
+ From stage: 1
+==============================================================
+
+### Stage 1/5: Generating no-leakage shards (IHECRE00000004) ###
+python /u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py --annotation_bed_file /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000004.3_18_ChromHMM.bed.gz --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004 --index_bed /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed
+Loading interval index from /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed ...
+  38161 intervals, window=196,608 bp, bins=1536 × 128 bp, splits=['train', 'valid', 'test']
+Loading annotation track: /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000004.3_18_ChromHMM.bed.gz ...
+  ✓ chr1: 3259 intervals written
+  ✓ chr10: 1906 intervals written
+  ✓ chr11: 1739 intervals written
+  ✓ chr12: 1928 intervals written
+  ✓ chr13: 1324 intervals written
+  ✓ chr14: 753 intervals written
+  ✓ chr15: 1106 intervals written
+  ✓ chr16: 1062 intervals written
+  ✓ chr17: 1098 intervals written
+  ✓ chr18: 1052 intervals written
+  ✓ chr19: 577 intervals written
+  ✓ chr2: 3101 intervals written
+  ✓ chr20: 669 intervals written
+  ✓ chr21: 480 intervals written
+  ✓ chr22: 467 intervals written
+  ✓ chr3: 2797 intervals written
+  ✓ chr4: 2804 intervals written
+  ✓ chr5: 2581 intervals written
+  ✓ chr6: 2380 intervals written
+  ✓ chr7: 2141 intervals written
+  ✓ chr8: 2090 intervals written
+  ✓ chr9: 1637 intervals written
+  ✓ chrX: 1210 intervals written
+Done.
+train: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards
+valid: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/valid_shards
+test: /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/test_shards
+
+### Stage 1b/5: Building stratified training sample (IHECRE00000004) ###
+python /u/home/a/aparikh/enformer/automated_pipeline/build_stratified_sample.py --train_shards_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified --tag IHECRE00000004 --target_window_budget 10000 --rarity_quantile 0.25 --rare_coverage_floor 0.95 --seed 42
+==============================================================================
+build_stratified_sample.py configuration
+==============================================================================
+  tag                   : IHECRE00000004
+  train_shards_dir      : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards
+  output_dir            : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified
+  target_window_budget  : 10000
+  rarity_metric         : window_frac
+  rarity_quantile       : 0.25
+  rarity_max_frac       : None
+  rarity_presence_ceiling: 0.5
+  rare_coverage_floor   : 0.95
+  common_ratio          : (budget-driven)
+  strict_budget         : False
+  seed                  : 42
+  index_cache           : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/window_index.npz
+  audit_json            : /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/stratification_audit.json
+  dry_run               : False
+==============================================================================
+
+Reusing cached window index: /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified/window_index.npz
+
+==============================================================================
+STRATIFICATION AUDIT
+==============================================================================
+Windows before : 34,012
+Windows after  : 10,000  (29.4% of train)
+Rare classes   : 7_EnhG1, 8_EnhG2, 9_EnhA1, 15_EnhBiv
+Rarity rule    : window_frac, bottom quantile 0.25
+Coverage floor : 0.95
+Budget         : 10,000 windows (binding constraint: target_window_budget)
+Seed           : 42
+
+         class  win before  win after  coverage  bin% before  bin% after
+------------------------------------------------------------------------
+        1_TssA       7,735      4,703    0.608        0.3008%     0.7289%
+     2_TssFlnk      10,104      5,400    0.534        0.3017%     0.5949%
+    3_TssFlnkU       5,437      3,904    0.718        0.1341%     0.4044%
+    4_TssFlnkD       8,084      4,997    0.618        0.2148%     0.5745%
+          5_Tx       6,907      4,179    0.605        1.7644%     4.3127%
+        6_TxWk      12,736      6,653    0.522        9.5762%    17.5315%
+       7_EnhG1       2,801      2,672    0.954 *      0.1923%     0.6520%
+       8_EnhG2         675        674    0.999 *      0.0283%     0.0962%
+       9_EnhA1       4,347      4,143    0.953 *      0.1805%     0.6110%
+      10_EnhA2       5,032      3,378    0.671        0.1195%     0.3159%
+      11_EnhWk      12,652      6,736    0.532        1.3429%     3.5565%
+   12_ZNF/Rpts       6,831      2,014    0.295        0.2769%     0.2988%
+        13_Het      18,852      3,775    0.200        6.5368%     2.4694%
+     14_TssBiv       7,406      4,885    0.660        0.3761%     0.9814%
+     15_EnhBiv       5,000      4,770    0.954 *      0.0996%     0.3362%
+     16_ReprPC       9,808      5,457    0.556        1.4006%     3.4346%
+   17_ReprPCWk      13,457      6,310    0.469        7.5670%    13.4876%
+      18_Quies      33,207      9,394    0.283       69.5876%    49.6134%
+------------------------------------------------------------------------
+  * = rare class (coverage floor applies)
+==============================================================================
+
+Writing stratified shards to /u/scratch/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000004/train_shards_stratified ...
+  wrote train_chr1.parquet: 1,185 windows

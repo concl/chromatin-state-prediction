@@ -1,0 +1,51 @@
+python /u/home/a/aparikh/enformer/playground/compare_models.py --custom_results /u/home/a/aparikh/enformer/experiments/enformer_IHECRE00000001 --genentech_results /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001 --output_dir /u/home/a/aparikh/enformer/playground/genentech/comparison_IHECRE00000001
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+Enformer Architecture Head-to-Head Comparison
+==============================================================================
+  Custom Enformer results   : /u/home/a/aparikh/enformer/experiments/enformer_IHECRE00000001
+  Genentech Enformer results: /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001
+  Comparison output dir     : /u/home/a/aparikh/enformer/playground/genentech/comparison_IHECRE00000001
+==============================================================================
+
+Summary comparison CSV saved to /u/home/a/aparikh/enformer/playground/genentech/comparison_IHECRE00000001/model_comparison.csv
+Per-class comparison CSV saved to /u/home/a/aparikh/enformer/playground/genentech/comparison_IHECRE00000001/per_class_comparison.csv
+Text comparison report saved to /u/home/a/aparikh/enformer/playground/genentech/comparison_IHECRE00000001/comparison_report.txt
+
+==============================================================================
+HEAD-TO-HEAD MODEL COMPARISON REPORT
+Task: 18-Class Cell-Specific Chromatin State Prediction
+==============================================================================
+
+--- Overall Performance Metrics ---
+  Overall Accuracy           | Custom:   0.4498 | Genentech:   0.2455 | Diff:  -0.2043
+  Balanced Accuracy          | Custom:   0.4832 | Genentech:   0.2634 | Diff:  -0.2198
+  Macro Recall               | Custom:      N/A | Genentech:   0.2634 | Diff:      N/A
+  Macro F1                   | Custom:      N/A | Genentech:   0.1291 | Diff:      N/A
+  Weighted F1                | Custom:      N/A | Genentech:   0.2729 | Diff:      N/A
+  Total Evaluated Bins       | Custom:  1735552 | Genentech:  1735552 | Diff:      N/A
+
+--- Per-Class F1 and Recall Breakdown ---
+  State Name     |    Support |  Custom F1 | Genentech F1 |  Delta F1 | Delta Recall
+  --------------------------------------------------------------------------
+  1_TssA         |       5128 |        N/A |       0.3938 |       N/A |      -0.0782
+  2_TssFlnk      |      11821 |        N/A |       0.1764 |       N/A |      -0.1678
+  3_TssFlnkU     |        201 |        N/A |       0.0075 |       N/A |      +0.0249
+  4_TssFlnkD     |       2756 |        N/A |       0.0410 |       N/A |      -0.2340
+  5_Tx           |     105831 |        N/A |       0.1280 |       N/A |      -0.6689
+  6_TxWk         |     197663 |        N/A |       0.1584 |       N/A |      -0.2897
+  7_EnhG1        |       7620 |        N/A |       0.0337 |       N/A |      -0.4292
+  8_EnhG2        |        171 |        N/A |       0.0031 |       N/A |      -0.5497
+  9_EnhA1        |       1518 |        N/A |       0.0294 |       N/A |      -0.5039
+  10_EnhA2       |       1310 |        N/A |       0.0174 |       N/A |      -0.1381
+  11_EnhWk       |      53298 |        N/A |       0.2106 |       N/A |      -0.1504
+  12_ZNF/Rpts    |      52547 |        N/A |       0.1473 |       N/A |      -0.0813
+  13_Het         |     115116 |        N/A |       0.1295 |       N/A |      -0.1822
+  14_TssBiv      |        651 |        N/A |       0.0435 |       N/A |      +0.0461
+  15_EnhBiv      |        645 |        N/A |       0.0068 |       N/A |      -0.1194
+  16_ReprPC      |      45520 |        N/A |       0.1417 |       N/A |      -0.1416
+  17_ReprPCWk    |     473597 |        N/A |       0.2641 |       N/A |      -0.0731
+  18_Quies       |     660159 |        N/A |       0.3921 |       N/A |      -0.2195
+
+==============================================================================

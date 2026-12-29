@@ -1,0 +1,21 @@
+python /u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py --annotation_bed_file /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000001.4_18_ChromHMM.bed.gz --output_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001 --index_bed /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed
+[RANK 0] Detected kernel version 3.10.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+Loading interval index from /u/home/a/aparikh/enformer/sample/enformer_sequences/data_human_sequences_enformer.bed ...
+  38161 intervals, window=196,608 bp, bins=1536 × 128 bp, splits=['train', 'valid', 'test']
+Loading annotation track: /u/project/ernst/ernst/IHEC/FOURCOLS_NOHEADER_BROWSERFILES_ANNOTATIONS_MERGEDBINARY_BYCELLWITHIMPUTED_EPIATLAS_INCLUDEONLY/IHECRE00000001.4_18_ChromHMM.bed.gz ...
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py", line 57, in <module>
+    main()
+  File "/u/home/a/aparikh/enformer/automated_pipeline/generate_shards.py", line 51, in main
+    result = generate_shards_from_index(**kwargs)
+  File "/u/home/a/aparikh/enformer/templates/data.py", line 496, in generate_shards_from_index
+    fasta_str = decompress_chromosome(chrom)
+  File "/u/home/a/aparikh/enformer/templates/data.py", line 75, in decompress_chromosome
+    return f.read()
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/gzip.py", line 301, in read
+    return self._buffer.read(size)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/_compression.py", line 118, in readall
+    while data := self.read(sys.maxsize):
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/gzip.py", line 496, in read
+    uncompress = self._decompressor.decompress(buf, size)
+MemoryError: Unable to allocate output buffer.

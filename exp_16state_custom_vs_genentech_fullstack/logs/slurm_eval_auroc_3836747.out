@@ -1,0 +1,186 @@
+==============================================================================
+16-State Full Test Evaluation (AUROC & Average Precision)
+Job ID   : 3836747
+Hostname : g14
+Start    : Wed Dec  2 17:28:14 PST 2026
+==============================================================================
+Python: /u/home/a/aparikh/.conda/envs/luke/bin/python (Python 3.10.18)
+Wed Dec  2 17:28:14 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.58.03              Driver Version: 595.58.03      CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX A6000               On  |   00000000:2A:00.0 Off |                  Off |
+| 30%   42C    P8             27W /  300W |       1MiB /  49140MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+Resolved: mixed_precision=bf16 eval_batch_size=16
+
+>>> Evaluating Custom Enformer (checkpoints/best.ckpt) on all 185,550 test intervals...
+Loading custom model on cuda (amp=True, dtype=torch.bfloat16)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Evaluating 185,550 test intervals (batch_size=16, num_workers=4)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+  Processed 500/11597 batches...
+  Processed 1000/11597 batches...
+  Processed 1500/11597 batches...
+  Processed 2000/11597 batches...
+  Processed 2500/11597 batches...
+  Processed 3000/11597 batches...
+  Processed 3500/11597 batches...
+  Processed 4000/11597 batches...
+  Processed 4500/11597 batches...
+  Processed 5000/11597 batches...
+  Processed 5500/11597 batches...
+  Processed 6000/11597 batches...
+  Processed 6500/11597 batches...
+  Processed 7000/11597 batches...
+  Processed 7500/11597 batches...
+  Processed 8000/11597 batches...
+  Processed 8500/11597 batches...
+  Processed 9000/11597 batches...
+  Processed 9500/11597 batches...
+  Processed 10000/11597 batches...
+  Processed 10500/11597 batches...
+  Processed 11000/11597 batches...
+  Processed 11500/11597 batches...
+==============================================================================================
+EVALUATION REPORT: CUSTOM_ENFORMER_16STATE
+==============================================================================================
+Total Evaluated Samples : 185,550
+Overall Accuracy        : 50.40%
+Balanced Accuracy       : 52.30%
+Macro-F1                : 0.5033
+Weighted-F1             : 0.4973
+Macro-AUROC             : 0.9245
+Weighted-AUROC          : 0.9089
+Macro-AP (Avg Prec)     : 0.5174
+Weighted-AP (Avg Prec)  : 0.5093
+----------------------------------------------------------------------------------------------
+State        Idx  Precision     Recall   F1-Score      AUROC    AvgPrec    Support
+----------------------------------------------------------------------------------------------
+Acet           0     34.74%     36.15%     0.3543     0.8549     0.3150      12356
+BivProm        1     53.50%     59.12%     0.5617     0.9646     0.5755       4058
+DNase          2     44.21%     54.09%     0.4865     0.9613     0.4567       1651
+EnhA           3     49.24%     38.10%     0.4296     0.8781     0.4378      15655
+EnhWk          4     41.85%     25.28%     0.3152     0.8476     0.3334      14270
+GapArtf        5     50.37%     70.67%     0.5882     0.9614     0.6577       2758
+HET            6     67.40%     58.10%     0.6240     0.9226     0.6772      25715
+PromF          7     65.28%     70.65%     0.6786     0.9781     0.7393       8078
+Quies          8     49.15%     41.71%     0.4513     0.8798     0.4560      16875
+ReprPC         9     51.69%     66.99%     0.5835     0.9226     0.6034      17924
+TSS           10     58.76%     35.15%     0.4399     0.9815     0.5179       2367
+Tx            11     46.00%     37.59%     0.4137     0.9014     0.4481      17230
+TxEnh         12     46.79%     62.58%     0.5355     0.9324     0.5079      13521
+TxEx          13     47.80%     67.31%     0.5590     0.9486     0.5593      10719
+TxWk          14     46.00%     45.77%     0.4589     0.8971     0.4274      16338
+znf           15     49.74%     67.57%     0.5730     0.9608     0.5660       6035
+==============================================================================================
+
+>>> Evaluating Genentech Baseline (model.ckpt) on all 185,550 test intervals...
+Loading genentech model on cuda (amp=True, dtype=torch.bfloat16)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Evaluating 185,550 test intervals (batch_size=256, num_workers=4)...
+  Processed 500/725 batches...
+==============================================================================================
+EVALUATION REPORT: GENENTECH_ENFORMER_16STATE
+==============================================================================================
+Total Evaluated Samples : 185,550
+Overall Accuracy        : 33.49%
+Balanced Accuracy       : 43.75%
+Macro-F1                : 0.3750
+Weighted-F1             : 0.3323
+Macro-AUROC             : 0.8609
+Weighted-AUROC          : 0.8278
+Macro-AP (Avg Prec)     : 0.4114
+Weighted-AP (Avg Prec)  : 0.3544
+----------------------------------------------------------------------------------------------
+State        Idx  Precision     Recall   F1-Score      AUROC    AvgPrec    Support
+----------------------------------------------------------------------------------------------
+Acet           0     23.24%     29.73%     0.2609     0.7973     0.2091      12356
+BivProm        1     24.27%     54.63%     0.3361     0.9374     0.3580       4058
+DNase          2     47.11%     85.34%     0.6071     0.9905     0.7531       1651
+EnhA           3     38.94%     29.65%     0.3367     0.8146     0.3368      15655
+EnhWk          4     34.76%     26.83%     0.3028     0.8145     0.2947      14270
+GapArtf        5     34.73%     79.99%     0.4844     0.9517     0.7029       2758
+HET            6     59.57%     24.69%     0.3491     0.8236     0.4985      25715
+PromF          7     51.22%     59.06%     0.5486     0.9556     0.6368       8078
+Quies          8     35.36%     36.76%     0.3605     0.8511     0.3610      16875
+ReprPC         9     28.61%     28.69%     0.2865     0.7652     0.2521      17924
+TSS           10     58.94%     83.02%     0.6894     0.9952     0.8015       2367
+Tx            11     35.21%     26.09%     0.2997     0.8072     0.3196      17230
+TxEnh         12     30.24%     26.64%     0.2832     0.8252     0.2770      13521
+TxEx          13     28.75%     53.43%     0.3738     0.8821     0.3565      10719
+TxWk          14     34.11%     24.90%     0.2878     0.7781     0.2880      16338
+znf           15     14.18%     30.49%     0.1936     0.7850     0.1362       6035
+==============================================================================================
+
+>>> Running Head-to-Head Comparison...
+====================================================================================================================
+CONTROLLED HEAD-TO-HEAD BENCHMARK: UCLA CUSTOM ENFORMER VS GENENTECH
+Genentech Original 16-State Full-Stack Chromatin Prediction Task
+====================================================================================================================
+
+1. OVERALL METRICS COMPARISON
+--------------------------------------------------------------------------------------------------------------------
+Metric                    |  Custom Enformer |        Genentech |       Difference
+--------------------------------------------------------------------------------------------------------------------
+Accuracy                  |           50.40% |           33.49% |          +16.91%
+Balanced Accuracy         |           52.30% |           43.75% |           +8.55%
+Macro-F1                  |           0.5033 |           0.3750 |          +0.1283
+Weighted-F1               |           0.4973 |           0.3323 |          +0.1650
+Macro-AUROC               |           0.9245 |           0.8609 |          +0.0636
+Weighted-AUROC            |           0.9089 |           0.8278 |          +0.0811
+Macro-AP                  |           0.5174 |           0.4114 |          +0.1060
+Weighted-AP               |           0.5093 |           0.3544 |          +0.1549
+--------------------------------------------------------------------------------------------------------------------
+
+2. PER-CLASS F1-SCORE, RECALL, AUROC, AND AVERAGE PRECISION COMPARISON
+--------------------------------------------------------------------------------------------------------------------
+State        | Cust F1  Gen F1      dF1 | Cust AUC  Gen AUC     dAUC |  Cust AP   Gen AP      dAP |  Support
+--------------------------------------------------------------------------------------------------------------------
+Acet         |  0.3543  0.2609  +0.0934 |   0.8549   0.7973  +0.0576 |   0.3150   0.2091  +0.1059 |    12356
+BivProm      |  0.5617  0.3361  +0.2256 |   0.9646   0.9374  +0.0271 |   0.5755   0.3580  +0.2175 |     4058
+DNase        |  0.4865  0.6071  -0.1205 |   0.9613   0.9905  -0.0292 |   0.4567   0.7531  -0.2964 |     1651
+EnhA         |  0.4296  0.3367  +0.0929 |   0.8781   0.8146  +0.0636 |   0.4378   0.3368  +0.1010 |    15655
+EnhWk        |  0.3152  0.3028  +0.0124 |   0.8476   0.8145  +0.0331 |   0.3334   0.2947  +0.0387 |    14270
+GapArtf      |  0.5882  0.4844  +0.1038 |   0.9614   0.9517  +0.0097 |   0.6577   0.7029  -0.0452 |     2758
+HET          |  0.6240  0.3491  +0.2749 |   0.9226   0.8236  +0.0990 |   0.6772   0.4985  +0.1787 |    25715
+PromF        |  0.6786  0.5486  +0.1299 |   0.9781   0.9556  +0.0225 |   0.7393   0.6368  +0.1025 |     8078
+Quies        |  0.4513  0.3605  +0.0908 |   0.8798   0.8511  +0.0286 |   0.4560   0.3610  +0.0950 |    16875
+ReprPC       |  0.5835  0.2865  +0.2970 |   0.9226   0.7652  +0.1574 |   0.6034   0.2521  +0.3513 |    17924
+TSS          |  0.4399  0.6894  -0.2495 |   0.9815   0.9952  -0.0137 |   0.5179   0.8015  -0.2836 |     2367
+Tx           |  0.4137  0.2997  +0.1140 |   0.9014   0.8072  +0.0941 |   0.4481   0.3196  +0.1285 |    17230
+TxEnh        |  0.5355  0.2832  +0.2522 |   0.9324   0.8252  +0.1072 |   0.5079   0.2770  +0.2309 |    13521
+TxEx         |  0.5590  0.3738  +0.1852 |   0.9486   0.8821  +0.0664 |   0.5593   0.3565  +0.2028 |    10719
+TxWk         |  0.4589  0.2878  +0.1710 |   0.8971   0.7781  +0.1190 |   0.4274   0.2880  +0.1394 |    16338
+znf          |  0.5730  0.1936  +0.3794 |   0.9608   0.7850  +0.1758 |   0.5660   0.1362  +0.4297 |     6035
+====================================================================================================================
+
+3. SUMMARY INTERPRETATION
+--------------------------------------------------------------------------------------------------------------------
+- Custom Enformer Balanced Accuracy: 52.30% vs Genentech: 43.75% (Delta: +8.55%)
+- Custom Enformer Overall Accuracy : 50.40% vs Genentech: 33.49% (Delta: +16.91%)
+- Custom Enformer Macro-F1         : 0.5033 vs Genentech: 0.3750 (Delta: +0.1283)
+- Custom Enformer Macro-AUROC      : 0.9245 vs Genentech: 0.8609
+- Custom Enformer Macro-AP         : 0.5174 vs Genentech: 0.4114
+====================================================================================================================
+==============================================================================
+16-STATE AUROC/AP EVALUATION COMPLETED: Wed Dec  2 22:48:45 PST 2026
+==============================================================================

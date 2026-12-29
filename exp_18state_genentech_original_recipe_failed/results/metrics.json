@@ -1,0 +1,192 @@
+{
+  "overall_accuracy": 0.0029546795486392803,
+  "balanced_accuracy": 0.05555555555555555,
+  "macro_precision": 0.00016414886381329336,
+  "macro_recall": 0.05555555555555555,
+  "macro_f1": 0.000327330570683743,
+  "weighted_f1": 1.7408824971186236e-05,
+  "total_bins": 1735552,
+  "total_correct": 5128,
+  "per_class": [
+    {
+      "class_idx": 0,
+      "state_name": "1_TssA",
+      "accuracy": 1.0,
+      "recall": 1.0,
+      "precision": 0.0029546795486392803,
+      "f1": 0.0058919502723073745,
+      "support": 5128,
+      "predicted_count": 1735552
+    },
+    {
+      "class_idx": 1,
+      "state_name": "2_TssFlnk",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 11821,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 2,
+      "state_name": "3_TssFlnkU",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 201,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 3,
+      "state_name": "4_TssFlnkD",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 2756,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 4,
+      "state_name": "5_Tx",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 105831,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 5,
+      "state_name": "6_TxWk",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 197663,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 6,
+      "state_name": "7_EnhG1",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 7620,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 7,
+      "state_name": "8_EnhG2",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 171,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 8,
+      "state_name": "9_EnhA1",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 1518,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 9,
+      "state_name": "10_EnhA2",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 1310,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 10,
+      "state_name": "11_EnhWk",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 53298,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 11,
+      "state_name": "12_ZNF/Rpts",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 52547,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 12,
+      "state_name": "13_Het",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 115116,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 13,
+      "state_name": "14_TssBiv",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 651,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 14,
+      "state_name": "15_EnhBiv",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 645,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 15,
+      "state_name": "16_ReprPC",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 45520,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 16,
+      "state_name": "17_ReprPCWk",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 473597,
+      "predicted_count": 0
+    },
+    {
+      "class_idx": 17,
+      "state_name": "18_Quies",
+      "accuracy": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "support": 660159,
+      "predicted_count": 0
+    }
+  ]
+}

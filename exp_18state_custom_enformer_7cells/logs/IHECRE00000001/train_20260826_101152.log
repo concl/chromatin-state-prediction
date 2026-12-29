@@ -1,0 +1,36 @@
+accelerate launch --mixed_precision bf16 --num_processes 1 --num_machines 1 --dynamo_backend no playground/finetune_enformer.py --data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards --val_data_dir /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards --batch_size 1 --epochs 1 --lr 5e-5 --output_dir /u/home/a/aparikh/enformer/playground/enformer_IHECRE00000001_raw_final.pt --checkpoint_dir /u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000001
+[RANK 0] Detected kernel version 3.10.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+Starting distributed training using '/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards'...
+Computing class weights from dataset...
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/enformer/playground/finetune_enformer.py", line 138, in <module>
+    main()
+  File "/u/home/a/aparikh/enformer/playground/finetune_enformer.py", line 111, in main
+    raw_weights = ShardedChromatinDataset.compute_class_weights(train_path, num_labels=18)
+  File "/u/home/a/aparikh/enformer/templates/enformer_dataset.py", line 105, in compute_class_weights
+    df = pd.read_parquet(file_path)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/pandas/io/parquet.py", line 669, in read_parquet
+    return impl.read(
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/pandas/io/parquet.py", line 265, in read
+    pa_table = self.api.parquet.read_table(
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/pyarrow/parquet/core.py", line 1824, in read_table
+    return dataset.read(columns=columns, use_threads=use_threads,
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/pyarrow/parquet/core.py", line 1475, in read
+    table = self._dataset.to_table(
+  File "pyarrow/_dataset.pyx", line 589, in pyarrow._dataset.Dataset.to_table
+  File "pyarrow/_dataset.pyx", line 3941, in pyarrow._dataset.Scanner.to_table
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+pyarrow.lib.ArrowMemoryError: realloc of size 805314560 failed
+Traceback (most recent call last):
+  File "/u/home/a/aparikh/.conda/envs/luke/bin/accelerate", line 6, in <module>
+    sys.exit(main())
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/commands/accelerate_cli.py", line 50, in main
+    args.func(args)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/commands/launch.py", line 1407, in launch_command
+    simple_launcher(args)
+  File "/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/accelerate/commands/launch.py", line 993, in simple_launcher
+    raise subprocess.CalledProcessError(returncode=process.returncode, cmd=cmd)
+subprocess.CalledProcessError: Command '['/u/home/a/aparikh/.conda/envs/luke/bin/python3.10', 'playground/finetune_enformer.py', '--data_dir', '/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards', '--val_data_dir', '/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards', '--batch_size', '1', '--epochs', '1', '--lr', '5e-5', '--output_dir', '/u/home/a/aparikh/enformer/playground/enformer_IHECRE00000001_raw_final.pt', '--checkpoint_dir', '/u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000001']' returned non-zero exit status 1.

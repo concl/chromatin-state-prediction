@@ -1,0 +1,661 @@
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+TRAINING UCLA CUSTOM ENFORMER ON GENENTECH 16-STATE FULL-STACK TASK
+==============================================================================
+  Train intervals   : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/train_intervals.parquet
+  Val intervals     : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/val_intervals.parquet
+  Genome directory  : /u/home/a/aparikh/enformer/sample/human_genome
+  Epochs            : 3
+  Micro-batch size  : 1
+  Grad accumulation : 10
+  Effective batch   : 10
+  Learning rate     : 5e-05
+  Warmup steps      : 100
+  Mixed precision   : fp16
+  Checkpoint dir    : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints
+==============================================================================
+
+Class weights (computed from train split):
+  Acet       (idx  0): 0.2816
+  BivProm    (idx  1): 1.5185
+  DNase      (idx  2): 3.5294
+  EnhA       (idx  3): 0.2846
+  EnhWk      (idx  4): 0.2836
+  GapArtf    (idx  5): 1.3482
+  HET        (idx  6): 0.3012
+  PromF      (idx  7): 0.8295
+  Quies      (idx  8): 0.2854
+  ReprPC     (idx  9): 0.2897
+  TSS        (idx 10): 3.0385
+  Tx         (idx 11): 0.2864
+  TxEnh      (idx 12): 0.3815
+  TxEx       (idx 13): 0.6076
+  TxWk       (idx 14): 0.2848
+  znf        (idx 15): 2.4496
+
+--- Epoch 1/3 ---
+  Step    50 | Avg Loss: 27.7666 | LR: 2.40e-05
+  Step   100 | Avg Loss: 27.3249 | LR: 4.90e-05
+  Step   150 | Avg Loss: 26.4759 | LR: 5.00e-05
+  Step   200 | Avg Loss: 25.2755 | LR: 5.00e-05
+  Step   250 | Avg Loss: 24.5423 | LR: 5.00e-05
+  Step   300 | Avg Loss: 23.8814 | LR: 5.00e-05
+  Step   350 | Avg Loss: 22.5451 | LR: 5.00e-05
+  Step   400 | Avg Loss: 21.9635 | LR: 5.00e-05
+  Step   450 | Avg Loss: nan | LR: 5.00e-05
+  Step   500 | Avg Loss: 20.9864 | LR: 5.00e-05
+  Step   550 | Avg Loss: nan | LR: 5.00e-05
+  Step   600 | Avg Loss: 19.8774 | LR: 5.00e-05
+  Step   650 | Avg Loss: 19.5598 | LR: 5.00e-05
+  Step   700 | Avg Loss: 19.6675 | LR: 5.00e-05
+  Step   750 | Avg Loss: 18.6325 | LR: 5.00e-05
+  Step   800 | Avg Loss: 18.1824 | LR: 4.99e-05
+  Step   850 | Avg Loss: 17.6350 | LR: 4.99e-05
+  Step   900 | Avg Loss: 17.6726 | LR: 4.99e-05
+  Step   950 | Avg Loss: 17.7694 | LR: 4.99e-05
+  Step  1000 | Avg Loss: 17.0333 | LR: 4.99e-05
+  Step  1050 | Avg Loss: nan | LR: 4.99e-05
+  Step  1100 | Avg Loss: 17.4742 | LR: 4.99e-05
+  Step  1150 | Avg Loss: nan | LR: 4.99e-05
+  Step  1200 | Avg Loss: 16.5380 | LR: 4.99e-05
+  Step  1250 | Avg Loss: 15.8692 | LR: 4.99e-05
+  Step  1300 | Avg Loss: nan | LR: 4.99e-05
+  Step  1350 | Avg Loss: 15.7712 | LR: 4.99e-05
+  Step  1400 | Avg Loss: nan | LR: 4.99e-05
+  Step  1450 | Avg Loss: 16.4555 | LR: 4.99e-05
+  Step  1500 | Avg Loss: nan | LR: 4.99e-05
+  Step  1550 | Avg Loss: 14.9070 | LR: 4.99e-05
+  Step  1600 | Avg Loss: nan | LR: 4.99e-05
+  Step  1650 | Avg Loss: 14.5388 | LR: 4.99e-05
+  Step  1700 | Avg Loss: 14.9605 | LR: 4.99e-05
+  Step  1750 | Avg Loss: 15.4280 | LR: 4.99e-05
+  Step  1800 | Avg Loss: nan | LR: 4.99e-05
+  Step  1850 | Avg Loss: 14.4556 | LR: 4.99e-05
+  Step  1900 | Avg Loss: nan | LR: 4.99e-05
+  Step  1950 | Avg Loss: 14.2852 | LR: 4.99e-05
+  Step  2000 | Avg Loss: 14.2970 | LR: 4.99e-05
+  Step  2050 | Avg Loss: nan | LR: 4.99e-05
+  Step  2100 | Avg Loss: 13.7553 | LR: 4.99e-05
+  Step  2150 | Avg Loss: 14.0256 | LR: 4.98e-05
+  Step  2200 | Avg Loss: 14.1829 | LR: 4.98e-05
+  Step  2250 | Avg Loss: 14.0288 | LR: 4.98e-05
+  Step  2300 | Avg Loss: 13.3865 | LR: 4.98e-05
+  Step  2350 | Avg Loss: 13.0989 | LR: 4.98e-05
+  Step  2400 | Avg Loss: nan | LR: 4.98e-05
+  Step  2450 | Avg Loss: nan | LR: 4.98e-05
+  Step  2500 | Avg Loss: nan | LR: 4.98e-05
+  Step  2550 | Avg Loss: 15.0381 | LR: 4.98e-05
+  Step  2600 | Avg Loss: 15.0118 | LR: 4.98e-05
+  Step  2650 | Avg Loss: nan | LR: 4.98e-05
+  Step  2700 | Avg Loss: nan | LR: 4.98e-05
+  Step  2750 | Avg Loss: 15.9147 | LR: 4.98e-05
+  Step  2800 | Avg Loss: 15.9158 | LR: 4.98e-05
+  Step  2850 | Avg Loss: nan | LR: 4.98e-05
+  Step  2900 | Avg Loss: 16.8692 | LR: 4.98e-05
+  Step  2950 | Avg Loss: 16.7305 | LR: 4.98e-05
+  Step  3000 | Avg Loss: nan | LR: 4.98e-05
+  Step  3050 | Avg Loss: 16.4464 | LR: 4.98e-05
+  Step  3100 | Avg Loss: 17.1102 | LR: 4.98e-05
+  Step  3150 | Avg Loss: 17.0225 | LR: 4.98e-05
+  Step  3200 | Avg Loss: nan | LR: 4.98e-05
+  Step  3250 | Avg Loss: 16.9721 | LR: 4.98e-05
+  Step  3300 | Avg Loss: 18.6591 | LR: 4.98e-05
+  Step  3350 | Avg Loss: 18.4815 | LR: 4.98e-05
+  Step  3400 | Avg Loss: 17.4612 | LR: 4.98e-05
+  Step  3450 | Avg Loss: nan | LR: 4.98e-05
+  Step  3500 | Avg Loss: 17.8674 | LR: 4.97e-05
+  Step  3550 | Avg Loss: nan | LR: 4.97e-05
+  Step  3600 | Avg Loss: 17.6133 | LR: 4.97e-05
+  Step  3650 | Avg Loss: nan | LR: 4.97e-05
+  Step  3700 | Avg Loss: 17.3724 | LR: 4.97e-05
+  Step  3750 | Avg Loss: 17.2484 | LR: 4.97e-05
+  Step  3800 | Avg Loss: 16.7270 | LR: 4.97e-05
+  Step  3850 | Avg Loss: 16.9649 | LR: 4.97e-05
+  Step  3900 | Avg Loss: 17.0376 | LR: 4.97e-05
+  Step  3950 | Avg Loss: 17.0639 | LR: 4.97e-05
+  Step  4000 | Avg Loss: 18.0095 | LR: 4.97e-05
+  Step  4050 | Avg Loss: 16.6008 | LR: 4.97e-05
+  Step  4100 | Avg Loss: 17.2227 | LR: 4.97e-05
+  Step  4150 | Avg Loss: nan | LR: 4.97e-05
+  Step  4200 | Avg Loss: 17.7887 | LR: 4.97e-05
+  Step  4250 | Avg Loss: 16.7770 | LR: 4.97e-05
+  Step  4300 | Avg Loss: 16.5482 | LR: 4.97e-05
+  Step  4350 | Avg Loss: 18.0318 | LR: 4.97e-05
+  Step  4400 | Avg Loss: 17.5139 | LR: 4.97e-05
+  Step  4450 | Avg Loss: 16.4143 | LR: 4.97e-05
+  Step  4500 | Avg Loss: 17.3575 | LR: 4.97e-05
+  Step  4550 | Avg Loss: nan | LR: 4.97e-05
+  Step  4600 | Avg Loss: 17.5348 | LR: 4.97e-05
+  Step  4650 | Avg Loss: nan | LR: 4.97e-05
+  Step  4700 | Avg Loss: 16.8369 | LR: 4.97e-05
+  Step  4750 | Avg Loss: nan | LR: 4.97e-05
+  Step  4800 | Avg Loss: 17.4668 | LR: 4.97e-05
+  Step  4850 | Avg Loss: 16.8247 | LR: 4.96e-05
+  Step  4900 | Avg Loss: 17.0836 | LR: 4.96e-05
+  Step  4950 | Avg Loss: nan | LR: 4.96e-05
+  Step  5000 | Avg Loss: nan | LR: 4.96e-05
+  Step  5050 | Avg Loss: 17.7040 | LR: 4.96e-05
+  Step  5100 | Avg Loss: 17.4609 | LR: 4.96e-05
+  Step  5150 | Avg Loss: 17.6881 | LR: 4.96e-05
+  Step  5200 | Avg Loss: 18.5752 | LR: 4.96e-05
+  Step  5250 | Avg Loss: 19.7156 | LR: 4.96e-05
+  Step  5300 | Avg Loss: 19.2509 | LR: 4.96e-05
+  Step  5350 | Avg Loss: nan | LR: 4.96e-05
+  Step  5400 | Avg Loss: 20.2730 | LR: 4.96e-05
+  Step  5450 | Avg Loss: nan | LR: 4.96e-05
+  Step  5500 | Avg Loss: 19.1074 | LR: 4.96e-05
+  Step  5550 | Avg Loss: 18.9990 | LR: 4.96e-05
+  Step  5600 | Avg Loss: 21.5420 | LR: 4.96e-05
+  Step  5650 | Avg Loss: 18.9548 | LR: 4.96e-05
+  Step  5700 | Avg Loss: 20.5998 | LR: 4.96e-05
+  Step  5750 | Avg Loss: 20.4801 | LR: 4.96e-05
+  Step  5800 | Avg Loss: 19.5730 | LR: 4.96e-05
+  Step  5850 | Avg Loss: 18.7709 | LR: 4.96e-05
+  Step  5900 | Avg Loss: 20.6204 | LR: 4.96e-05
+  Step  5950 | Avg Loss: nan | LR: 4.96e-05
+  Step  6000 | Avg Loss: 20.4344 | LR: 4.96e-05
+  Step  6050 | Avg Loss: 20.7223 | LR: 4.96e-05
+  Step  6100 | Avg Loss: nan | LR: 4.96e-05
+  Step  6150 | Avg Loss: 20.1206 | LR: 4.96e-05
+  Step  6200 | Avg Loss: 20.1102 | LR: 4.95e-05
+  Step  6250 | Avg Loss: nan | LR: 4.95e-05
+  Step  6300 | Avg Loss: 20.3925 | LR: 4.95e-05
+  Step  6350 | Avg Loss: 19.6396 | LR: 4.95e-05
+  Step  6400 | Avg Loss: nan | LR: 4.95e-05
+  Step  6450 | Avg Loss: 21.2106 | LR: 4.95e-05
+  Step  6500 | Avg Loss: 20.0497 | LR: 4.95e-05
+  Step  6550 | Avg Loss: 19.7749 | LR: 4.95e-05
+  Step  6600 | Avg Loss: nan | LR: 4.95e-05
+  Step  6650 | Avg Loss: 19.1623 | LR: 4.95e-05
+  Step  6700 | Avg Loss: 20.3450 | LR: 4.95e-05
+  Step  6750 | Avg Loss: nan | LR: 4.95e-05
+  Step  6800 | Avg Loss: 19.7065 | LR: 4.95e-05
+  Step  6850 | Avg Loss: 20.1603 | LR: 4.95e-05
+  Step  6900 | Avg Loss: 20.6903 | LR: 4.95e-05
+  Step  6950 | Avg Loss: 19.3697 | LR: 4.95e-05
+  Step  7000 | Avg Loss: 19.5174 | LR: 4.95e-05
+  Step  7050 | Avg Loss: 19.5745 | LR: 4.95e-05
+  Step  7100 | Avg Loss: nan | LR: 4.95e-05
+  Step  7150 | Avg Loss: 19.7628 | LR: 4.95e-05
+  Step  7200 | Avg Loss: 20.7178 | LR: 4.95e-05
+  Step  7250 | Avg Loss: 19.3599 | LR: 4.95e-05
+  Step  7300 | Avg Loss: 19.4343 | LR: 4.95e-05
+  Step  7350 | Avg Loss: nan | LR: 4.95e-05
+  Step  7400 | Avg Loss: 20.1112 | LR: 4.95e-05
+  Step  7450 | Avg Loss: 18.7502 | LR: 4.95e-05
+  Step  7500 | Avg Loss: 21.2138 | LR: 4.95e-05
+  Step  7550 | Avg Loss: 20.2082 | LR: 4.94e-05
+  Step  7600 | Avg Loss: nan | LR: 4.94e-05
+  Step  7650 | Avg Loss: nan | LR: 4.94e-05
+  Step  7700 | Avg Loss: 19.3717 | LR: 4.94e-05
+  Step  7750 | Avg Loss: 19.5079 | LR: 4.94e-05
+  Step  7800 | Avg Loss: 19.9596 | LR: 4.94e-05
+  Step  7850 | Avg Loss: nan | LR: 4.94e-05
+  Step  7900 | Avg Loss: 20.2608 | LR: 4.94e-05
+  Step  7950 | Avg Loss: nan | LR: 4.94e-05
+  Step  8000 | Avg Loss: nan | LR: 4.94e-05
+  Step  8050 | Avg Loss: 18.9375 | LR: 4.94e-05
+  Step  8100 | Avg Loss: 21.2124 | LR: 4.94e-05
+  Step  8150 | Avg Loss: 21.0610 | LR: 4.94e-05
+  Step  8200 | Avg Loss: nan | LR: 4.94e-05
+  Step  8250 | Avg Loss: 19.6971 | LR: 4.94e-05
+  Step  8300 | Avg Loss: 20.3811 | LR: 4.94e-05
+  Step  8350 | Avg Loss: 20.8276 | LR: 4.94e-05
+  Step  8400 | Avg Loss: 19.0054 | LR: 4.94e-05
+  Step  8450 | Avg Loss: 20.4170 | LR: 4.94e-05
+  Step  8500 | Avg Loss: 21.6382 | LR: 4.94e-05
+  Step  8550 | Avg Loss: nan | LR: 4.94e-05
+  Step  8600 | Avg Loss: 19.9768 | LR: 4.94e-05
+  Step  8650 | Avg Loss: 19.9409 | LR: 4.94e-05
+  Step  8700 | Avg Loss: 20.3676 | LR: 4.94e-05
+  Step  8750 | Avg Loss: 19.6574 | LR: 4.94e-05
+  Step  8800 | Avg Loss: nan | LR: 4.94e-05
+  Step  8850 | Avg Loss: 20.4874 | LR: 4.94e-05
+  Step  8900 | Avg Loss: nan | LR: 4.93e-05
+  Step  8950 | Avg Loss: 21.5976 | LR: 4.93e-05
+  Step  9000 | Avg Loss: 19.6401 | LR: 4.93e-05
+  Step  9050 | Avg Loss: 20.1608 | LR: 4.93e-05
+  Step  9100 | Avg Loss: 20.9857 | LR: 4.93e-05
+  Step  9150 | Avg Loss: nan | LR: 4.93e-05
+  Step  9200 | Avg Loss: 21.1699 | LR: 4.93e-05
+  Step  9250 | Avg Loss: 19.8929 | LR: 4.93e-05
+  Step  9300 | Avg Loss: 20.4838 | LR: 4.93e-05
+  Step  9350 | Avg Loss: 21.8049 | LR: 4.93e-05
+  Step  9400 | Avg Loss: 19.2311 | LR: 4.93e-05
+  Step  9450 | Avg Loss: 20.0660 | LR: 4.93e-05
+  Step  9500 | Avg Loss: 19.7122 | LR: 4.93e-05
+  Step  9550 | Avg Loss: 20.0163 | LR: 4.93e-05
+  Step  9600 | Avg Loss: 20.5207 | LR: 4.93e-05
+  Step  9650 | Avg Loss: 19.3199 | LR: 4.93e-05
+  Step  9700 | Avg Loss: 19.5757 | LR: 4.93e-05
+  Step  9750 | Avg Loss: 20.2176 | LR: 4.93e-05
+  Step  9800 | Avg Loss: 21.3483 | LR: 4.93e-05
+  Step  9850 | Avg Loss: nan | LR: 4.93e-05
+  Step  9900 | Avg Loss: 20.9632 | LR: 4.93e-05
+  Step  9950 | Avg Loss: 20.8713 | LR: 4.93e-05
+  Step 10000 | Avg Loss: nan | LR: 4.93e-05
+  Step 10050 | Avg Loss: nan | LR: 4.93e-05
+  Step 10100 | Avg Loss: 19.5911 | LR: 4.93e-05
+  Step 10150 | Avg Loss: 21.5252 | LR: 4.93e-05
+  Step 10200 | Avg Loss: nan | LR: 4.92e-05
+  Step 10250 | Avg Loss: 20.4465 | LR: 4.92e-05
+  Step 10300 | Avg Loss: 20.2480 | LR: 4.92e-05
+  Step 10350 | Avg Loss: nan | LR: 4.92e-05
+  Step 10400 | Avg Loss: 20.7226 | LR: 4.92e-05
+  Step 10450 | Avg Loss: 19.9915 | LR: 4.92e-05
+  Step 10500 | Avg Loss: nan | LR: 4.92e-05
+  Step 10550 | Avg Loss: 19.2610 | LR: 4.92e-05
+  Step 10600 | Avg Loss: nan | LR: 4.92e-05
+  Step 10650 | Avg Loss: 22.0261 | LR: 4.92e-05
+  Step 10700 | Avg Loss: 19.2685 | LR: 4.92e-05
+  Step 10750 | Avg Loss: nan | LR: 4.92e-05
+  Step 10800 | Avg Loss: 20.9974 | LR: 4.92e-05
+  Step 10850 | Avg Loss: nan | LR: 4.92e-05
+  Step 10900 | Avg Loss: nan | LR: 4.92e-05
+  Step 10950 | Avg Loss: 20.5262 | LR: 4.92e-05
+  Step 11000 | Avg Loss: 20.7091 | LR: 4.92e-05
+  Step 11050 | Avg Loss: nan | LR: 4.92e-05
+  Step 11100 | Avg Loss: 19.9560 | LR: 4.92e-05
+  Step 11150 | Avg Loss: 20.1282 | LR: 4.92e-05
+  Step 11200 | Avg Loss: 20.3388 | LR: 4.92e-05
+  Step 11250 | Avg Loss: nan | LR: 4.92e-05
+  Step 11300 | Avg Loss: 19.9079 | LR: 4.92e-05
+  Step 11350 | Avg Loss: 21.4170 | LR: 4.92e-05
+  Step 11400 | Avg Loss: 21.3928 | LR: 4.92e-05
+  Step 11450 | Avg Loss: nan | LR: 4.92e-05
+  Step 11500 | Avg Loss: 22.0938 | LR: 4.92e-05
+  Step 11550 | Avg Loss: 19.2111 | LR: 4.91e-05
+  Step 11600 | Avg Loss: 21.4809 | LR: 4.91e-05
+  Step 11650 | Avg Loss: 19.6239 | LR: 4.91e-05
+  Step 11700 | Avg Loss: 20.8031 | LR: 4.91e-05
+  Step 11750 | Avg Loss: 21.0751 | LR: 4.91e-05
+  Step 11800 | Avg Loss: 19.1656 | LR: 4.91e-05
+  Step 11850 | Avg Loss: nan | LR: 4.91e-05
+  Step 11900 | Avg Loss: nan | LR: 4.91e-05
+  Step 11950 | Avg Loss: 19.9848 | LR: 4.91e-05
+  Step 12000 | Avg Loss: 21.0893 | LR: 4.91e-05
+  Step 12050 | Avg Loss: nan | LR: 4.91e-05
+  Step 12100 | Avg Loss: 19.9349 | LR: 4.91e-05
+  Step 12150 | Avg Loss: nan | LR: 4.91e-05
+  Step 12200 | Avg Loss: 20.0667 | LR: 4.91e-05
+  Step 12250 | Avg Loss: nan | LR: 4.91e-05
+  Step 12300 | Avg Loss: 20.1693 | LR: 4.91e-05
+  Step 12350 | Avg Loss: 18.8021 | LR: 4.91e-05
+  Step 12400 | Avg Loss: 20.7909 | LR: 4.91e-05
+  Step 12450 | Avg Loss: nan | LR: 4.91e-05
+  Step 12500 | Avg Loss: nan | LR: 4.91e-05
+  Step 12550 | Avg Loss: 21.0049 | LR: 4.91e-05
+  Step 12600 | Avg Loss: nan | LR: 4.91e-05
+  Step 12650 | Avg Loss: 19.3110 | LR: 4.91e-05
+  Step 12700 | Avg Loss: 20.5629 | LR: 4.91e-05
+  Step 12750 | Avg Loss: 21.6956 | LR: 4.91e-05
+  Step 12800 | Avg Loss: 19.6009 | LR: 4.91e-05
+  Step 12850 | Avg Loss: 19.7363 | LR: 4.91e-05
+  Step 12900 | Avg Loss: 21.4249 | LR: 4.90e-05
+  Step 12950 | Avg Loss: 20.3823 | LR: 4.90e-05
+  Step 13000 | Avg Loss: 20.2965 | LR: 4.90e-05
+  Step 13050 | Avg Loss: 19.8506 | LR: 4.90e-05
+  Step 13100 | Avg Loss: 21.7323 | LR: 4.90e-05
+  Step 13150 | Avg Loss: 20.6762 | LR: 4.90e-05
+  Step 13200 | Avg Loss: nan | LR: 4.90e-05
+  Step 13250 | Avg Loss: 18.9576 | LR: 4.90e-05
+  Step 13300 | Avg Loss: 21.4135 | LR: 4.90e-05
+  Step 13350 | Avg Loss: nan | LR: 4.90e-05
+  Step 13400 | Avg Loss: 20.0159 | LR: 4.90e-05
+  Step 13450 | Avg Loss: 19.9910 | LR: 4.90e-05
+  Step 13500 | Avg Loss: 21.1499 | LR: 4.90e-05
+  Step 13550 | Avg Loss: 19.1134 | LR: 4.90e-05
+  Step 13600 | Avg Loss: nan | LR: 4.90e-05
+  Step 13650 | Avg Loss: 19.9662 | LR: 4.90e-05
+  Step 13700 | Avg Loss: nan | LR: 4.90e-05
+  Step 13750 | Avg Loss: nan | LR: 4.90e-05
+  Step 13800 | Avg Loss: 21.1514 | LR: 4.90e-05
+  Step 13850 | Avg Loss: 19.9526 | LR: 4.90e-05
+  Step 13900 | Avg Loss: 19.8620 | LR: 4.90e-05
+  Step 13950 | Avg Loss: 19.8969 | LR: 4.90e-05
+  Step 14000 | Avg Loss: 19.9610 | LR: 4.90e-05
+  Step 14050 | Avg Loss: 19.4058 | LR: 4.90e-05
+  Step 14100 | Avg Loss: 20.0452 | LR: 4.90e-05
+  Step 14150 | Avg Loss: nan | LR: 4.90e-05
+  Step 14200 | Avg Loss: 19.0290 | LR: 4.90e-05
+  Step 14250 | Avg Loss: 20.3179 | LR: 4.89e-05
+  Step 14300 | Avg Loss: 21.1678 | LR: 4.89e-05
+  Step 14350 | Avg Loss: 19.4787 | LR: 4.89e-05
+  Step 14400 | Avg Loss: 19.3892 | LR: 4.89e-05
+  Step 14450 | Avg Loss: 18.8689 | LR: 4.89e-05
+  Step 14500 | Avg Loss: nan | LR: 4.89e-05
+  Step 14550 | Avg Loss: 19.5005 | LR: 4.89e-05
+  Step 14600 | Avg Loss: 19.4172 | LR: 4.89e-05
+  Step 14650 | Avg Loss: 19.3126 | LR: 4.89e-05
+  Step 14700 | Avg Loss: 20.6032 | LR: 4.89e-05
+  Step 14750 | Avg Loss: 20.2160 | LR: 4.89e-05
+  Step 14800 | Avg Loss: nan | LR: 4.89e-05
+  Step 14850 | Avg Loss: 19.5579 | LR: 4.89e-05
+  Step 14900 | Avg Loss: 19.9716 | LR: 4.89e-05
+  Step 14950 | Avg Loss: 18.3971 | LR: 4.89e-05
+  Step 15000 | Avg Loss: 21.0525 | LR: 4.89e-05
+  Step 15050 | Avg Loss: nan | LR: 4.89e-05
+  Step 15100 | Avg Loss: 19.8062 | LR: 4.89e-05
+  Step 15150 | Avg Loss: 20.4869 | LR: 4.89e-05
+  Step 15200 | Avg Loss: 19.5709 | LR: 4.89e-05
+  Step 15250 | Avg Loss: 20.0871 | LR: 4.89e-05
+  Step 15300 | Avg Loss: 21.1179 | LR: 4.89e-05
+  Step 15350 | Avg Loss: nan | LR: 4.89e-05
+  Step 15400 | Avg Loss: 19.4026 | LR: 4.89e-05
+  Step 15450 | Avg Loss: 20.0669 | LR: 4.89e-05
+  Step 15500 | Avg Loss: 20.3721 | LR: 4.89e-05
+  Step 15550 | Avg Loss: 20.8655 | LR: 4.89e-05
+  Step 15600 | Avg Loss: 20.7672 | LR: 4.88e-05
+  Step 15650 | Avg Loss: 19.4018 | LR: 4.88e-05
+  Step 15700 | Avg Loss: 19.1557 | LR: 4.88e-05
+  Step 15750 | Avg Loss: nan | LR: 4.88e-05
+  Step 15800 | Avg Loss: nan | LR: 4.88e-05
+  Step 15850 | Avg Loss: nan | LR: 4.88e-05
+  Step 15900 | Avg Loss: 19.6607 | LR: 4.88e-05
+  Step 15950 | Avg Loss: 19.8733 | LR: 4.88e-05
+  Step 16000 | Avg Loss: nan | LR: 4.88e-05
+  Step 16050 | Avg Loss: 20.5308 | LR: 4.88e-05
+  Step 16100 | Avg Loss: 21.7830 | LR: 4.88e-05
+  Step 16150 | Avg Loss: 20.7639 | LR: 4.88e-05
+  Step 16200 | Avg Loss: nan | LR: 4.88e-05
+  Step 16250 | Avg Loss: 19.5375 | LR: 4.88e-05
+  Step 16300 | Avg Loss: 18.4882 | LR: 4.88e-05
+  Step 16350 | Avg Loss: 20.1533 | LR: 4.88e-05
+  Step 16400 | Avg Loss: 19.2913 | LR: 4.88e-05
+  Step 16450 | Avg Loss: 19.7337 | LR: 4.88e-05
+  Step 16500 | Avg Loss: 19.4556 | LR: 4.88e-05
+  Step 16550 | Avg Loss: nan | LR: 4.88e-05
+  Step 16600 | Avg Loss: 21.1259 | LR: 4.88e-05
+  Step 16650 | Avg Loss: 20.3884 | LR: 4.88e-05
+  Step 16700 | Avg Loss: 19.4033 | LR: 4.88e-05
+  Step 16750 | Avg Loss: 19.6141 | LR: 4.88e-05
+  Step 16800 | Avg Loss: 20.5955 | LR: 4.88e-05
+  Step 16850 | Avg Loss: 19.9642 | LR: 4.88e-05
+  Step 16900 | Avg Loss: 20.6374 | LR: 4.88e-05
+  Step 16950 | Avg Loss: nan | LR: 4.87e-05
+  Step 17000 | Avg Loss: 20.5872 | LR: 4.87e-05
+  Step 17050 | Avg Loss: 20.1837 | LR: 4.87e-05
+  Step 17100 | Avg Loss: 20.3758 | LR: 4.87e-05
+  Step 17150 | Avg Loss: 19.7030 | LR: 4.87e-05
+  Step 17200 | Avg Loss: 19.3099 | LR: 4.87e-05
+  Step 17250 | Avg Loss: 19.1128 | LR: 4.87e-05
+  Step 17300 | Avg Loss: 19.2269 | LR: 4.87e-05
+  Step 17350 | Avg Loss: 18.9248 | LR: 4.87e-05
+  Step 17400 | Avg Loss: 20.3575 | LR: 4.87e-05
+==============================================================================
+TRAINING UCLA CUSTOM ENFORMER ON GENENTECH 16-STATE FULL-STACK TASK
+==============================================================================
+  Train intervals   : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/train_intervals.parquet
+  Val intervals     : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/data/split_information/val_intervals.parquet
+  Genome directory  : /u/home/a/aparikh/enformer/sample/human_genome
+  Epochs            : 3
+  Micro-batch size  : 2
+  Grad accumulation : 5
+  Effective batch   : 10
+  Learning rate     : 5e-05
+  Warmup steps      : 100
+  Max steps/epoch   : 3000
+  Max val samples   : 5000
+  Save every steps  : 1000
+  Mixed precision   : bf16
+  Checkpoint dir    : /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints
+==============================================================================
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+
+Class weights (computed from train split):
+  Acet       (idx  0): 0.2816
+  BivProm    (idx  1): 1.5185
+  DNase      (idx  2): 3.5294
+  EnhA       (idx  3): 0.2846
+  EnhWk      (idx  4): 0.2836
+  GapArtf    (idx  5): 1.3482
+  HET        (idx  6): 0.3012
+  PromF      (idx  7): 0.8295
+  Quies      (idx  8): 0.2854
+  ReprPC     (idx  9): 0.2897
+  TSS        (idx 10): 3.0385
+  Tx         (idx 11): 0.2864
+  TxEnh      (idx 12): 0.3815
+  TxEx       (idx 13): 0.6076
+  TxWk       (idx 14): 0.2848
+  znf        (idx 15): 2.4496
+
+--- Epoch 1/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step    50 | Avg Loss: 2.7714 | LR: 2.50e-05
+  Step   100 | Avg Loss: 2.7153 | LR: 5.00e-05
+  Step   150 | Avg Loss: 2.6321 | LR: 4.97e-05
+  Step   200 | Avg Loss: 2.5065 | LR: 4.94e-05
+  Step   250 | Avg Loss: 2.4342 | LR: 4.92e-05
+  Step   300 | Avg Loss: 2.2946 | LR: 4.89e-05
+  Step   350 | Avg Loss: 2.2164 | LR: 4.86e-05
+  Step   400 | Avg Loss: 2.1144 | LR: 4.83e-05
+  Step   450 | Avg Loss: 1.9830 | LR: 4.80e-05
+  Step   500 | Avg Loss: 1.9102 | LR: 4.78e-05
+  Step   550 | Avg Loss: 1.9692 | LR: 4.75e-05
+  Step   600 | Avg Loss: 1.8272 | LR: 4.72e-05
+  Step   650 | Avg Loss: 1.7324 | LR: 4.69e-05
+  Step   700 | Avg Loss: 1.7182 | LR: 4.66e-05
+  Step   750 | Avg Loss: 1.6762 | LR: 4.63e-05
+  Step   800 | Avg Loss: 1.6412 | LR: 4.61e-05
+  Step   850 | Avg Loss: 1.6323 | LR: 4.58e-05
+  Step   900 | Avg Loss: 1.6112 | LR: 4.55e-05
+  Step   950 | Avg Loss: 1.5834 | LR: 4.52e-05
+  Step  1000 | Avg Loss: 1.5407 | LR: 4.49e-05
+  [Checkpoint] Saved periodic state at global step 1000
+  Step  1050 | Avg Loss: 1.5487 | LR: 4.47e-05
+  Step  1100 | Avg Loss: 1.5454 | LR: 4.44e-05
+  Step  1150 | Avg Loss: 1.4868 | LR: 4.41e-05
+  Step  1200 | Avg Loss: 1.4936 | LR: 4.38e-05
+  Step  1250 | Avg Loss: 1.5121 | LR: 4.35e-05
+  Step  1300 | Avg Loss: 1.4973 | LR: 4.33e-05
+  Step  1350 | Avg Loss: 1.4024 | LR: 4.30e-05
+  Step  1400 | Avg Loss: 1.5002 | LR: 4.27e-05
+  Step  1450 | Avg Loss: 1.4798 | LR: 4.24e-05
+  Step  1500 | Avg Loss: 1.4174 | LR: 4.21e-05
+  Step  1550 | Avg Loss: 1.3897 | LR: 4.19e-05
+  Step  1600 | Avg Loss: 1.4488 | LR: 4.16e-05
+  Step  1650 | Avg Loss: 1.4129 | LR: 4.13e-05
+  Step  1700 | Avg Loss: 1.4415 | LR: 4.10e-05
+  Step  1750 | Avg Loss: 1.3766 | LR: 4.07e-05
+  Step  1800 | Avg Loss: 1.4161 | LR: 4.04e-05
+  Step  1850 | Avg Loss: 1.3839 | LR: 4.02e-05
+  Step  1900 | Avg Loss: 1.4825 | LR: 3.99e-05
+  Step  1950 | Avg Loss: 1.4387 | LR: 3.96e-05
+  Step  2000 | Avg Loss: 1.2996 | LR: 3.93e-05
+  [Checkpoint] Saved periodic state at global step 2000
+  Step  2050 | Avg Loss: 1.3777 | LR: 3.90e-05
+  Step  2100 | Avg Loss: 1.3321 | LR: 3.88e-05
+  Step  2150 | Avg Loss: 1.3883 | LR: 3.85e-05
+  Step  2200 | Avg Loss: 1.3798 | LR: 3.82e-05
+  Step  2250 | Avg Loss: 1.2763 | LR: 3.79e-05
+  Step  2300 | Avg Loss: 1.3169 | LR: 3.76e-05
+  Step  2350 | Avg Loss: 1.4378 | LR: 3.74e-05
+  Step  2400 | Avg Loss: 1.3480 | LR: 3.71e-05
+  Step  2450 | Avg Loss: 1.4181 | LR: 3.68e-05
+  Step  2500 | Avg Loss: 1.2544 | LR: 3.65e-05
+  Step  2550 | Avg Loss: 1.1961 | LR: 3.62e-05
+  Step  2600 | Avg Loss: 1.4596 | LR: 3.60e-05
+  Step  2650 | Avg Loss: 1.3069 | LR: 3.57e-05
+  Step  2700 | Avg Loss: 1.3985 | LR: 3.54e-05
+  Step  2750 | Avg Loss: 1.3596 | LR: 3.51e-05
+  Step  2800 | Avg Loss: 1.2978 | LR: 3.48e-05
+  Step  2850 | Avg Loss: 1.3894 | LR: 3.46e-05
+  Step  2900 | Avg Loss: 1.2963 | LR: 3.43e-05
+  Step  2950 | Avg Loss: 1.3424 | LR: 3.40e-05
+  Step  3000 | Avg Loss: 1.2595 | LR: 3.37e-05
+  [Checkpoint] Saved periodic state at global step 3000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 1 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 1 Summary:
+  Val Loss         : 1.5590
+  Val Accuracy     : 0.4760
+  Val Balanced Acc : 0.4907
+  Val Macro-F1     : 0.4796
+  Elapsed Time     : 10936.3s
+  >>> New best validation balanced accuracy: 0.4907! Saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints/best.ckpt
+
+--- Epoch 2/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step  3050 | Avg Loss: 1.2824 | LR: 3.34e-05
+  Step  3100 | Avg Loss: 1.3442 | LR: 3.31e-05
+  Step  3150 | Avg Loss: 1.3784 | LR: 3.29e-05
+  Step  3200 | Avg Loss: 1.1253 | LR: 3.26e-05
+  Step  3250 | Avg Loss: 1.2446 | LR: 3.23e-05
+  Step  3300 | Avg Loss: 1.2783 | LR: 3.20e-05
+  Step  3350 | Avg Loss: 1.3071 | LR: 3.17e-05
+  Step  3400 | Avg Loss: 1.3048 | LR: 3.15e-05
+  Step  3450 | Avg Loss: 1.2985 | LR: 3.12e-05
+  Step  3500 | Avg Loss: 1.3917 | LR: 3.09e-05
+  Step  3550 | Avg Loss: 1.2850 | LR: 3.06e-05
+  Step  3600 | Avg Loss: 1.2933 | LR: 3.03e-05
+  Step  3650 | Avg Loss: 1.2509 | LR: 3.01e-05
+  Step  3700 | Avg Loss: 1.3375 | LR: 2.98e-05
+  Step  3750 | Avg Loss: 1.2529 | LR: 2.95e-05
+  Step  3800 | Avg Loss: 1.2853 | LR: 2.92e-05
+  Step  3850 | Avg Loss: 1.2280 | LR: 2.89e-05
+  Step  3900 | Avg Loss: 1.2968 | LR: 2.87e-05
+  Step  3950 | Avg Loss: 1.3413 | LR: 2.84e-05
+  Step  4000 | Avg Loss: 1.2837 | LR: 2.81e-05
+  [Checkpoint] Saved periodic state at global step 4000
+  Step  4050 | Avg Loss: 1.3094 | LR: 2.78e-05
+  Step  4100 | Avg Loss: 1.1943 | LR: 2.75e-05
+  Step  4150 | Avg Loss: 1.2256 | LR: 2.72e-05
+  Step  4200 | Avg Loss: 1.3065 | LR: 2.70e-05
+  Step  4250 | Avg Loss: 1.2935 | LR: 2.67e-05
+  Step  4300 | Avg Loss: 1.2367 | LR: 2.64e-05
+  Step  4350 | Avg Loss: 1.3243 | LR: 2.61e-05
+  Step  4400 | Avg Loss: 1.2283 | LR: 2.58e-05
+  Step  4450 | Avg Loss: 1.2588 | LR: 2.56e-05
+  Step  4500 | Avg Loss: 1.2743 | LR: 2.53e-05
+  Step  4550 | Avg Loss: 1.1173 | LR: 2.50e-05
+  Step  4600 | Avg Loss: 1.2832 | LR: 2.47e-05
+  Step  4650 | Avg Loss: 1.2610 | LR: 2.44e-05
+  Step  4700 | Avg Loss: 1.2505 | LR: 2.42e-05
+  Step  4750 | Avg Loss: 1.2303 | LR: 2.39e-05
+  Step  4800 | Avg Loss: 1.3154 | LR: 2.36e-05
+  Step  4850 | Avg Loss: 1.2395 | LR: 2.33e-05
+  Step  4900 | Avg Loss: 1.2069 | LR: 2.30e-05
+  Step  4950 | Avg Loss: 1.1851 | LR: 2.28e-05
+  Step  5000 | Avg Loss: 1.2372 | LR: 2.25e-05
+  [Checkpoint] Saved periodic state at global step 5000
+  Step  5050 | Avg Loss: 1.1570 | LR: 2.22e-05
+  Step  5100 | Avg Loss: 1.3602 | LR: 2.19e-05
+  Step  5150 | Avg Loss: 1.2397 | LR: 2.16e-05
+  Step  5200 | Avg Loss: 1.2398 | LR: 2.13e-05
+  Step  5250 | Avg Loss: 1.1633 | LR: 2.11e-05
+  Step  5300 | Avg Loss: 1.3131 | LR: 2.08e-05
+  Step  5350 | Avg Loss: 1.2627 | LR: 2.05e-05
+  Step  5400 | Avg Loss: 1.2755 | LR: 2.02e-05
+  Step  5450 | Avg Loss: 1.3026 | LR: 1.99e-05
+  Step  5500 | Avg Loss: 1.2143 | LR: 1.97e-05
+  Step  5550 | Avg Loss: 1.2363 | LR: 1.94e-05
+  Step  5600 | Avg Loss: 1.2732 | LR: 1.91e-05
+  Step  5650 | Avg Loss: 1.1816 | LR: 1.88e-05
+  Step  5700 | Avg Loss: 1.1867 | LR: 1.85e-05
+  Step  5750 | Avg Loss: 1.2111 | LR: 1.83e-05
+  Step  5800 | Avg Loss: 1.2484 | LR: 1.80e-05
+  Step  5850 | Avg Loss: 1.1485 | LR: 1.77e-05
+  Step  5900 | Avg Loss: 1.2320 | LR: 1.74e-05
+  Step  5950 | Avg Loss: 1.2666 | LR: 1.71e-05
+  Step  6000 | Avg Loss: 1.3333 | LR: 1.69e-05
+  [Checkpoint] Saved periodic state at global step 6000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 2 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 2 Summary:
+  Val Loss         : 1.5165
+  Val Accuracy     : 0.4894
+  Val Balanced Acc : 0.5103
+  Val Macro-F1     : 0.5003
+  Elapsed Time     : 10878.6s
+  >>> New best validation balanced accuracy: 0.5103! Saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/checkpoints/best.ckpt
+
+--- Epoch 3/3 ---
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:553: UserWarning: torch.utils.checkpoint.checkpoint_sequential: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  warnings.warn(
+  Step  6050 | Avg Loss: 1.2493 | LR: 1.66e-05
+  Step  6100 | Avg Loss: 1.2373 | LR: 1.63e-05
+  Step  6150 | Avg Loss: 1.2263 | LR: 1.60e-05
+  Step  6200 | Avg Loss: 1.1568 | LR: 1.57e-05
+  Step  6250 | Avg Loss: 1.2689 | LR: 1.54e-05
+  Step  6300 | Avg Loss: 1.3112 | LR: 1.52e-05
+  Step  6350 | Avg Loss: 1.1752 | LR: 1.49e-05
+  Step  6400 | Avg Loss: 1.2377 | LR: 1.46e-05
+  Step  6450 | Avg Loss: 1.2380 | LR: 1.43e-05
+  Step  6500 | Avg Loss: 1.2367 | LR: 1.40e-05
+  Step  6550 | Avg Loss: 1.1660 | LR: 1.38e-05
+  Step  6600 | Avg Loss: 1.3241 | LR: 1.35e-05
+  Step  6650 | Avg Loss: 1.2058 | LR: 1.32e-05
+  Step  6700 | Avg Loss: 1.1977 | LR: 1.29e-05
+  Step  6750 | Avg Loss: 1.2604 | LR: 1.26e-05
+  Step  6800 | Avg Loss: 1.2430 | LR: 1.24e-05
+  Step  6850 | Avg Loss: 1.2345 | LR: 1.21e-05
+  Step  6900 | Avg Loss: 1.1781 | LR: 1.18e-05
+  Step  6950 | Avg Loss: 1.1852 | LR: 1.15e-05
+  Step  7000 | Avg Loss: 1.2319 | LR: 1.12e-05
+  [Checkpoint] Saved periodic state at global step 7000
+  Step  7050 | Avg Loss: 1.2224 | LR: 1.10e-05
+  Step  7100 | Avg Loss: 1.2712 | LR: 1.07e-05
+  Step  7150 | Avg Loss: 1.3018 | LR: 1.04e-05
+  Step  7200 | Avg Loss: 1.2044 | LR: 1.01e-05
+  Step  7250 | Avg Loss: 1.1729 | LR: 9.83e-06
+  Step  7300 | Avg Loss: 1.2386 | LR: 9.55e-06
+  Step  7350 | Avg Loss: 1.3224 | LR: 9.27e-06
+  Step  7400 | Avg Loss: 1.1819 | LR: 8.99e-06
+  Step  7450 | Avg Loss: 1.2285 | LR: 8.71e-06
+  Step  7500 | Avg Loss: 1.1898 | LR: 8.43e-06
+  Step  7550 | Avg Loss: 1.2098 | LR: 8.15e-06
+  Step  7600 | Avg Loss: 1.1872 | LR: 7.87e-06
+  Step  7650 | Avg Loss: 1.2549 | LR: 7.58e-06
+  Step  7700 | Avg Loss: 1.1707 | LR: 7.30e-06
+  Step  7750 | Avg Loss: 1.2003 | LR: 7.02e-06
+  Step  7800 | Avg Loss: 1.2226 | LR: 6.74e-06
+  Step  7850 | Avg Loss: 1.1233 | LR: 6.46e-06
+  Step  7900 | Avg Loss: 1.2484 | LR: 6.18e-06
+  Step  7950 | Avg Loss: 1.1538 | LR: 5.90e-06
+  Step  8000 | Avg Loss: 1.2433 | LR: 5.62e-06
+  [Checkpoint] Saved periodic state at global step 8000
+  Step  8050 | Avg Loss: 1.1793 | LR: 5.34e-06
+  Step  8100 | Avg Loss: 1.1850 | LR: 5.06e-06
+  Step  8150 | Avg Loss: 1.1491 | LR: 4.78e-06
+  Step  8200 | Avg Loss: 1.1898 | LR: 4.49e-06
+  Step  8250 | Avg Loss: 1.1977 | LR: 4.21e-06
+  Step  8300 | Avg Loss: 1.2476 | LR: 3.93e-06
+  Step  8350 | Avg Loss: 1.2712 | LR: 3.65e-06
+  Step  8400 | Avg Loss: 1.2050 | LR: 3.37e-06
+  Step  8450 | Avg Loss: 1.1827 | LR: 3.09e-06
+  Step  8500 | Avg Loss: 1.1823 | LR: 2.81e-06
+  Step  8550 | Avg Loss: 1.2056 | LR: 2.53e-06
+  Step  8600 | Avg Loss: 1.2340 | LR: 2.25e-06
+  Step  8650 | Avg Loss: 1.1860 | LR: 1.97e-06
+  Step  8700 | Avg Loss: 1.2310 | LR: 1.69e-06
+  Step  8750 | Avg Loss: 1.1762 | LR: 1.40e-06
+  Step  8800 | Avg Loss: 1.1291 | LR: 1.12e-06
+  Step  8850 | Avg Loss: 1.2057 | LR: 8.43e-07
+  Step  8900 | Avg Loss: 1.2106 | LR: 5.62e-07
+  Step  8950 | Avg Loss: 1.2642 | LR: 2.81e-07
+  Step  9000 | Avg Loss: 1.1757 | LR: 0.00e+00
+  [Checkpoint] Saved periodic state at global step 9000
+  Reached max_steps_per_epoch (3000); ending epoch early.
+
+Running validation for epoch 3 (5,000 intervals)...
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torch/utils/checkpoint.py:87: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+Epoch 3 Summary:
+  Val Loss         : 1.4966
+  Val Accuracy     : 0.4778
+  Val Balanced Acc : 0.5094
+  Val Macro-F1     : 0.4861
+  Elapsed Time     : 10878.1s
+
+Training complete. Summary saved to /u/home/a/aparikh/enformer/custom_enformer_genentech_16state/results/training_summary.json

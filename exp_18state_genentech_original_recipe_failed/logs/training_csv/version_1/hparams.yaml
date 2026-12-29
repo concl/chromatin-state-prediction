@@ -1,0 +1,44 @@
+model_params:
+  crop_len: 320
+  final_pool_func: null
+  model_type: EnformerPretrainedModel
+  n_tasks: 18
+  n_transformers: 1
+train_params:
+  accelerator: gpu
+  accumulate_grad_batches: 10
+  activation: softmax
+  batch_size: 1
+  checkpoint: true
+  class_weight_method: genentech
+  class_weights: !!python/object/apply:torch._utils._rebuild_tensor_v2
+  - !!python/object/apply:torch.storage._load_from_bytes
+    - !!binary |
+      gAKKCmz8nEb5IGqoUBkugAJN6QMugAJ9cQAoWBAAAABwcm90b2NvbF92ZXJzaW9ucQFN6QNYDQAA
+      AGxpdHRsZV9lbmRpYW5xAohYCgAAAHR5cGVfc2l6ZXNxA31xBChYBQAAAHNob3J0cQVLAlgDAAAA
+      aW50cQZLBFgEAAAAbG9uZ3EHSwR1dS6AAihYBwAAAHN0b3JhZ2VxAGN0b3JjaApGbG9hdFN0b3Jh
+      Z2UKcQFYCQAAADE3NDgzMTg3MnECWAMAAABjcHVxA0sSTnRxBFEugAJdcQBYCQAAADE3NDgzMTg3
+      MnEBYS4SAAAAAAAAANM7wkE6wz5Bfy1XQ0CsCkL/rqU/JDs+P2crCUF2Cz9DUppCQnmJjUKgrwNA
+      mgkgQZLUjUBivb9C2vUQQ7cHP0ABebs+KHOLPg==
+  - 0
+  - !!python/tuple
+    - 18
+  - !!python/tuple
+    - 1
+  - false
+  - !!python/object/apply:collections.OrderedDict
+    - []
+  devices: 1
+  early_stopping: false
+  logger: csv
+  loss: cross_entropy
+  lr: 0.0001
+  max_epochs: 10
+  mode: min
+  monitor: val_loss
+  num_workers: 4
+  optimizer: adam
+  precision: 16-mixed
+  save_dir: genentech_original_method_18state
+  seed: 42
+  task: multiclass

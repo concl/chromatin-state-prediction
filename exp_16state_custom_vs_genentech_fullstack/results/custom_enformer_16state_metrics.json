@@ -1,0 +1,177 @@
+{
+  "model_name": "custom_enformer_16state",
+  "total_evaluated_samples": 185550,
+  "num_classes": 16,
+  "overall_metrics": {
+    "accuracy": 0.5039827539746699,
+    "balanced_accuracy": 0.5230161009936195,
+    "macro_f1": 0.5033066587145731,
+    "weighted_f1": 0.4972576770929059,
+    "macro_auroc": 0.9245495091194732,
+    "weighted_auroc": 0.9089282408254823,
+    "macro_ap": 0.5174031486852928,
+    "weighted_ap": 0.5093450856815479
+  },
+  "per_class_metrics": [
+    {
+      "state_idx": 0,
+      "state": "Acet",
+      "precision": 0.3473561430793157,
+      "recall": 0.36152476529621236,
+      "f1_score": 0.3542988578680203,
+      "support": 12356,
+      "auroc": 0.854942056502129,
+      "average_precision": 0.31500316451762866
+    },
+    {
+      "state_idx": 1,
+      "state": "BivProm",
+      "precision": 0.5350133809099019,
+      "recall": 0.5911779201577132,
+      "f1_score": 0.5616951533598689,
+      "support": 4058,
+      "auroc": 0.9645556637232133,
+      "average_precision": 0.575487526245359
+    },
+    {
+      "state_idx": 2,
+      "state": "DNase",
+      "precision": 0.4420792079207921,
+      "recall": 0.5408843125378558,
+      "f1_score": 0.48651593571234,
+      "support": 1651,
+      "auroc": 0.9612885498478383,
+      "average_precision": 0.4567087516792304
+    },
+    {
+      "state_idx": 3,
+      "state": "EnhA",
+      "precision": 0.492444884815457,
+      "recall": 0.38096454806771,
+      "f1_score": 0.42959014622199815,
+      "support": 15655,
+      "auroc": 0.8781271613935484,
+      "average_precision": 0.43781461318956194
+    },
+    {
+      "state_idx": 4,
+      "state": "EnhWk",
+      "precision": 0.4185129335343928,
+      "recall": 0.2528381219341275,
+      "f1_score": 0.31523306102835175,
+      "support": 14270,
+      "auroc": 0.847597528170759,
+      "average_precision": 0.33343859438073076
+    },
+    {
+      "state_idx": 5,
+      "state": "GapArtf",
+      "precision": 0.5037477384337038,
+      "recall": 0.7066715010877448,
+      "f1_score": 0.5881997887430209,
+      "support": 2758,
+      "auroc": 0.9613925992226102,
+      "average_precision": 0.6576787706638919
+    },
+    {
+      "state_idx": 6,
+      "state": "HET",
+      "precision": 0.6739748274462039,
+      "recall": 0.5809838615594012,
+      "f1_score": 0.6240340837893154,
+      "support": 25715,
+      "auroc": 0.9226175961002366,
+      "average_precision": 0.6771746890268666
+    },
+    {
+      "state_idx": 7,
+      "state": "PromF",
+      "precision": 0.6527507720462083,
+      "recall": 0.7064867541470661,
+      "f1_score": 0.6785565661970157,
+      "support": 8078,
+      "auroc": 0.9781190350950304,
+      "average_precision": 0.7393029403130186
+    },
+    {
+      "state_idx": 8,
+      "state": "Quies",
+      "precision": 0.49151595558969347,
+      "recall": 0.4171259259259259,
+      "f1_score": 0.4512758045903321,
+      "support": 16875,
+      "auroc": 0.8797623644857249,
+      "average_precision": 0.4559687751337581
+    },
+    {
+      "state_idx": 9,
+      "state": "ReprPC",
+      "precision": 0.516874730951356,
+      "recall": 0.6698839544744477,
+      "f1_score": 0.5835155756427078,
+      "support": 17924,
+      "auroc": 0.9225761192199657,
+      "average_precision": 0.6033579328600939
+    },
+    {
+      "state_idx": 10,
+      "state": "TSS",
+      "precision": 0.5875706214689266,
+      "recall": 0.35149978876214616,
+      "f1_score": 0.43986254295532645,
+      "support": 2367,
+      "auroc": 0.9815145780987582,
+      "average_precision": 0.5179170702894202
+    },
+    {
+      "state_idx": 11,
+      "state": "Tx",
+      "precision": 0.4600468783294268,
+      "recall": 0.3759141033081834,
+      "f1_score": 0.4137468459548373,
+      "support": 17230,
+      "auroc": 0.9013564355694815,
+      "average_precision": 0.4480551053294068
+    },
+    {
+      "state_idx": 12,
+      "state": "TxEnh",
+      "precision": 0.4679239022232054,
+      "recall": 0.6257673249020043,
+      "f1_score": 0.5354554947315129,
+      "support": 13521,
+      "auroc": 0.932418080264019,
+      "average_precision": 0.5079345619142157
+    },
+    {
+      "state_idx": 13,
+      "state": "TxEx",
+      "precision": 0.4780045051013648,
+      "recall": 0.6731038343129023,
+      "f1_score": 0.5590206485104404,
+      "support": 10719,
+      "auroc": 0.9485680900560478,
+      "average_precision": 0.5592593138088007
+    },
+    {
+      "state_idx": 14,
+      "state": "TxWk",
+      "precision": 0.4600430636727161,
+      "recall": 0.4577059615620027,
+      "f1_score": 0.4588715368330623,
+      "support": 16338,
+      "auroc": 0.8971162192487335,
+      "average_precision": 0.4273972554407198
+    },
+    {
+      "state_idx": 15,
+      "state": "znf",
+      "precision": 0.4974383996096609,
+      "recall": 0.6757249378624689,
+      "f1_score": 0.5730344972950187,
+      "support": 6035,
+      "auroc": 0.9608400689134751,
+      "average_precision": 0.5659513141719803
+    }
+  ]
+}

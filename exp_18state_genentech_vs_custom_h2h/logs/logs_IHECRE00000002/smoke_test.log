@@ -1,0 +1,52 @@
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+GENENTECH ENFORMER PIPELINE SMOKE TEST
+==============================================================================
+Target device: cuda
+
+[Check 1-4] Loading Genentech checkpoint and adapting head to 18 classes...
+Loading checkpoint from /u/scratch/a/aparikh/enformer/models/model.ckpt ...
+======================================================================
+Genentech Pretrained Weight Transfer Report
+======================================================================
+  Checkpoint source       : model.ckpt
+  Total model parameters  : 71,498,258
+  Backbone parameters     : 71,442,944 (99.92% retained)
+  Head parameters (new 18): 55,314
+  Transferred keys        : 123 keys
+  Newly initialized keys  : 2 keys (head.channel_transform.conv.layer.weight, head.channel_transform.conv.layer.bias)
+  Discarded checkpoint keys: 3 (original 16-class head & loss weights)
+======================================================================
+Weight transfer report saved to /work/aparikh/1767153/tmpjttd_xe_/checkpoint_loading_report.json
+✓ Check 1-4 PASSED: Checkpoint loaded, 18-class head adapted, 99.9% backbone weights retained, report saved.
+
+[Check 5] Loading one real batch from existing dataset...
+  Input batch shape : torch.Size([1, 196608]) (dtype=torch.int64)
+  Labels batch shape: torch.Size([1, 896]) (dtype=torch.int64)
+✓ Check 5 PASSED: Real batch loaded with correct input (196,608 bp) and label (896 bins) dimensions.
+
+[Check 6 & 7] Running forward pass and checking tensor validity...
+  Output logits shape: torch.Size([1, 896, 18])
+✓ Check 6 & 7 PASSED: Forward pass succeeded with exact shape (1, 896, 18) and zero NaNs/Infs.
+
+[Check 8] Computing CrossEntropyLoss against real labels...
+  Computed loss value: 22.1067
+✓ Check 8 PASSED: Loss computed cleanly against real ground-truth labels.
+
+[Check 9 & 10] Running backward pass and verifying gradient propagation...
+✓ Check 9 & 10 PASSED: Gradients successfully backpropagated through head, transformer, and conv stem.
+
+[Check 11] Testing checkpoint save and reload...
+✓ Check 11 PASSED: Model saved, reloaded, and verified for exact numerical reproduction.
+
+[Check 12] Running small validation pass (3 batches)...
+  Validation evaluated on 2,688 bins across 3 windows.
+  Overall accuracy : 0.0580
+  Balanced accuracy: 0.0888
+✓ Check 12 PASSED: Small validation loop evaluated and metrics computed successfully.
+
+==============================================================================
+ALL 12 SMOKE TEST CHECKS PASSED SUCCESSFULLY!
+The Genentech Enformer architecture is 100% verified and ready for cluster training.
+==============================================================================

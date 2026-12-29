@@ -1,0 +1,36 @@
+==============================================================================
+HEAD-TO-HEAD MODEL COMPARISON REPORT
+Task: 18-Class Cell-Specific Chromatin State Prediction
+==============================================================================
+
+--- Overall Performance Metrics ---
+  Overall Accuracy           | Custom:   0.5471 | Genentech:   0.2533 | Diff:  -0.2938
+  Balanced Accuracy          | Custom:   0.4292 | Genentech:   0.2691 | Diff:  -0.1601
+  Macro Recall               | Custom:      N/A | Genentech:   0.2691 | Diff:      N/A
+  Macro F1                   | Custom:      N/A | Genentech:   0.1372 | Diff:      N/A
+  Weighted F1                | Custom:      N/A | Genentech:   0.3115 | Diff:      N/A
+  Total Evaluated Bins       | Custom:  1735552 | Genentech:  1735552 | Diff:      N/A
+
+--- Per-Class F1 and Recall Breakdown ---
+  State Name     |    Support |  Custom F1 | Genentech F1 |  Delta F1 | Delta Recall
+  --------------------------------------------------------------------------
+  1_TssA         |      12236 |        N/A |       0.5482 |       N/A |      -0.1213
+  2_TssFlnk      |       3104 |        N/A |       0.1012 |       N/A |      -0.0882
+  3_TssFlnkU     |       1661 |        N/A |       0.0557 |       N/A |      -0.1481
+  4_TssFlnkD     |        841 |        N/A |       0.0243 |       N/A |      -0.0393
+  5_Tx           |      85601 |        N/A |       0.2086 |       N/A |      -0.3585
+  6_TxWk         |     169152 |        N/A |       0.1477 |       N/A |      -0.1699
+  7_EnhG1        |       4932 |        N/A |       0.0277 |       N/A |      -0.2611
+  8_EnhG2        |       1894 |        N/A |       0.0354 |       N/A |      -0.2275
+  9_EnhA1        |      12961 |        N/A |       0.1083 |       N/A |      -0.1696
+  10_EnhA2       |      26262 |        N/A |       0.1125 |       N/A |      -0.1369
+  11_EnhWk       |      10125 |        N/A |       0.0508 |       N/A |      -0.2006
+  12_ZNF/Rpts    |       7810 |        N/A |       0.0475 |       N/A |      -0.1180
+  13_Het         |     115273 |        N/A |       0.0613 |       N/A |      -0.0881
+  14_TssBiv      |       2818 |        N/A |       0.2886 |       N/A |      -0.2484
+  15_EnhBiv      |        830 |        N/A |       0.0294 |       N/A |      +0.0927
+  16_ReprPC      |      11698 |        N/A |       0.0909 |       N/A |      -0.1916
+  17_ReprPCWk    |     189331 |        N/A |       0.1099 |       N/A |      -0.0162
+  18_Quies       |    1079023 |        N/A |       0.4220 |       N/A |      -0.3910
+
+==============================================================================

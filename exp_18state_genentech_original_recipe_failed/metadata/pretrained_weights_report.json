@@ -1,0 +1,25 @@
+{
+  "status": "success",
+  "pretrained_source": "/u/scratch/a/aparikh/enformer/models/human_state_dict.h5",
+  "source_repo": "Genentech/enformer-model",
+  "source_filename": "human_state_dict.h5",
+  "total_parameters": 71498258,
+  "pretrained_trunk_parameters": 71442944,
+  "pretrained_trunk_percent": 99.9226,
+  "newly_initialized_head_parameters": 55314,
+  "newly_initialized_head_percent": 0.0774,
+  "trainable_parameters": 71498258,
+  "n_tasks": 18,
+  "crop_len": 320,
+  "n_transformers": 1,
+  "transformer_blocks_before_truncation": 11,
+  "transformer_blocks_after_truncation": 1,
+  "final_pool_func": null,
+  "missing_weights": [],
+  "unexpected_weights": [],
+  "trunk_parameter_keys_count": 81,
+  "head_parameter_keys": [
+    "channel_transform.conv.layer.weight",
+    "channel_transform.conv.layer.bias"
+  ]
+}

@@ -1,0 +1,95 @@
+==============================================================================
+Genentech Enformer Fine-Tuning Pipeline
+Job ID   : 1634073
+Hostname : g5
+Start    : Fri Nov 13 17:24:43 PST 2026
+==============================================================================
+Python: /u/home/a/aparikh/.conda/envs/luke/bin/python (Python 3.10.18)
+GPU status:
+Fri Nov 13 17:24:44 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1080 Ti     On  |   00000000:AF:00.0 Off |                  N/A |
+| 20%   19C    P8              8W /  250W |       0MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+==============================================================================
+Working directory  : /u/home/a/aparikh/enformer (ENFORMER_DIR=/u/home/a/aparikh/enformer)
+Pretrained checkpoint: /u/scratch/a/aparikh/enformer/models/model.ckpt
+Migrated existing /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001 to scratch and symlinked back.
+Cell Tag           : IHECRE00000001
+Training dataset   : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified (stratified)
+Validation dataset : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards
+Test dataset       : /u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/test_shards
+Checkpoints dir    : /u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000001
+Results dir        : /u/home/a/aparikh/enformer/playground/genentech/results_IHECRE00000001
+Predictions file   : /u/home/a/aparikh/enformer/playground/genentech/predictions/genentech_predictions_IHECRE00000001_all_chromosomes.bed.gz
+Hyperparameters    : Epochs=3, LR=5e-5, Batch=1, GradAccum=10, Precision=bf16
+==============================================================================
+
+### Stage 1/5: Smoke Test & Pretrained Weight Verification ###
+/u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: /u/home/a/aparikh/.conda/envs/luke/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev
+  warn(f"Failed to load image Python extension: {e}")
+==============================================================================
+GENENTECH ENFORMER PIPELINE SMOKE TEST
+==============================================================================
+Target device: cuda
+
+[Check 1-4] Loading Genentech checkpoint and adapting head to 18 classes...
+Loading checkpoint from /u/scratch/a/aparikh/enformer/models/model.ckpt ...
+======================================================================
+Genentech Pretrained Weight Transfer Report
+======================================================================
+  Checkpoint source       : model.ckpt
+  Total model parameters  : 71,498,258
+  Backbone parameters     : 71,442,944 (99.92% retained)
+  Head parameters (new 18): 55,314
+  Transferred keys        : 123 keys
+  Newly initialized keys  : 2 keys (head.channel_transform.conv.layer.weight, head.channel_transform.conv.layer.bias)
+  Discarded checkpoint keys: 3 (original 16-class head & loss weights)
+======================================================================
+✓ Check 1-4 PASSED: Checkpoint loaded, 18-class head adapted, 99.9% backbone weights retained.
+
+[Check 5] Loading one real batch from existing dataset...
+  Input batch shape : torch.Size([1, 196608]) (dtype=torch.int64)
+  Labels batch shape: torch.Size([1, 896]) (dtype=torch.int64)
+✓ Check 5 PASSED: Real batch loaded with correct input (196,608 bp) and label (896 bins) dimensions.
+
+[Check 6 & 7] Running forward pass and checking tensor validity...
+  Output logits shape: torch.Size([1, 896, 18])
+✓ Check 6 & 7 PASSED: Forward pass succeeded with exact shape (1, 896, 18) and zero NaNs/Infs.
+
+[Check 8] Computing CrossEntropyLoss against real labels...
+  Computed loss value: 20.2752
+✓ Check 8 PASSED: Loss computed cleanly against real ground-truth labels.
+
+[Check 9 & 10] Running backward pass and verifying gradient propagation...
+✓ Check 9 & 10 PASSED: Gradients successfully backpropagated through head, transformer, and conv stem.
+
+[Check 11] Testing checkpoint save and reload...
+✓ Check 11 PASSED: Model saved, reloaded, and verified for exact numerical reproduction.
+
+[Check 12] Running small validation pass (3 batches)...
+  Validation evaluated on 2,688 bins across 3 windows.
+  Overall accuracy : 0.0554
+  Balanced accuracy: 0.0596
+✓ Check 12 PASSED: Small validation loop evaluated and metrics computed successfully.
+
+==============================================================================
+ALL 12 SMOKE TEST CHECKS PASSED SUCCESSFULLY!
+The Genentech Enformer architecture is 100% verified and ready for cluster training.
+==============================================================================
+Smoke test passed (--smoke-only requested). Exiting cleanly.

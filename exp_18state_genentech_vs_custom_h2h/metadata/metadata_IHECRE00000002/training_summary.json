@@ -1,0 +1,92 @@
+{
+  "model_type": "GenentechEnformerForSequenceClassification",
+  "config": {
+    "data_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000002/train_shards_stratified",
+    "val_data_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000002/valid_shards",
+    "raw_data_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000002/train_shards",
+    "weight_source": "raw",
+    "genentech_ckpt_path": "/u/scratch/a/aparikh/enformer/models/model.ckpt",
+    "batch_size": 1,
+    "epochs": 3,
+    "lr": 5e-05,
+    "gradient_accumulation_steps": 10,
+    "warmup_steps": 100,
+    "max_steps_per_epoch": 0,
+    "output_dir": "/u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000002/genentech_IHECRE00000002_raw_final.pt",
+    "best_model_path": "/u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000002/genentech_IHECRE00000002_best.pt",
+    "checkpoint_dir": "/u/home/a/aparikh/enformer/playground/genentech/checkpoints_IHECRE00000002",
+    "metadata_dir": "/u/home/a/aparikh/enformer/playground/genentech/metadata_IHECRE00000002",
+    "save_every": 1000,
+    "num_checkpoints_to_keep": 3,
+    "log_file": "/u/home/a/aparikh/enformer/playground/genentech/logs_IHECRE00000002/train.direct.log",
+    "num_workers": 4,
+    "prefetch_factor": 4,
+    "shuffle_shards": true,
+    "shuffle_buffer_size": 2000,
+    "seed": 42,
+    "mixed_precision": "bf16",
+    "deterministic": false,
+    "select_by": "balanced_acc",
+    "val_max_windows": 0
+  },
+  "train_data_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000002/train_shards_stratified",
+  "class_weight_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000002/train_shards",
+  "class_weights": [
+    0.25704507746631877,
+    1.0651493095483848,
+    1.670895666113301,
+    3.765949482868759,
+    0.032927810041703726,
+    0.015167011897316736,
+    0.5471317108536545,
+    1.6059013452410684,
+    0.19948165525408976,
+    0.09563763468092837,
+    0.2401020488746471,
+    2.320685564236074,
+    0.0332906394947736,
+    0.9584554257142686,
+    4.922468678773599,
+    0.24251612952416515,
+    0.025170956669388032,
+    0.0020238527475575805
+  ],
+  "pretrained_transfer_summary": {
+    "backbone_parameters": 71442944,
+    "head_parameters": 55314,
+    "total_parameters": 71498258,
+    "retained_pct": 99.9226
+  },
+  "select_by": "balanced_acc",
+  "best_epoch": 3,
+  "best_score": 0.2582261579028064,
+  "history": [
+    {
+      "epoch": 1,
+      "val_loss": 5.969909421816657,
+      "balanced_acc": 0.18789836086578626,
+      "overall_acc": 0.15295274557607852,
+      "macro_recall": 0.18789836086578626,
+      "windows": 2212,
+      "selected": true
+    },
+    {
+      "epoch": 2,
+      "val_loss": 2.900766104190302,
+      "balanced_acc": 0.2431591129383256,
+      "overall_acc": 0.21511772232627227,
+      "macro_recall": 0.2431591129383256,
+      "windows": 2212,
+      "selected": true
+    },
+    {
+      "epoch": 3,
+      "val_loss": 2.597754834452223,
+      "balanced_acc": 0.2582261579028064,
+      "overall_acc": 0.24495497368251098,
+      "macro_recall": 0.2582261579028064,
+      "windows": 2212,
+      "selected": true
+    }
+  ]
+}

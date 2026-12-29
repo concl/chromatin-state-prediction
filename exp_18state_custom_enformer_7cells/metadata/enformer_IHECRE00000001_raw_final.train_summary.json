@@ -1,0 +1,83 @@
+{
+  "config": {
+    "data_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified",
+    "val_data_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/valid_shards",
+    "batch_size": 1,
+    "epochs": 3,
+    "lr": 5e-05,
+    "output_dir": "/u/home/a/aparikh/enformer/playground/enformer_IHECRE00000001_raw_final.pt",
+    "save_every": 1000,
+    "checkpoint_dir": "/u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000001",
+    "num_checkpoints_to_keep": 3,
+    "mixed_precision": "bf16",
+    "num_processes": null,
+    "gradient_accumulation_steps": 10,
+    "max_steps_per_epoch": 0,
+    "shuffle_shards": true,
+    "warmup_steps": 100,
+    "num_workers": 4,
+    "prefetch_factor": 4,
+    "shuffle_buffer_size": 2000,
+    "seed": 42,
+    "deterministic": false,
+    "select_by": "balanced_acc",
+    "best_model_path": "/u/home/a/aparikh/enformer/playground/enformer_IHECRE00000001_raw_final_best.pt",
+    "val_max_windows": 0,
+    "weight_source": "raw",
+    "raw_data_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards"
+  },
+  "train_data_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards_stratified",
+  "class_weight_dir": "/u/home/a/aparikh/enformer/sample/binned_dataframe_IHECRE00000001/train_shards",
+  "class_weights": [
+    0.2612663920299609,
+    0.12521322338980262,
+    5.1873547722204405,
+    0.42871098302538885,
+    0.010968960048316559,
+    0.005261971723637779,
+    0.10495418652575866,
+    4.616162899138478,
+    0.5886500598970666,
+    0.7839265770649305,
+    0.016873480318897748,
+    0.05875108422817116,
+    0.024953259113147223,
+    2.2710806980867297,
+    3.4774254522229464,
+    0.03379347158361017,
+    0.0030710715399284642,
+    0.0015814578427879597
+  ],
+  "select_by": "balanced_acc",
+  "best_epoch": 2,
+  "best_score": 0.4522256749803344,
+  "history": [
+    {
+      "epoch": 1,
+      "val_loss": 1.7334343800843302,
+      "balanced_acc": 0.43261687550434214,
+      "overall_acc": 0.4145756304895376,
+      "macro_recall": 0.43261687550434214,
+      "windows": 2212,
+      "selected": true
+    },
+    {
+      "epoch": 2,
+      "val_loss": 1.6609246914643814,
+      "balanced_acc": 0.4522256749803344,
+      "overall_acc": 0.43073797952725396,
+      "macro_recall": 0.4522256749803344,
+      "windows": 2212,
+      "selected": true
+    },
+    {
+      "epoch": 3,
+      "val_loss": 1.6377967406286578,
+      "balanced_acc": 0.43607312369102214,
+      "overall_acc": 0.47360279159132007,
+      "macro_recall": 0.43607312369102214,
+      "windows": 2212,
+      "selected": false
+    }
+  ]
+}
