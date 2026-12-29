@@ -1,0 +1,38 @@
+{
+  "select_by": "balanced_acc",
+  "best_epoch": 2,
+  "best_score": 0.33523961257552404,
+  "checkpoint": "/u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000001_genentech_in_ours/enformer_IHECRE00000001_genentech_in_ours_raw_final_best.pt",
+  "history": [
+    {
+      "epoch": 1,
+      "val_loss": 1.9014079841308524,
+      "balanced_acc": 0.2980455968171886,
+      "overall_acc": 0.3739797936579695,
+      "macro_recall": 0.2980455968171886,
+      "windows": 2212,
+      "selected": true
+    },
+    {
+      "epoch": 2,
+      "val_loss": 1.8341862349004685,
+      "balanced_acc": 0.33523961257552404,
+      "overall_acc": 0.3302410956471196,
+      "macro_recall": 0.33523961257552404,
+      "windows": 2212,
+      "selected": true
+    }
+  ],
+  "model_config": {
+    "model_type": "GenentechGReluForSequenceClassification",
+    "backbone": "genentech_grelu",
+    "num_labels": 18,
+    "num_transformer_layers": 1,
+    "crop_len": 320,
+    "channels": 1536,
+    "n_conv": 7,
+    "n_heads": 8,
+    "key_len": 64,
+    "pretrained_repo": "Genentech/human-chromhmm-fullstack-model"
+  }
+}

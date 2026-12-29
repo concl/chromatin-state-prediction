@@ -1,0 +1,40 @@
+{
+  "select_by": "balanced_acc",
+  "best_epoch": 3,
+  "best_score": 0.21308217923058148,
+  "checkpoint": "/u/home/a/aparikh/enformer/playground/checkpoints_IHECRE00000001_no_transformer/enformer_IHECRE00000001_no_transformer_raw_final_best.pt",
+  "history": [
+    {
+      "epoch": 1,
+      "val_loss": 2.2016740877848204,
+      "balanced_acc": 0.19427382549548156,
+      "overall_acc": 0.3523132749935417,
+      "macro_recall": 0.19427382549548156,
+      "windows": 2212,
+      "selected": true
+    },
+    {
+      "epoch": 2,
+      "val_loss": 2.125649408529939,
+      "balanced_acc": 0.2118782314730929,
+      "overall_acc": 0.30445843289847585,
+      "macro_recall": 0.2118782314730929,
+      "windows": 2212,
+      "selected": true
+    },
+    {
+      "epoch": 3,
+      "val_loss": 2.1103148967512695,
+      "balanced_acc": 0.21308217923058148,
+      "overall_acc": 0.31764341416946523,
+      "macro_recall": 0.21308217923058148,
+      "windows": 2212,
+      "selected": true
+    }
+  ],
+  "model_config": {
+    "model_type": "EnformerForSequenceClassification",
+    "num_labels": 18,
+    "num_transformer_layers": 0
+  }
+}
