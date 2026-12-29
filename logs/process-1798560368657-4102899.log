@@ -1,0 +1,2 @@
+2026-12-29T18:48:47.510Z [WARNING] [rust:rt_tgrep::shared::managed] Inactive shared-index maintenance failed {"error":"No such file or directory (os error 2)"}
+2026-12-29T18:48:47.510Z [WARNING] [rust:rt_tgrep::shared::managed] Registered shared-index maintenance failed {"error":"No such file or directory (os error 2)"}

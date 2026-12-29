@@ -1,5 +1,0 @@
-metric,size_effect_genentech_c3_minus_c4,size_effect_ours_c1_minus_c2,pipeline_effect_full_c1_minus_c3,pipeline_effect_pruned_c2_minus_c4,total_gap_c1_minus_c4,pct_gap_from_size_c3_c4,pct_gap_from_pipeline_c1_c3
-Overall Accuracy,+0.1387,+0.1322,+0.0658,+0.0723,+0.2045,67.8%,32.2%
-Balanced Accuracy,+0.1872,+0.1344,+0.0324,+0.0852,+0.2196,85.2%,14.8%
-Macro F1,+0.1264,+0.1111,+0.0303,+0.0455,+0.1567,80.6%,19.4%
-Weighted F1,+0.1342,+0.1367,+0.0621,+0.0595,+0.1962,68.4%,31.6%
