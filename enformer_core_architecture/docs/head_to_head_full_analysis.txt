@@ -1,6 +1,6 @@
 # Comprehensive Head-to-Head Benchmark Review & Meta-Analysis: UCLA Custom Enformer vs. Genentech Enformer
 
-**Date:** December 28, 2026 (Updated with the Controlled 2×2 "Distillation Theory" Factorial Matrix `251.3M/11T` vs. `71.4M/1T` × Our Pipeline vs. Genentech gReLU Pipeline, Slurm Jobs `6504094` & `6504454`, and the Inverse `1T → 11T` Genentech Transformer Expansion, Slurm Job `6504063`, all on `IHECRE00000001`, Dec 28, 2026; following the Dec 15–16 `0T` Transformer-Depth Ablation, Slurm Job `5319143`, and the Dec 3 Full 185,550-Interval Apples-to-Apples 16-State Evaluation, AUROC, Average Precision & Confusion-Matrix Analysis)  
+**Date:** December 30, 2026 (Updated with the Downstream Utility Demonstration: Zero-Shot 18-State ChromHMM Annotation of HPRC v1.1 Pangenome Haplotypes across 3 Held-Out `test` Loci, Slurm Array `6756514_[0-11]`, Dec 30, 2026; following the Dec 28 Controlled 2×2 "Distillation Theory" Factorial Matrix `251.3M/11T` vs. `71.4M/1T` × Our Pipeline vs. Genentech gReLU Pipeline, Slurm Jobs `6504094` & `6504454`, and the Inverse `1T → 11T` Genentech Transformer Expansion, Slurm Job `6504063`, all on `IHECRE00000001`; following the Dec 15–16 `0T` Transformer-Depth Ablation, Slurm Job `5319143`, and the Dec 3 Full 185,550-Interval Apples-to-Apples 16-State Evaluation, AUROC, Average Precision & Confusion-Matrix Analysis)  
 **Investigator:** UCLA Ernst Lab  
 **Scope:** Quantitative evaluation of all head-to-head comparisons, multi-cell validation runs, per-class sensitivity/AUROC/AP matrices, confusion-matrix error modes, bidirectional transformer-depth ablations (`11T` vs. `1T` vs. `0T`, plus `Genentech 1T → 11T` scratch expansion), controlled 2×2 distillation factorial matrix (`251.3M/11T` vs. `71.4M/1T` across both training pipelines), and architectural impact analysis between the UCLA Custom Enformer and Genentech Enformer models across both the 18-state cell-specific task and the inverted 16-state universal full-stack task.
 
@@ -174,6 +174,10 @@ Across all controlled head-to-head benchmarks on cell-specific 18-state chromati
 8. **Inverse "Transformer Theory" Expansion (`Genentech 1T → 11T` Scratch Expansion on `IHECRE00000001`, Slurm Job `6504063`, Dec 28, 2026)**:
    * **Experimental Control:** Expanded Genentech's pruned `1T` checkpoint (`model.ckpt`, `71.44M` backbone: conv tower + block 0 + pointwise) by appending **10 scratch-initialized transformer blocks** (`158,402,560` new params $\rightarrow$ `229,845,504` backbone / `229,900,818` total active params) inside Genentech's `EnformerTrunk + 18-class ConvHead` pipeline (`genentech_11tx_ablation`), holding shards, class weights, optimizer, `lr=5e-5`, `seed=42`, and `bf16` fixed on an **NVIDIA A100-SXM4-40GB**. Completed all 5 stages cleanly, including **`8,143,754` genome-wide predicted intervals** across 24 chromosomes.
    * **Core Result (`1T` Baseline vs. `11T` Scratch Expansion vs. `11T` Pretrained `C3`):** Simply adding 10 **untrained** transformer layers and fine-tuning for 3 epochs lifted Balanced Accuracy from **26.34% (`1T`)** $\rightarrow$ **36.29% (`11T` Expanded)** (`+9.95%`, recovering **+45.3% of the `C1−C4` Balanced Accuracy gap**) and Macro-F1 from **0.1291** $\rightarrow$ **0.1784** (`+0.0492`, **+31.4% gap recovered**), with localized motif states recovering `+74.7%` and broad/distal domains recovering `+33.0%` (`8_EnhG2`: `8.19% → 45.03%`; `9_EnhA1`: `13.44% → 47.50%`; `6_TxWk`: `14.16% → 29.93%`; `5_Tx`: `10.95% → 24.46%`; `16_ReprPC`: `35.82% → 48.65%`). Paired with `C3` (`Job 6504454`, `45.06%` Balanced Acc), this cleanly separates the two halves of the transformer-depth effect: **+45.3% of the gap is recovered merely by having 11 transformer layers (even 10 trained from scratch), and another +39.9% comes from those 10 blocks being pretrained (`human_state_dict.h5`)**.
+
+9. **Downstream Utility Demonstration — Zero-Shot 18-State ChromHMM Annotation of HPRC v1.1 Pangenome Haplotypes (`IHECRE00000001` & `IHECRE00000002`, Slurm Array `6756514_[0-11]`, Dec 30, 2026)**:
+   * **Experiment Design:** Applied our two flagship full-strength **11-layer Custom Enformer (251.28M total / 229.90M active params)** 18-state checkpoints directly to raw linear DNA from **`hg38` + 5 diverse HPRC v1.1 Minigraph-Cactus haplotypes** (`CHM13_hap1` [T2T], `HG03453_hap1` [AFR/MSL], `HG00438_hap1` [EAS/CHS], `HG00735_hap1` [AMR/PUR], `HG03492_hap1` [SAS/PJL]) across **3 contiguous held-out `test` loci** (`chr19_znf_cluster`, `chr19_lilr_kir_adj`, `chr22_22q11_sv`; `4.39 Mb` / `30,464` bins per haplotype; **481 real SVs ≥ 50 bp** up to `17,854 bp`; **18 MB** minimal HTTP-range subset on `/u/scratch`). Outputs both IGV/UCSC-ready BED9.gz tracks and full float32 18-class softmax NPZ arrays across all **408 windows** (`ExitCode 0:0`, `2m54s–6m10s` per task in exact `fp32`).
+   * **Headline Results & Top 3 Findings:** Across **151,421 aligned 128-bp bins per cell type** (+ **1,798 novel inserted bins**), **13.97%** (`IHECRE00000001`, 21,153 bins) and **12.30%** (`IHECRE00000002`, 18,617 bins) flip state relative to `hg38` (`452` and `335` bins with `max |ΔP| > 0.30`; `17,702` `0001`-only vs. `15,152` `0002`-only vs. `3,538` shared flips). Three biological findings stand out: **(i) Active enhancers (`9_EnhA1`, 36.24% flipped; 24.0%–45.9% across haplotypes) are 5.4× more haplotype-mutable than active promoters (`1_TssA`, 6.69%) and transcribed bodies (`5_Tx`, 6.79%)**; **(ii) A +10 kb HPRC insertion at `chr19:55,767,309` (`HG03492_hap1` +10,011 bp / `HG00438_hap1` +10,008 bp) drives multi-kb flanking remodeling (`47.6%` / `44.4%` flipped 2–10 kb away; 157 / 140 bins 2–30 kb away)** beyond the reach of 1 kb local models, while `CHM13_hap1` yields the single largest shift (`chr19:55,824,664`, `18_Quies → 13_Het`, `ΔP = +0.59`, `log-odds = +3.31`); and **(iii) Under strict sub-bin phase control (`<10 bp` offset), bins overlapping SVs flip `2.1×` (`24.14%` vs. `11.63%`, `IHECRE00000001`) and `4.0×` (`34.48%` vs. `8.56%`, `IHECRE00000002`) more often than distal non-variant bins** (`2.3×–2.8×` larger `max |ΔP|`), exemplified by a −1.1 kb del / +175 bp ins collapsing a `2_TssFlnk` flank into `17_ReprPCWk` (`chr19:55,068,944`, `HG00438_hap1`, `log-odds = +3.35`).
 
 ---
 
@@ -847,6 +851,73 @@ Switching to native **BF16** on the RTX A6000 completely eliminated the FP16 ove
 
 ---
 
+### 4.10 Downstream Utility Demonstration: Zero-Shot 18-State ChromHMM Annotation of HPRC v1.1 Pangenome Haplotypes (`downstream_pangenome_annotation/`, Slurm Array `6756514_[0-11]`, Dec 30, 2026)
+
+To demonstrate real-world downstream utility beyond reference-genome benchmarks, we applied our full-strength **UCLA Custom Enformer (`11T`, `251,276,606` total / `229,900,818` active params)** directly to non-reference linear pangenome DNA sequences with zero experimental ChIP-seq/ATAC-seq input—generating IGV/UCSC-ready 18-state ChromHMM tracks (`BED9.gz`) and full `float32` 18-class softmax probability arrays (`_probs.npz`) inside a self-contained directory ([downstream_pangenome_annotation](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation)) without modifying any existing checkpoints or `/u/scratch` symlinks.
+
+#### 1. Checkpoints, Pangenome Subset & Execution Setup
+* **Checkpoints (verified `custom_enformer`, `num_transformer_layers=11`):**
+  * **`IHECRE00000001` (primary):** `checkpoints/enformer_IHECRE00000001.pt` → `/u/scratch/a/aparikh/enformer/playground/checkpoints_IHECRE00000001/enformer_IHECRE00000001.pt` (**48.32%** test Balanced Acc, **44.98%** Overall Acc; top 18-state model; `5_Tx` `77.8%`, `1_TssA` `70.0%`, `14_TssBiv` `67.4%`, `9_EnhA1` `63.8%`).
+  * **`IHECRE00000002` (cell-type comparison):** `checkpoints/enformer_IHECRE00000002.pt` → `/u/scratch/a/aparikh/enformer/playground/checkpoints_IHECRE00000002/enformer_IHECRE00000002.pt` (**54.71%** Overall Acc, **42.92%** Balanced Acc; **`12_ZNF/Rpts` `86.9%`**, `5_Tx` `74.5%`, `18_Quies` `69.1%`).
+* **Minimal HPRC v1.1 Subset (`18 MB` total on `/u/scratch`):** Using pure-Python tabix/BGZF HTTP byte-range fetching against the official HPRC v1.1 Minigraph-Cactus wave-decomposed phased VCF (`hprc-v1.1-mc-grch38.vcfbub.a100k.wave.vcf.gz`; `2.1 MB` `.tbi` + `3.2 MB` VCF slices across 45 samples), we reconstructed contiguous linear FASTAs (no N-padding) and exact piecewise base-pair / 128-bp-bin coordinate parity maps back to `hg38` for **6 diverse haplotypes (`4.39 Mb` / `30,464` bins each):**
+  * `hg38` (`REF`), `CHM13_hap1` (`T2T`, 85 SVs ≥ 50 bp), `HG03453_hap1` (`AFR`/MSL, 108 SVs), `HG00438_hap1` (`EAS`/CHS, 94 SVs), `HG00735_hap1` (`AMR`/PUR, 97 SVs), and `HG03492_hap1` (`SAS`/PJL, 97 SVs).
+* **Target Held-Out `test` Loci (`±40,960 bp` Enformer context padding included):**
+
+| Locus Name | Core hg38 Coordinates | Padded Span | Enformer Split Overlap | Top-Level (LV=0) Variants | Biological Focus |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `chr19_znf_cluster` | `chr19:51,713,372–53,171,559` | 1,540,107 bp | **12 test**, 0 valid, 1 train edge | 19,928 | 19q13.41–q13.42 KRAB-ZNF cluster (`12_ZNF/Rpts`, `13_Het`) |
+| `chr19_lilr_kir_adj` | `chr19:54,935,373–56,164,182` | 1,310,729 bp | **11 test**, **0 valid, 0 train** | 22,775 | 19q13.42 KIR/LILR-adjacent immune/epithelial regulatory hotspot |
+| `chr22_22q11_sv` | `chr22:18,906,174–20,364,361` | 1,540,107 bp | **12 test**, **0 valid, 0 train** | 18,773 | 22q11.21 LCR-flanked DiGeorge/SV hotspot |
+
+* **Structural Variant Diversity:** **481 real HPRC SVs (≥ 50 bp)** including a **+17,853 bp insertion** (`CHM13_hap1`, `chr22:20,338,621`), **+10,011 / +10,008 bp insertions** (`HG03492_hap1` / `HG00438_hap1`, `chr19:55,767,309`), a **+6,060 bp insertion** (`HG00735_hap1`, `chr22:19,223,375`), a **−4,120 bp deletion** (`HG03492_hap1`, `chr22:20,355,543`), and a **−2,782 bp deletion shared across all 5 non-reference haplotypes** (`chr19:53,185,921–53,188,704`, flagging an `hg38`-specific insertion/artifact).
+* **Execution & Runtime:** Completed all `6 haplotypes × 2 cell types × 34 windows = 408` `196,608 bp` windows in exact `fp32` via parallel `pi_ernst` Slurm array **`6756514_[0-11]`** (**2m54s–6m10s** per task, `~156 s` fastest, `0.22 win/s`, all `ExitCode 0:0`), producing **24 prediction files (`25 MB` on `/u/scratch`)**. Differential analysis and all 6 publication-grade figures ran in **15 s**. A reusable GPU Slurm runner (`scripts/run_pangenome_demo.slurm`) is also included for `pi_ernst`/`pi_shared` (`bf16` Ampere+ / `fp32` pre-Ampere auto-selection).
+
+#### 2. Quantitative Chromatin Divergence & Strict Sub-Bin Phase-Shift Control
+
+Because indels/SVs shift downstream coordinates by arbitrary offsets (`delta_len mod 128`), naive bin-by-bin comparison can mix true biological shifts with sub-bin boundary misalignment. We therefore report **both** all aligned bins and a **strictly in-phase control (`|ref_mid - exact_hg38_bin_mid| < 10 bp`, `n = 19,766` bins/cell)**:
+
+| Metric | `IHECRE00000001` (48.3% BalAcc) | `IHECRE00000002` (42.9% BalAcc) |
+| :--- | :---: | :---: |
+| Total aligned homologous 128-bp bins | 151,421 | 151,421 |
+| Overall bins flipped vs. `hg38` | **13.97%** (`21,153` bins) | **12.30%** (`18,617` bins) |
+| Per-haplotype flip rate range (`min` – `max`) | `13.13%` (`CHM13`) – `14.79%` (`HG00735`) | `11.88%` (`HG03453`) – `12.98%` (`HG00735`) |
+| Variant-overlapping vs. non-variant bins (all) | `15.41%` vs. `13.69%` | `13.58%` vs. `12.04%` |
+| Within 5 kb of SV vs. >20 kb from SV (all) | `16.74%` vs. `13.54%` | `14.93%` vs. `11.53%` |
+| **In-phase (`<10 bp`) inside SV (0 bp, `n=58`)** | **`24.14%`** (`mean max|ΔP| = 0.0985`) | **`34.48%`** (`mean max|ΔP| = 0.0969`) |
+| **In-phase (`<10 bp`) distal non-variant (`>20 kb`, `n=9,646`)** | **`11.63%`** (`mean max|ΔP| = 0.0432`) | **`8.56%`** (`mean max|ΔP| = 0.0348`) |
+| **In-phase SV enrichment ratio (inside SV / distal)** | **`2.08×` flip rate · `2.28×` `|ΔP|`** | **`4.03×` flip rate · `2.78×` `|ΔP|`** |
+| High-confidence flips (`max |ΔP| > 0.30`) | **452 bins** | **335 bins** |
+| Cell-type specificity (`151,821` paired bins) | **17,702** `0001`-only · **15,152** `0002`-only | **3,538** shared flips |
+
+* **Per-State Flip Rate vs. `hg38` (Zero-Shot Evolutionary Constraint Recovery):**
+
+| State | `IHECRE00000001` Flip % | `IHECRE00000002` Flip % | Interpretation |
+| :--- | :---: | :---: | :--- |
+| **`1_TssA` (Active Promoter)** | **6.69%** | **7.64%** | Strongly buffered against DNA divergence |
+| **`5_Tx` (Strong Transcription)** | **6.79%** | **6.99%** | Strongly buffered gene-body chromatin |
+| `16_ReprPC` (Polycomb) | 11.56% | 13.37% | Moderately stable repressive domain |
+| `12_ZNF/Rpts` (ZNF/Repeats) | 19.60% | **7.88%** | Stable in `0002` (where recall is `86.9%`) |
+| `18_Quies` (Quiescent) | 17.27% | 7.69% | Cell-type-dependent background baseline |
+| `17_ReprPCWk` (Weak Polycomb) | 18.85% | 19.24% | Boundary-sensitive transition zone |
+| `11_EnhWk` (Weak Enhancer) | 20.00% | 21.30% | Elevated sequence-driven plasticity |
+| `13_Het` (Heterochromatin) | 16.82% | **52.16%** | Highly plastic in `0002` (lower `Het` stability) |
+| **`9_EnhA1` (Active Enhancer)** | **36.24%** *(24.0%–45.9%)* | **22.45%** | **5.4× more mutable than `1_TssA` in `0001`** |
+
+#### 3. Top Biological Findings & High-Impact Haplotype Flips
+1. **Active Enhancers (`9_EnhA1`) Are 5.4× More Haplotype-Mutable Than Active Promoters (`1_TssA`):** On completely unseen `test` loci, `IHECRE00000001` spontaneously recovers a hallmark principle of human regulatory evolution: core promoters (`1_TssA`, `6.69%`) and strong gene bodies (`5_Tx`, `6.79%`) resist population variation, whereas `9_EnhA1` active enhancers diverge sharply across ancestries (`24.0%` in AFR `HG03453_hap1`, `31.4%` in SAS `HG03492_hap1`, `38.6%` in AMR `HG00735_hap1`, `40.7%` in T2T `CHM13_hap1`, and `45.9%` in EAS `HG00438_hap1`).
+2. **10 kb HPRC Insertion Drives Multi-Kilobase Flanking Remodeling (`chr19:55,767,309`, `IHECRE00000002`):** Both `HG03492_hap1` [SAS] (**+10,011 bp** ins) and `HG00438_hap1` [EAS] (**+10,008 bp** ins) insert directly inside an `10_EnhA2`/`7_EnhG1` cluster in `chr19_lilr_kir_adj`, flipping **`47.6%`** (`157` bins 2–30 kb away) and **`44.4%`** (`140` bins 2–30 kb away) of flanking bins—expanding `10_EnhA2` upstream and spawning de novo `11_EnhWk`/`5_Tx` blocks far beyond the reach of 1 kb local models (`fig6`).
+3. **Top-Ranked Haplotype Flips & Functional Annotation of Novel Non-Reference Sequence:**
+   * **Top 5 distinct flips (`results/top_haplotype_flips.csv`):**
+     * **#1** `IHECRE00000002` · `CHM13_hap1` · `chr19:55,824,664` (`chr19_lilr_kir_adj`): `18_Quies → 13_Het`, **`ΔP = +0.5913`**, `log-odds = +3.312` (`P_hap=0.809` vs `P_ref=0.134`).
+     * **#2** `IHECRE00000001` · `CHM13_hap1` · `chr19:54,971,495` (`chr19_lilr_kir_adj`): `18_Quies → 6_TxWk`, **`ΔP = +0.5196`**, `log-odds = +2.921`, `3,654 bp` from SV.
+     * **#3** `IHECRE00000002` · `HG00735_hap1` · `chr22:19,361,758` (`chr22_22q11_sv`): `12_ZNF/Rpts → 5_Tx`, **`ΔP = +0.5159`**, `log-odds = +2.389`.
+     * **#4** `IHECRE00000001` · `HG00438_hap1` · `chr19:52,676,821` (`chr19_znf_cluster`): `18_Quies → 13_Het`, **`ΔP = +0.5009`**, `log-odds = +3.296` (paired with a broad ~6 kb `ΔP ≈ 0.50` remodeling plateau at `52.710–52.716 Mb`, `fig2`).
+     * **#5** `IHECRE00000002` · `HG00735_hap1` · `chr22:19,202,529` (`chr22_22q11_sv`): `5_Tx → 18_Quies`, **`ΔP = +0.4756`**, `log-odds = +4.754`, directly overlapping a `279 bp` SV (`dist = 0 bp`).
+   * **Promoter-Flank Silencing at SV Breakpoint (`fig1`):** In `IHECRE00000001`, `HG00438_hap1` [EAS] at `chr19:55,068,944` carries a `−1.1 kb` deletion / `+175 bp` insertion collapsing `2_TssFlnk` (`P=0.512`) into `17_ReprPCWk` (`log-odds = +3.345`).
+   * **Novel Inserted Sequence (`1,798` bins absent from `hg38`, `results/novel_insertion_states.csv`):** Enformer assigns non-quiescent chromatin states to the majority of non-reference inserted DNA—including **`37.9%` `5_Tx`/`6_TxWk`**, `30.1%` `17_ReprPCWk`, `9.7%` `16_ReprPC`, and `8.1%` `12_ZNF/Rpts`/`13_Het` in `IHECRE00000001`, and **`12.8%` active enhancer (`10_EnhA2` `10.6%`, `9_EnhA1` `2.2%`)** plus `26.6%` `5_Tx`/`6_TxWk` in `IHECRE00000002`.
+
+---
+
 ## 5. Concrete Actionable Next Steps & Training Pipeline Status
 
 With step-based periodic checkpointing (`--save_steps`), virtual epoch partitioning (`--max_steps_per_epoch`), subsampled validation (`--max_val_samples`), **full `185,550`-interval apples-to-apples AUROC/AP evaluation (`Job 3836747`) completed**, and **18-state AUROC/AP rerun (`Job 3972472`) patched and queued**, the remaining recommended actions are:
@@ -869,6 +940,23 @@ With step-based periodic checkpointing (`--save_steps`), virtual epoch partition
 ---
 
 ## 6. Artifact & File Reference Index
+
+### Downstream HPRC Pangenome 18-State Annotation (`downstream_pangenome_annotation/`, Slurm Array `6756514_[0-11]`, Dec 30, 2026)
+* **Overview & Scripts**:
+  * Experiment Summary: [README.md](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/README.md)
+  * Minimal HPRC v1.1 HTTP-Range Fetcher & Parity Mapper: [fetch_or_prepare_pangenome_subset.py](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/scripts/fetch_or_prepare_pangenome_subset.py)
+  * 11T Custom Enformer Inference (BED9.gz + float32 NPZ): [enformer_inference.py](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/scripts/enformer_inference.py)
+  * Differential Analysis & Plotting: [analyze_pangenome_chromatin_diffs.py](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/scripts/analyze_pangenome_chromatin_diffs.py)
+  * End-to-End GPU Slurm Runner: [run_pangenome_demo.slurm](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/scripts/run_pangenome_demo.slurm)
+* **Summary Tables & Metrics (`results/`)**:
+  * Headline JSON (incl. `<10 bp` in-phase control): [summary_metrics.json](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/summary_metrics.json)
+  * CSV Reports: [top_haplotype_flips.csv](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/top_haplotype_flips.csv) | [state_flip_summary.csv](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/state_flip_summary.csv) | [state_transition_matrix.csv](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/state_transition_matrix.csv) | [sv_domain_remodeling.csv](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/sv_domain_remodeling.csv) | [novel_insertion_states.csv](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/novel_insertion_states.csv) | [celltype_specific_flips.csv](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/celltype_specific_flips.csv)
+* **Publication-Ready Figures (`results/figures/`)**:
+  * Locus Tracks: [fig1_locus_tracks_chr19_lilr_kir_adj.png](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig1_locus_tracks_chr19_lilr_kir_adj.png) | [fig2_locus_tracks_chr19_znf_cluster.png](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig2_locus_tracks_chr19_znf_cluster.png) | [fig3_locus_tracks_chr22_22q11_sv.png](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig3_locus_tracks_chr22_22q11_sv.png) | [fig6_largest_core_sv_chr19_lilr_kir_adj_IHECRE00000002.png](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig6_largest_core_sv_chr19_lilr_kir_adj_IHECRE00000002.png)
+  * Summary & Mechanistic Plots: [fig4_state_flip_rates_and_transitions.png](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig4_state_flip_rates_and_transitions.png) | [fig5_sv_distance_and_celltype_divergence.png](file:///u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig5_sv_distance_and_celltype_divergence.png)
+* **Heavy Artifacts (Symlinked to `/u/scratch/a/aparikh/enformer/`)**:
+  * Subset Data (`18 MB`): `downstream_pangenome_annotation/data` → `/u/scratch/a/aparikh/enformer/pangenome_subset`
+  * Predictions (`25 MB`, 12 BED9.gz + 12 float32 `_probs.npz`): `downstream_pangenome_annotation/predictions` → `/u/scratch/a/aparikh/enformer/downstream_pangenome_annotation/predictions`
 
 ### Controlled 2×2 Distillation Theory Experiment (`IHECRE00000001`, Jobs 6504094 & 6504454)
 * **Pipeline & Comparison Scripts**:
