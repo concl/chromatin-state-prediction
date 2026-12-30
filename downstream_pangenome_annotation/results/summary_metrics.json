@@ -1,0 +1,233 @@
+{
+  "cells": {
+    "IHECRE00000001": {
+      "total_aligned_bins": 151421,
+      "total_flipped_bins": 21153,
+      "overall_flip_rate_pct": 13.97,
+      "flip_rate_variant_bins_pct": 15.408,
+      "flip_rate_nonvariant_bins_pct": 13.687,
+      "flip_rate_within_5kb_sv_pct": 16.736,
+      "flip_rate_gt_20kb_sv_pct": 13.535,
+      "in_phase_lt10bp_control": {
+        "n_bins": 19766,
+        "overall_flip_rate_pct": 10.99,
+        "inside_sv_n": 58,
+        "inside_sv_flip_rate_pct": 24.14,
+        "inside_sv_mean_dp": 0.0985,
+        "distal_nonvar_n": 9646,
+        "distal_nonvar_flip_rate_pct": 11.63,
+        "distal_nonvar_mean_dp": 0.0432
+      },
+      "per_state_flip_rate_pct": {
+        "1_TssA": 6.69,
+        "5_Tx": 6.79,
+        "9_EnhA1": 36.24,
+        "11_EnhWk": 20.0,
+        "12_ZNF/Rpts": 19.6,
+        "13_Het": 16.82,
+        "16_ReprPC": 11.56,
+        "17_ReprPCWk": 18.85,
+        "18_Quies": 17.27
+      },
+      "high_conf_active_inactive_flips_dp_gt_0_3": 0,
+      "high_conf_any_flips_dp_gt_0_3": 452,
+      "top_transitions": [
+        {
+          "from": "17_ReprPCWk",
+          "to": "16_ReprPC",
+          "count": 1263
+        },
+        {
+          "from": "5_Tx",
+          "to": "6_TxWk",
+          "count": 1108
+        },
+        {
+          "from": "17_ReprPCWk",
+          "to": "18_Quies",
+          "count": 1069
+        },
+        {
+          "from": "6_TxWk",
+          "to": "5_Tx",
+          "count": 1059
+        },
+        {
+          "from": "16_ReprPC",
+          "to": "17_ReprPCWk",
+          "count": 915
+        },
+        {
+          "from": "6_TxWk",
+          "to": "18_Quies",
+          "count": 698
+        },
+        {
+          "from": "13_Het",
+          "to": "6_TxWk",
+          "count": 648
+        },
+        {
+          "from": "13_Het",
+          "to": "17_ReprPCWk",
+          "count": 586
+        }
+      ],
+      "per_haplotype": {
+        "CHM13_hap1": {
+          "aligned_bins": 30307,
+          "flipped_bins": 3980,
+          "flip_rate_pct": 13.132,
+          "mean_max_abs_dp": 0.0512
+        },
+        "HG00438_hap1": {
+          "aligned_bins": 30260,
+          "flipped_bins": 4258,
+          "flip_rate_pct": 14.071,
+          "mean_max_abs_dp": 0.0526
+        },
+        "HG00735_hap1": {
+          "aligned_bins": 30318,
+          "flipped_bins": 4483,
+          "flip_rate_pct": 14.787,
+          "mean_max_abs_dp": 0.0549
+        },
+        "HG03453_hap1": {
+          "aligned_bins": 30294,
+          "flipped_bins": 4130,
+          "flip_rate_pct": 13.633,
+          "mean_max_abs_dp": 0.0508
+        },
+        "HG03492_hap1": {
+          "aligned_bins": 30242,
+          "flipped_bins": 4302,
+          "flip_rate_pct": 14.225,
+          "mean_max_abs_dp": 0.0535
+        }
+      }
+    },
+    "IHECRE00000002": {
+      "total_aligned_bins": 151421,
+      "total_flipped_bins": 18617,
+      "overall_flip_rate_pct": 12.295,
+      "flip_rate_variant_bins_pct": 13.584,
+      "flip_rate_nonvariant_bins_pct": 12.042,
+      "flip_rate_within_5kb_sv_pct": 14.928,
+      "flip_rate_gt_20kb_sv_pct": 11.532,
+      "in_phase_lt10bp_control": {
+        "n_bins": 19766,
+        "overall_flip_rate_pct": 9.87,
+        "inside_sv_n": 58,
+        "inside_sv_flip_rate_pct": 34.48,
+        "inside_sv_mean_dp": 0.0969,
+        "distal_nonvar_n": 9646,
+        "distal_nonvar_flip_rate_pct": 8.56,
+        "distal_nonvar_mean_dp": 0.0348
+      },
+      "per_state_flip_rate_pct": {
+        "1_TssA": 7.64,
+        "5_Tx": 6.99,
+        "9_EnhA1": 22.45,
+        "11_EnhWk": 21.3,
+        "12_ZNF/Rpts": 7.88,
+        "13_Het": 52.16,
+        "16_ReprPC": 13.37,
+        "17_ReprPCWk": 19.24,
+        "18_Quies": 7.69
+      },
+      "high_conf_active_inactive_flips_dp_gt_0_3": 0,
+      "high_conf_any_flips_dp_gt_0_3": 335,
+      "top_transitions": [
+        {
+          "from": "17_ReprPCWk",
+          "to": "18_Quies",
+          "count": 956
+        },
+        {
+          "from": "12_ZNF/Rpts",
+          "to": "18_Quies",
+          "count": 882
+        },
+        {
+          "from": "6_TxWk",
+          "to": "5_Tx",
+          "count": 810
+        },
+        {
+          "from": "5_Tx",
+          "to": "6_TxWk",
+          "count": 778
+        },
+        {
+          "from": "18_Quies",
+          "to": "17_ReprPCWk",
+          "count": 724
+        },
+        {
+          "from": "18_Quies",
+          "to": "12_ZNF/Rpts",
+          "count": 722
+        },
+        {
+          "from": "13_Het",
+          "to": "18_Quies",
+          "count": 687
+        },
+        {
+          "from": "18_Quies",
+          "to": "6_TxWk",
+          "count": 668
+        }
+      ],
+      "per_haplotype": {
+        "CHM13_hap1": {
+          "aligned_bins": 30307,
+          "flipped_bins": 3629,
+          "flip_rate_pct": 11.974,
+          "mean_max_abs_dp": 0.0432
+        },
+        "HG00438_hap1": {
+          "aligned_bins": 30260,
+          "flipped_bins": 3743,
+          "flip_rate_pct": 12.369,
+          "mean_max_abs_dp": 0.0464
+        },
+        "HG00735_hap1": {
+          "aligned_bins": 30318,
+          "flipped_bins": 3935,
+          "flip_rate_pct": 12.979,
+          "mean_max_abs_dp": 0.0481
+        },
+        "HG03453_hap1": {
+          "aligned_bins": 30294,
+          "flipped_bins": 3600,
+          "flip_rate_pct": 11.884,
+          "mean_max_abs_dp": 0.0438
+        },
+        "HG03492_hap1": {
+          "aligned_bins": 30242,
+          "flipped_bins": 3710,
+          "flip_rate_pct": 12.268,
+          "mean_max_abs_dp": 0.0455
+        }
+      }
+    }
+  },
+  "celltype_comparison": {
+    "total_paired_bins": 151821,
+    "IHECRE00000001_only_flips": 17702,
+    "IHECRE00000002_only_flips": 15152,
+    "shared_flips": 3538
+  },
+  "total_novel_insertion_bins": 1798,
+  "total_sv_events_ge50bp": 481,
+  "max_sv_size_bp": 17854,
+  "figures": [
+    "/u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig1_locus_tracks_chr19_lilr_kir_adj.png",
+    "/u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig2_locus_tracks_chr19_znf_cluster.png",
+    "/u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig3_locus_tracks_chr22_22q11_sv.png",
+    "/u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig6_largest_core_sv_chr19_lilr_kir_adj_IHECRE00000002.png",
+    "/u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig4_state_flip_rates_and_transitions.png",
+    "/u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/figures/fig5_sv_distance_and_celltype_divergence.png"
+  ]
+}

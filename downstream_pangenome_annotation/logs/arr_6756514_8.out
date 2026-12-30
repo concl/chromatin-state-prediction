@@ -1,0 +1,34 @@
+Task 8: cell=IHECRE00000002 hap=HG03453_hap1 host=n6458 start=Wed Dec 30 09:32:39 PST 2026
+==============================================================================
+Pangenome 18-State Custom Enformer (11T) Inference
+==============================================================================
+  model_path     : /u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/checkpoints/enformer_IHECRE00000002.pt
+  cell_tag       : IHECRE00000002
+  device         : cpu
+  precision      : fp32 (cpu)
+  batch_size     : 1
+  haplotypes     : ['HG03453_hap1']
+  out_dir        : /u/scratch/a/aparikh/enformer/downstream_pangenome_annotation/predictions
+==============================================================================
+Loading model from /u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/checkpoints/enformer_IHECRE00000002.pt ...
+  Reconstructed custom_enformer with num_transformer_layers=11 (from state_dict keys).
+  Model Architecture Parameter Summary (backbone=custom_enformer, num_transformer_layers=11):
+    Total model parameters          : 251,276,606 (251.28M)
+    Active forward-path parameters  : 229,900,818 (229.90M; trunk=229,845,504 / 229.85M, excludes unused pretrained _heads)
+    Trainable parameters            : 251,276,606
+      - Conv stem                   : 1,228,800
+      - Conv tower (6 residual blks): 49,649,152
+      - Transformer (11 layer(s))     : 174,242,816
+      - Final pointwise             : 4,724,736
+      - Task classification head    : 55,314
+      - Unused pretrained _heads    : 21,375,788
+
+[HG03453_hap1] Reading FASTA /u/scratch/a/aparikh/enformer/pangenome_subset/fasta/HG03453_hap1.fa.gz ...
+  chr19_znf_cluster   : len= 1,532,104 bp | 12 windows | 10,752 bins -> 1,364 BED intervals (75.43s)
+  chr19_lilr_kir_adj  : len= 1,312,977 bp | 10 windows |  8,960 bins -> 1,449 BED intervals (61.40s)
+  chr22_22q11_sv      : len= 1,549,766 bp | 12 windows | 10,752 bins -> 1,300 BED intervals (72.82s)
+  Saved 4,113 BED9 intervals -> HG03453_hap1_IHECRE00000002.bed.gz (42.3 KB)
+  Saved probability arrays -> HG03453_hap1_IHECRE00000002_probs.npz (2.10 MB) | 209.94s (0.16 win/s)
+
+All done for IHECRE00000002 in 210.00s. Runtime log: /u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/results/inference_runtime_IHECRE00000002_HG03453_hap1.json
+Task 8 DONE at Wed Dec 30 09:37:07 PST 2026

@@ -1,0 +1,19 @@
+{
+  "cell_tag": "IHECRE00000001",
+  "model_path": "/u/home/a/aparikh/chromatin-state-prediction/downstream_pangenome_annotation/checkpoints/enformer_IHECRE00000001.pt",
+  "precision": "fp32 (cpu)",
+  "total_seconds": 152.548,
+  "runs": [
+    {
+      "hap_id": "HG00438_hap1",
+      "cell_tag": "IHECRE00000001",
+      "windows": 34,
+      "bins": 30464,
+      "bed_intervals": 5019,
+      "seconds": 152.491,
+      "windows_per_sec": 0.223,
+      "precision": "fp32 (cpu)",
+      "device": "cpu"
+    }
+  ]
+}
